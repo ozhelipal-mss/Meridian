@@ -4,11 +4,15 @@ A colorful, animated theme for [Webmin](https://github.com/webmin/webmin) and [U
 
 Meridian is based on **[Authentic Theme](https://github.com/webmin/authentic-theme)** by **[Ilia Rostovtsev](https://github.com/iliajie)** and contributors. It keeps the original's features and gives them a new look. See [Credits](#credits).
 
+**[⬇ Download meridian.wbt.gz](https://github.com/ozhelipal-mss/meridian/raw/main/dist/meridian.wbt.gz)**, the file Webmin installs. See [Install](#install).
+
 ![Meridian in use: the dashboard, module tiles, the command palette and dark mode](screenshots/demo.gif)
 
 | Light | Dark |
 | --- | --- |
 | ![Dashboard in light mode](screenshots/dashboard-light.webp) | ![Dashboard in dark mode](screenshots/dashboard-dark.webp) |
+| ![A table of virtual hosts in light mode](screenshots/tables-light.webp) | ![The same table in dark mode](screenshots/tables-dark.webp) |
+| ![Hardware details in light mode](screenshots/facts-light.webp) | ![Hardware details in dark mode](screenshots/facts-dark.webp) |
 | ![Module tiles in light mode](screenshots/tiles-light.webp) | ![Module tiles in dark mode](screenshots/tiles-dark.webp) |
 | ![File Manager in light mode](screenshots/files-light.webp) | ![File Manager in dark mode](screenshots/files-dark.webp) |
 | ![Login page in light mode](screenshots/login-light.webp) | ![Login page in dark mode](screenshots/login-dark.webp) |
@@ -17,6 +21,7 @@ Meridian is based on **[Authentic Theme](https://github.com/webmin/authentic-the
 
 * **Command palette.** Press `Ctrl+K` (`⌘K` on a Mac) and type to open any module or action.
 * **Tiles with color and motion.** Color follows meaning: security is red, networking blue, storage amber, users violet.
+* **Working pages with color.** Tables get colored name letters, status labels and small meters. Details become cards, and simple choices become switches. Only the look changes: sorting, filtering and selecting work as before.
 * **Dashboard.** A header that shows the server's own time of day, with live meters for CPU, memory and disk.
 * **App layout.** Top bar, breadcrumbs, and an icon for every module in the menu.
 * **Light and dark**, each in 12 colors. Switch with the button in the top bar, or let it follow your system.
@@ -30,7 +35,7 @@ Webmin 2.690 or later, or Usermin 2.590 or later. A browser from 2024 or later i
 
 ## Install
 
-1. Download `meridian.wbt.gz` from this repository's [`dist`](dist) folder.
+1. Download [`meridian.wbt.gz`](https://github.com/ozhelipal-mss/meridian/raw/main/dist/meridian.wbt.gz). Do not unpack it. (It is also in the [`dist`](dist) folder.)
 2. In Webmin, go to **Webmin → Webmin Configuration → Webmin Themes → Install theme** and upload the file.
 3. On the **Change theme** tab, choose **Meridian**.
 

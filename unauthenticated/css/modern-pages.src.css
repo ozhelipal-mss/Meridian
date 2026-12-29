@@ -1,0 +1,130 @@
+/*!
+ * Meridian for Webmin: working pages. Headings, tables, forms and facts.
+ * The .m- classes here are put on by modern.js, which only marks up what is there.
+ *
+ * Licensed under MIT, like the rest of the theme.
+ */
+html { --pc1: var(--c-teal-1); --pc2: var(--c-teal-2) } /* modern-icons gives each module its own */
+html:not(#_):not(#__) {
+  --m-mono: ui-monospace, 'SF Mono', 'Cascadia Code', 'RobotoMonoLocal', Menlo, Consolas, monospace;
+  --m-pill-ok: #0c6e45; --m-pill-bad: #c02b45; --m-pill-warn: #8a5008; --m-pill-off: #525c68;
+}
+html[data-bgs=nightRider]:not(#_):not(#__) { --m-pill-ok: #5fdb9c; --m-pill-bad: #ff8d9c; --m-pill-warn: #f6c35c; --m-pill-off: #b4bec9 }
+/* --deep: the module's colour, dark enough for white text on it */
+html:not(#_):not(#__) :is(#content, .m-chip) { --deep: color-mix(in oklab, var(--pc1) 74%, #0b1020); --tint: color-mix(in srgb, var(--pc2) 13%, var(--m-card)) }
+
+/* ---------- Page ---------- */
+html[data-m-shell]:not(#_):not(#__) #content.__page {
+  /* the heading stays in view while the page scrolls, so it carries the same light */
+  --m-page: radial-gradient(900px 380px at 12% -120px, color-mix(in srgb, var(--pc2) 24%, transparent), transparent 72%), radial-gradient(760px 320px at 92% -140px, color-mix(in srgb, var(--pc1) 13%, transparent), transparent 70%), var(--m-sheet); background: var(--m-page) !important;
+}
+html:not(#_):not(#__) .m-chip {
+  width: 50px; height: 50px; border-radius: 15px; display: grid; place-items: center; background: linear-gradient(140deg, var(--pc2), var(--pc1)); box-shadow: 0 12px 22px -12px var(--pc1), inset 0 1px 0 #ffffff59;
+  &::before { content: ''; width: 27px; height: 27px; background: #fff; mask: var(--i, var(--i-blocks)) center / contain no-repeat }
+}
+html:not(#_):not(#__) #content .m-chip ~ [data-main_title] { line-height: 1.15 }
+html:not(#_):not(#__) #content .m-chip ~ :is([data-sub_title], [data-main_title_sub]) { margin-left: 0; padding-left: 0 }
+
+/* ---------- Tabs ---------- */
+html:not(#_):not(#__) #content {
+  & .nav-tabs { margin-top: 4px; background: color-mix(in srgb, var(--pc1) 11%, var(--m-sheet));
+    & > li.active.active > a, & > li.active.active > a:is(:hover, :focus) { background: linear-gradient(135deg, var(--deep), color-mix(in oklab, var(--deep) 90%, var(--pc2))) var(--deep) !important; color: #fff !important; box-shadow: 0 8px 16px -9px var(--pc1) !important }
+    & sup { position: static; display: inline-block; min-width: 20px; margin-left: 3px; padding: 0 6px; border-radius: 9px; font-size: 11px; line-height: 18px; font-weight: 650; text-align: center; vertical-align: 0; background: color-mix(in srgb, var(--pc1) 15%, transparent); color: var(--text-color) }
+    & > li.active sup { background: #ffffff33; color: #fff } }
+}
+
+/* ---------- Tables ---------- */
+html:not(#_):not(#__) #content table.m-table {
+  background: var(--m-card); border: 0; border-collapse: separate; border-spacing: 0; border-radius: 16px; overflow: hidden;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--pc1) 14%, var(--border-color)), 0 18px 34px -30px var(--pc1);
+  & > thead > tr { background: linear-gradient(90deg, color-mix(in srgb, var(--pc2) 27%, var(--m-card)), color-mix(in srgb, var(--pc2) 10%, var(--m-card))) !important }
+  & > thead > tr > th { padding-block: 12px !important; border: 0 !important; color: var(--text-color-stressed); font-weight: 650; font-size: 12.5px }
+  & > tbody > tr > td { height: 43px; padding-block: 7px !important; vertical-align: middle; border: 0 !important; border-top: 1px solid color-mix(in srgb, var(--border-color) 75%, transparent) !important; font-size: 13.5px }
+  & > :is(thead, tbody) > tr > :first-child { padding-left: 18px !important }
+  & > tbody > tr > td.ui_checked_checkbox { width: 58px !important; max-width: none !important; padding-right: 14px !important }
+  & > tbody > tr > td label { margin: 0; font-weight: inherit }
+  & > tbody > tr:hover > td { background: var(--tint) !important }
+  & > tbody > tr > td:first-child { box-shadow: inset 0 0 0 0 var(--pc1) }
+  & > tbody > tr:hover > td:first-child { box-shadow: inset 3px 0 0 var(--pc1) }
+  & > tbody > tr:has(> td:first-child input[type=checkbox]:checked) > td { background: color-mix(in srgb, var(--pc2) 22%, var(--m-card)) !important; &:first-child { box-shadow: inset 3px 0 0 var(--pc1) } }
+
+  /* the row's name, with a letter in a colour of its own: same name, same colour */
+  & td.m-name > * { vertical-align: middle }
+  & td.m-name { font-weight: 600; white-space: nowrap; color: var(--text-color-stressed);
+    &::before { content: attr(data-m-letter); display: inline-grid; place-items: center; width: 27px; height: 27px; margin-right: 11px; border-radius: 9px; vertical-align: middle; background: linear-gradient(140deg, var(--c2), var(--c1)); color: #fff; font: 700 13px/1 var(--m-display); text-shadow: 0 1px 1px #0000004d; box-shadow: 0 5px 9px -5px var(--c1), inset 0 1px 0 #ffffff4d }
+    & a { font-weight: 600 } }
+  & .m-pill, & td .ui_text_color:is(.text-success, .text-danger, .text-warning, .text-warn) {
+    --pl: var(--m-pill-off); display: inline-flex; align-items: center; gap: 7px; padding: 0 11px 0 9px; height: 24px; border-radius: 12px; font-weight: 600; font-size: 12.5px; line-height: 24px; white-space: nowrap; color: var(--pl) !important; background: color-mix(in srgb, var(--pl) 13%, transparent);
+    &::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor } }
+  & .m-pill.m-ok, & td .ui_text_color.text-success { --pl: var(--m-pill-ok) }
+  & font[color].m-pill { --pl: var(--m-pill-bad) }
+  & .m-pill.m-bad, & td .ui_text_color.text-danger { --pl: var(--m-pill-bad) }
+  & .m-pill.m-warn, & td .ui_text_color:is(.text-warning, .text-warn) { --pl: var(--m-pill-warn) }
+  & .m-chipcell { display: inline-flex; align-items: center; height: 24px; padding: 0 9px; border-radius: 8px; font: 500 12.5px/24px var(--m-mono); background: color-mix(in srgb, var(--text-color) 7%, transparent); color: var(--text-color);
+    &.m-tls { color: var(--m-pill-ok); background: color-mix(in srgb, var(--m-pill-ok) 12%, transparent); &::before { content: ''; width: 12px; height: 12px; margin-right: 6px; background: currentColor; mask: var(--i-lock) center / contain no-repeat } } }
+  & .m-path { font: 500 12.75px/1.4 var(--m-mono); color: var(--text-color-stressed);
+    &::before { content: ''; display: inline-block; width: 15px; height: 15px; margin-right: 8px; vertical-align: -3px; background: var(--c-amber-1); mask: var(--i-folder) center / contain no-repeat }
+    & .m-dim { color: var(--text-color-muted) } }
+  & a.m-path { color: var(--link-color) }
+  & .m-meter { display: inline-flex; align-items: center; gap: 10px; font-variant-numeric: tabular-nums; font-weight: 600;
+    &::before { content: ''; order: 2; width: 74px; height: 7px; border-radius: 4px; background: linear-gradient(90deg, var(--m1, var(--c-teal-1)), var(--m2, var(--c-teal-2))) 0 / calc(var(--v) * 1%) 100% no-repeat, color-mix(in srgb, var(--text-color) 11%, transparent) }
+    &[data-level=warn] { --m1: var(--c-amber-1); --m2: var(--c-amber-2) } &[data-level=high] { --m1: var(--c-rose-1); --m2: var(--c-rose-2) } }
+  & .m-num-cell, & .m-date, & .m-size { font-variant-numeric: tabular-nums } & .m-num-cell { font-weight: 550 }
+  & :is(.m-zero, .m-mute, .m-date) { color: var(--text-color-muted); font-weight: 400 }
+  /* small links in cells, such as "Open" */
+  & td .btn-tiny, & td a.btn { border-radius: 8px !important; color: var(--deep) !important; border-color: color-mix(in srgb, var(--pc1) 30%, transparent) !important; background: var(--tint) !important; opacity: 1; font-weight: 600;
+    & * { color: inherit !important } &:hover { background: var(--deep) !important; color: #fff !important } }
+}
+html[data-bgs=nightRider]:not(#_):not(#__) #content table.m-table td :is(.btn-tiny, a.btn) { color: var(--pc2) !important }
+
+/* ---------- Sections and forms ---------- */
+html:not(#_):not(#__) #content {
+  & table[data-table-type=ui-table], & .opener_table_style { border-radius: 16px; box-shadow: 0 0 0 1px color-mix(in srgb, var(--pc1) 14%, var(--border-color)), 0 18px 34px -30px var(--pc1); border: 0 !important; background: var(--m-card); overflow: hidden }
+  & :is(.panel-table-heading, .panel-table-heading-inner, th.table-title) { background: linear-gradient(90deg, color-mix(in srgb, var(--pc2) 24%, var(--m-card)), color-mix(in srgb, var(--pc2) 7%, var(--m-card))) !important; border: 0 !important; color: var(--text-color-stressed) }
+  & :is(th.table-title, .panel-table-heading-inner):not(:has(a)) > b { font: 650 15.5px/1.5 var(--m-display); letter-spacing: -.012em;
+    &::before { content: ''; display: inline-block; width: 8px; height: 8px; margin: 0 11px 1px 4px; border-radius: 3px; background: linear-gradient(140deg, var(--pc2), var(--pc1)); transform: rotate(45deg) } }
+  & .col_label b { letter-spacing: -.005em }
+  & [data-row-type=ui-table]:not(.m-fact):has(> .col_value :is(input, select, textarea):not([type=hidden])) { border-radius: 12px; &:hover { background: color-mix(in srgb, var(--pc2) 7%, transparent) } }
+
+  /* Short sets of choices: one segmented control */
+  & td.m-seg { font-size: 0;
+    & > .awradio { display: inline-block; margin: 0 !important; padding: 3px; background: color-mix(in srgb, var(--text-color) 7%, transparent);
+      &:first-child { border-radius: 11px 0 0 11px } &:last-child { border-radius: 0 11px 11px 0 }
+      & input { position: absolute; opacity: 0 }
+      & label { margin: 0; padding: 0 12px !important; height: 28px; border-radius: 9px; font-size: 13px; line-height: 28px; font-weight: 550; color: var(--text-color); cursor: pointer; text-indent: 0; white-space: nowrap; &::before, &::after { display: none !important } &:hover { background: color-mix(in srgb, var(--text-color) 6%, transparent) } }
+      & input:checked + label { background: var(--deep); color: #fff; box-shadow: 0 5px 10px -6px var(--pc1) }
+      & input:focus-visible + label { box-shadow: 0 0 0 2px var(--m-card), 0 0 0 4px var(--pc1) }
+      & input:disabled + label { opacity: .5; cursor: not-allowed } } }
+
+  /* A lone checkbox: a switch */
+  & .awcheckbox.m-switch {
+    display: inline-block; margin: 6px 0 0 !important; & input { position: absolute !important }
+    & label { position: relative; margin: 0; padding-left: 34px; min-height: 22px; line-height: 22px; cursor: pointer;
+      &::before { content: '' !important; margin: 0; left: 0; top: 1px; width: 36px; height: 20px; border-radius: 10px; background: color-mix(in srgb, var(--text-color) 26%, var(--m-card)); opacity: 1 }
+      &::after { content: '' !important; left: 3px; top: 4px; width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px #0005 } }
+    & input:checked + label { &::before { background: var(--deep) } &::after { transform: translateX(16px) } }
+    & input:focus-visible + label::before { box-shadow: 0 0 0 2px var(--m-card), 0 0 0 4px var(--pc1) }
+  }
+
+  /* Facts: read-only labels and values */
+  & table:has(> tbody > tr > td > table > tbody.m-facts) { background: transparent !important; box-shadow: none !important; overflow: visible }
+  & table:has(> tbody.m-facts), & tr:has(> td > table > tbody.m-facts), & tr > td:has(> table > tbody.m-facts.m-facts.m-facts) { background: transparent !important; box-shadow: none; padding-inline: 0 !important }
+  & .table-responsive:has(> table > tbody > tr > td > table > tbody.m-facts) { overflow: visible }
+  & table:has(> tbody.m-facts) { width: calc(100% + 28px); max-width: none; margin-inline: -14px }
+  & tbody.m-facts.m-facts { display: grid !important; column-rule: 0; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap: 12px; padding: 4px 1px 14px; columns: auto;
+    & > .m-fact { position: relative; isolation: isolate; overflow: hidden; display: block; padding: 15px 18px 15px 70px !important; min-height: 76px; border: 0 !important; border-radius: 16px; background: linear-gradient(150deg, color-mix(in srgb, var(--c2) 13%, var(--m-card)), var(--m-card) 60%) !important; box-shadow: 0 0 0 1px color-mix(in srgb, var(--c1) 15%, var(--border-color)), 0 14px 26px -24px var(--c1);
+      &.m-wide { @media (min-width: 1000px) { grid-column: span 2 } }
+      &::before { content: ''; position: absolute; left: 17px; top: 18px; width: 38px; height: 38px; border-radius: 12px; background: linear-gradient(140deg, var(--c2), var(--c1)); box-shadow: 0 8px 14px -8px var(--c1), inset 0 1px 0 #ffffff4d }
+      &::after { content: ''; position: absolute; left: 26px; top: 27px; width: 20px; height: 20px; background: #fff; mask: var(--i) center / contain no-repeat }
+      & > td { display: block; width: auto !important; border: 0 !important; padding: 0 !important; background: transparent !important }
+      & > td.col_label { font-size: 12.5px; & b { font-weight: 500; color: color-mix(in srgb, var(--text-color-muted) 80%, var(--text-color)) } }
+      & > td.col_value { margin-top: 3px; font-size: 14.5px; font-weight: 600; line-height: 1.4; color: var(--text-color-stressed); overflow-wrap: anywhere; & * { font-size: inherit } } } }
+  & .m-facts .m-pill { font-size: 13px !important; --pl: var(--m-pill-off); display: inline-flex; align-items: center; gap: 7px; padding: 0 11px 0 9px; border-radius: 12px; font-size: 13px; line-height: 24px; color: var(--pl); background: color-mix(in srgb, var(--pl) 13%, transparent); &::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor } &.m-ok { --pl: var(--m-pill-ok) } &.m-bad { --pl: var(--m-pill-bad) } &.m-warn { --pl: var(--m-pill-warn) } }
+
+  /* Buttons that act on the page */
+  & .ui_links_row .btn, & .btn.ui_link_replaced { border-radius: 9px; font-weight: 550 }
+}
+@media (max-width: 864.98px) {
+  html:not(#_):not(#__) .m-chip { width: 40px; height: 40px; border-radius: 12px; &::before { width: 22px; height: 22px } }
+  html:not(#_):not(#__) #content .container-fluid > .panel.panel-default:has(> .panel-heading > .header) > .panel-heading { margin-inline: -16px; padding-inline: 16px !important }
+}

@@ -1,4 +1,12 @@
 ## Changelog
+#### Version 26.90-2 (December 29, 2026)
+* Add an icon and a color to every module's page heading, tabs, tables and forms
+* Add dressed tables: colored letters for names, status labels, network chips, dimmed folders in paths and small meters for percentages
+* Add cards for read-only details, as in _Hardware Information_ module
+* Add switches for single checkboxes, and joined buttons for short sets of choices
+* Fix File Manager and other long pages freezing when the system asks for reduced motion
+* Fix a double edge at the top of tables and tabs sitting too close to the title
+
 #### Version 26.90 (December 29, 2026)
 * First release of Meridian, based on Authentic Theme 26.90
 * Add an app layout with a top bar, breadcrumbs and a rounded page sheet

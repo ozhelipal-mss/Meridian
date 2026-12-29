@@ -49,6 +49,23 @@
   @keyframes m-rise { from { opacity: 0; translate: 0 14px } }
   @keyframes m-fade { from { opacity: 0 } }
 
+  /* ---------- Working pages ---------- */
+  html:not(#_):not(#__) #content {
+    & .m-chip { animation: m-pop .6s var(--m-spring) backwards; &::before { transition: transform .5s var(--m-spring) } &:hover::before { transform: rotate(-12deg) scale(1.12) } }
+    & table.m-table {
+      & > tbody > tr[style*="--n"] { animation: m-rise .42s var(--m-out) calc(var(--n) * 20ms) backwards }
+      & > tbody > tr > td { transition: background-color .16s ease, box-shadow .16s ease }
+      & td.m-name::before { transition: transform .45s var(--m-spring) } & > tbody > tr:hover > td.m-name::before { transform: scale(1.14) rotate(-7deg) }
+      & .m-pill.m-ok::before, & td .ui_text_color.text-success::before { animation: m-beat 2.6s ease-out infinite }
+      & .m-meter::before { animation: m-fill .9s var(--m-out) backwards }
+    }
+    & .m-fact { animation: m-tile-in .55s var(--m-spring) calc(var(--n, 0) * 24ms) backwards; transition: transform .45s var(--m-spring); &:hover { transform: translateY(-3px) } &::before, &::after { transition: transform .45s var(--m-spring) } &:hover::before { transform: rotate(-6deg) scale(1.07) } }
+    & .awcheckbox.m-switch label { &::before { transition: background-color .2s ease } &::after { transition: transform .35s var(--m-spring) } }
+    & td.m-seg label { transition: background-color .18s ease, color .18s ease }
+  }
+  @keyframes m-beat { from { box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 55%, transparent) } 60%, to { box-shadow: 0 0 0 6px transparent } }
+  @keyframes m-fill { from { background-size: 0 100%, auto } }
+
   /* ---------- Bar and menu ---------- */
   html[data-m-shell]:not(#_):not(#__) {
     & .m-bar { animation: m-fade .5s ease backwards }

@@ -699,7 +699,7 @@ sub embed_modern
     my ($inline) = @_;
     return if (!theme_modern_look());
 
-    my @files = ('fonts-inter', 'modern-icons', 'modern', 'modern-shell');
+    my @files = ('fonts-inter', 'modern-icons', 'modern', 'modern-shell', 'modern-pages');
     push(@files, 'modern-motion') if ($theme_config{'settings_modern_motion'} ne 'false');
     my $ext   = (theme_debug_mode() ? 'src' : 'min') . '.css';
     foreach my $file (@files) {

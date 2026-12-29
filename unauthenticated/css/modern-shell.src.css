@@ -34,20 +34,20 @@ html:not(#_):not(#__) #content {
   & .container-fluid { padding-inline: 28px; background: transparent !important }
   & .container-fluid > .panel.panel-default:has(> .panel-heading > .header) {
     background: transparent !important; border: 0 !important; box-shadow: none; margin-top: 0;
-    & > .panel-heading { padding: 26px 0 18px !important; border: 0 !important; background: transparent !important }
+    & > .panel-heading { margin: -12px -28px 0; padding: 34px 28px 16px !important; border: 0 !important; background: var(--m-page) !important; border-radius: 18px 18px 0 0 }
     & > .panel-body { padding: 0 0 24px !important; border: 0; background: transparent !important; overflow: visible }
     @media (min-width: 865px) { & > .panel-heading > .header, & > .panel-heading > .header > .row { overflow: visible } }
   }
   & .panel-heading .header [data-main_title] { font-family: var(--m-display); font-size: 31px; font-weight: 700; letter-spacing: -.028em; line-height: 1.1 }
   & .panel-heading .header :is([data-main_title_sub], [data-sub_title]) { font-size: 13.5px; margin-top: 3px }
   /* The star follows the title, so titles line up with the content below them */
-  & #headln2c:has(> button.favorites) { display: grid; grid-template-columns: auto auto 1fr; grid-auto-flow: dense; column-gap: 12px; padding-left: 18px; overflow: visible;
-    & > * { grid-column: 1 / -1 } & > [data-main_title] { grid-area: 1 / 1 } & > button.favorites { grid-area: 1 / 2 } & > :is([data-sub_title], [data-main_title_sub]) { grid-area: 2 / 1 / auto / -1 } & > [data-sub_title] > br:first-child { display: none } }
+  & #headln2c:has(> button.favorites) { display: grid; grid-template-columns: auto auto auto 1fr; grid-auto-flow: dense; align-items: center; column-gap: 14px; padding-left: 15px; overflow: visible;
+    & > * { grid-column: 1 / -1 } & > .m-chip { grid-area: 1 / 1 / span 2 } & > [data-main_title] { grid-area: 1 / 2 } & > button.favorites { grid-area: 1 / 3 } & > :is([data-sub_title], [data-main_title_sub]) { grid-area: 2 / 2 / auto / -1 } & > [data-sub_title] > br:first-child { display: none } }
   & .panel-heading .header button.favorites { position: static !important; margin: 0 !important; align-self: center; width: 24px; height: 24px; line-height: 24px; font-size: 18px; overflow: visible }
   & .panel-heading .header a.btn { background: var(--m-card) }
 
   & .panel-body > :is(form, .tab-content) .long-table-wrapper, & .long-table-wrapper, & .table-responsive, & .dt-table-hscroll, & .ui_table_scroll {
-    background: var(--m-card); border-radius: 12px;
+    background: transparent; border-radius: 16px;
   }
   & .panel-body > hr { opacity: .8 }
 
@@ -110,7 +110,7 @@ html[data-bgs=nightRider]:not(#_):not(#__) .icons-tiles a[data-icon-tile]::after
 /* ---------- App shell ---------- */
 html[data-m-shell]:not(#_):not(#__) {
   &, & body { background: var(--m-nav-b) !important }
-  --xterm-offset: 120px;
+  --xterm-offset: 128px;
   & body { overflow: hidden }
   & #content { --theme-viewport-height: calc(100dvh - var(--m-bar) - 10px) }
 

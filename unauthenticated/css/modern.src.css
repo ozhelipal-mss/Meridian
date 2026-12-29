@@ -286,7 +286,7 @@ html:not(#_):not(#__) {
 }
 
 /* Two-column forms: give fields room inside their box */
-html:not(#_):not(#__) body[layout-column="1"] #content [data-tbody-type=ui-table] > [data-row-type=ui-table]:not([data-row-subtype=narrow]) { padding: 7px 12px 9px !important }
+html:not(#_):not(#__) body[layout-column="1"] #content [data-tbody-type=ui-table] > [data-row-type=ui-table]:not([data-row-subtype=narrow], .m-fact) { padding: 7px 12px 9px !important }
 
 /* ---------- Tables ---------- */
 html:not(#_):not(#__) #content {
@@ -345,7 +345,7 @@ html.session_login:not(#_):not(#__) body.session_login[style*=background] { back
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  html:not(#_):not(#__) :is(#sidebar, #content) * { transition-duration: .01ms !important }
+  html:not(#_):not(#__) :is(#sidebar, #content) * { transition: none !important }
 }
 
 /* The terminal fills the window: allow for the taller page header and wider gaps */
