@@ -73,7 +73,7 @@ html:not(#_):not(#__) #content table.m-table {
   & :is(.m-zero, .m-mute, .m-date) { color: var(--text-color-muted); font-weight: 400 }
   /* small links in cells, such as "Open" */
   & td .btn-tiny, & td a.btn { border-radius: 8px !important; color: var(--deep) !important; border-color: color-mix(in srgb, var(--pc1) 30%, transparent) !important; background: var(--tint) !important; opacity: 1; font-weight: 600;
-    & * { color: inherit !important } &:hover { background: var(--deep) !important; color: #fff !important } }
+    & :is(i, span, b, svg) { color: inherit !important } &:hover { background: var(--deep) !important; color: #fff !important } }
 }
 html[data-bgs=nightRider]:not(#_):not(#__) #content table.m-table td :is(.btn-tiny, a.btn) { color: var(--pc2) !important }
 

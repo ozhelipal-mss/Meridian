@@ -16,8 +16,12 @@ our (%text, %in, %config, %access);
 require './virtualmin-awstats-lib.pl';
 &ReadParse();
 
-# Links inside the classic report carry more than the domain's name
-my $classic = grep { !/^(config|format|period|xnavigation|_pjax|_|t)$/ } keys %in;
+# Links inside the classic report ask AWStats for more. Anything else in the
+# address, such as what Virtualmin's menu adds, does not matter here. The plugin
+# answers a request from inside the page with nothing at all, and the page would
+# then ask again without end, so such a request always gets the new report.
+my $classic = !$ENV{'HTTP_X_REQUESTED_WITH'} &&
+	grep { /^(classic|framename|output|update|year|month|day|hour|lang|databasebreak|\w+filter(ex)?)$/ } keys %in;
 &load_theme_library();
 my $modern = defined(&WebminCore::theme_modern_look) ? &WebminCore::theme_modern_look() :
 	     defined(&theme_modern_look) ? &theme_modern_look() : 0;

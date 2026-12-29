@@ -1,4 +1,11 @@
 ## Changelog
+#### Version 26.90-6 (December 29, 2026)
+* Fix the AWStats report not opening from Virtualmin's menu, where the page kept asking the server for it without end
+* Fix every link in Virtualmin's menu having the same icon, and the unreadable _Create Virtual Server_ button
+* Fix File Manager's tabs covering the head of the list
+* Improve speed: the browser needs less than half the time for pages of tiles, and about 15 to 35% less for others
+* Shorten the animations that play when a page opens
+
 #### Version 26.90-5 (December 29, 2026)
 * Fix the side menu not scrolling when it is taller than the window, which left its lower entries out of reach
 * Fix `Page Up`, `Page Down`, `Home`, `End`, `Space` and the arrow keys not scrolling the page

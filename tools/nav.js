@@ -4,10 +4,15 @@ return 'url("data:image/svg+xml,'+fs.readFileSync(p,'utf8').replace(/<!--.*?-->/
 const map=Object.fromEntries(fs.readFileSync(__dirname+'/nav.txt','utf8').trim().split(/\s+/).map(x=>x.split('=')));
 const miss=fs.readdirSync(mods).filter(d=>fs.existsSync(mods+'/'+d+'/module.info')&&!map[d]);if(miss.length)console.log('unmapped',miss);
 const by={};for(const k in map)(by[map[k]]??=[]).push(k);let c='/* Module and control icons: Lucide, ISC License */\nhtml{--i-dot:'+g('dot')+';--i-search:'+g('search')+';--m-globe:'+require('./globe').still+';--m-globe-live:'+require('./globe').live+'}\n';
-for(const i in by)c+=`:is(#sidebar ul.sub>li>a,.m-palette li>a):is(${by[i].map(m=>`[href*="/${m}/"]`).join(',')})${''}{--i:${g(i)};--hc:var(--c-${hue(i)}-2)}\n`;
+for(const i in by)c+=`${by[i].map(m=>`#sidebar ul.sub>li>a[href*="/${m}/"],.m-palette li>a[href*="/${m}/"]`).join(',')}{--i:${g(i)};--hc:var(--c-${hue(i)}-2)}\n`;
 const chue={webmin:'teal',system:'blue',servers:'violet',other:'orange',net:'green',hardware:'amber',cluster:'pink',unused:'indigo'};const cat={webmin:'settings',system:'monitor-cog',servers:'server',other:'wrench',net:'network',hardware:'cpu',cluster:'boxes',unused:'package-open','':'dot'};delete cat[''];
 for(const k in cat)c+=`#sidebar a[href="#${k}"]>i{--i:${g(cat[k])};--hc:var(--c-${chue[k]}-2)}\n`;
-c+=`#sidebar .navigation_module_trigger>i{--i:${g('refresh-cw')}}\n`;
+/* Virtualmin's menu: single links by address, groups by name */
+c+=`#sidebar .navigation_module_trigger>i{--i:${g('layout-grid')}}\n#sidebar .navigation_module_trigger[href*="refresh"]>i{--i:${g('refresh-cw')}}\n`;
+const vm=[['/virtual-server/','globe','blue'],['/virtual-server/domain_form.cgi','circle-plus','teal'],['domain_form.cgi?add1','git-branch-plus','teal'],['domain_form.cgi?to=','forward','teal'],['summary_domain.cgi','info','blue'],['edit_domain.cgi','sliders-horizontal','violet'],['list_users.cgi','users-round','pink'],['list_databases.cgi','database','indigo'],['list_scripts.cgi','blocks','orange'],['/filemin/','folder-open','amber'],['/virtual-server/index.cgi','list','blue'],['/virtual-server/list_domains.cgi','list','blue'],['sysinfo.cgi','gauge','teal'],['/xterm/','square-terminal','green'],['/shell/','square-terminal','green']];
+for(const [u,i,h] of vm)c+=`#sidebar .navigation_module_trigger[href*="${u}"]>i{--i:${g(i)};--hc:var(--c-${h}-2)}\n`;
+const vc={cat_server:['server-cog','violet'],cat_services:['server-cog','violet'],cat_admin:['user-cog','pink'],cat_dns:['signpost','green'],cat_web:['globe','blue'],cat_mail:['mail','pink'],cat_logs:['chart-spline','blue'],cat_delete:['power-off','rose'],cat_backup:['archive-restore','amber'],global_setting:['settings','teal'],global_custom:['paintbrush','orange'],global_ip:['network','green'],global_email:['mail','pink'],global_check:['shield-check','rose'],global_add:['circle-plus','teal'],global_backup:['archive-restore','amber']};
+for(const k in vc)c+=`#sidebar a[href="#${k}"]>i{--i:${g(vc[k][0])};--hc:var(--c-${vc[k][1]}-2)}\n`;
 const ctl={menu:'menu',dark:'sun-moon',terminal:'square-terminal',favorites:'star',bell:'bell',options:'palette',user:'user-cog',logout:'log-out',dash:'gauge'};
 for(const k in ctl)c+=`.m-i-${k}{--i:${g(ctl[k])}}\n`;c+='.m-i-search{--i:var(--i-search)}\n';
 // The icon beside a page's title, and the two colours the page takes from its module

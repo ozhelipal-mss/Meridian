@@ -124,7 +124,7 @@ html:not(#_):not(#__) {
   &:not(.session_login), & body:not(.session_login) { background-color: var(--m-canvas) !important }
   & body { font-feature-settings: 'cv05', 'cv11', 'ss03'; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale }
   & :is(table.dataTable, #system-status .table, .piechart .percent, time) { font-variant-numeric: tabular-nums }
-  & ::selection { background: color-mix(in srgb, var(--m-accent) 28%, transparent) }
+  &::selection { background: color-mix(in srgb, var(--m-accent) 28%, transparent) }
   & #content.__page { scrollbar-color: var(--border-color-darker) transparent !important }
 }
 

@@ -318,7 +318,11 @@
     $$('#content .icons-tiles').forEach((g) => {
       if (g.dataset.m) return;
       g.dataset.m = '1';
-      $$('[data-icon-tile]', g).forEach((t, i) => t.style.setProperty('--n', Math.min(i, 28)));
+      $$('[data-icon-tile]', g).forEach((t, i) => {
+        t.style.setProperty('--n', Math.min(i, 14));
+        const pic = $1('img', t), m = pic && (/images\/shared\/([^/]+)\.svg/.exec(pic.getAttribute('src')) || /([^/]+\/images\/[^/]+)\.svg/.exec(pic.getAttribute('src')));
+        if (m) t.dataset.mI = m[1];
+      });
     });
   }
   document.addEventListener('pointermove', (e) => {

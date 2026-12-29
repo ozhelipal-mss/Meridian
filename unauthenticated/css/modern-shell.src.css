@@ -300,3 +300,20 @@ html.session_login:not(#_):not(#__) {
   }
 }
 @media (prefers-reduced-motion: reduce) { html:not(#_):not(#__) :is(.m-palette, .m-scale::after) { animation: none; transition: none } }
+
+/* ---------- Virtualmin's menu, File Manager's tabs ---------- */
+html[data-m-shell]:not(#_):not(#__) #sidebar ul.navigation > li > a.navigation_module_trigger {
+  display: flex !important; align-items: center; min-height: 36px; padding-block: 0 !important;
+  & > i { flex: none; margin: 0 14px 0 0 !important; transform: none !important; line-height: 0; top: 0 }
+  /* The first link is a button */
+  &:is([href*="domain_form.cgi"], [href*="machine_form.cgi"]):not([href*="?"]) {
+    justify-content: center; margin: 4px 0 !important; background: linear-gradient(135deg, var(--c-teal-1), color-mix(in oklab, var(--c-teal-1) 82%, var(--c-teal-2))) !important; font-weight: 600 !important; box-shadow: 0 8px 16px -10px var(--c-teal-2);
+    &, & > span { color: #fff !important } & > i { --hc: #fff !important; color: #fff !important } &:hover { filter: brightness(1.12) }
+  }
+}
+/* The tabs stay in the strip between the buttons and the list */
+html[data-m-shell]:not(#_):not(#__) body.file-manager #content .tabs-top > .nav-tabs {
+  display: inline-flex; flex-wrap: nowrap; overflow: auto hidden; scrollbar-width: none; margin-top: -10px !important; padding: 3px !important; border-radius: 10px !important;
+  & > li > a { padding: 4px 13px !important; border-radius: 8px !important; font-size: 13px; line-height: 18px }
+}
+@media (max-width: 767px) { html[data-m-shell]:not(#_):not(#__) body.file-manager #content .tabs-top > .nav-tabs { max-width: calc(100% - 2 * var(--gap-content-panel, 12px)) } }
