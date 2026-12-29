@@ -48,7 +48,19 @@
     user: () => $1('#sidebar .user-link-acl a'),
     logout: () => $1('#sidebar .__logout-link a'),
   };
-  const press = (name) => { const c = controls[name](); if (c) c.click(); };
+  const press = (name) => {
+    /* A menu that was folded away in a wide window comes back for good, not only over the page */
+    const fold = name === 'menu' && root.getAttribute('data-navigation-collapsed') === '1' && matchMedia('(min-width: 865px)').matches && $1('#sidebar [data-collapse-trigger]');
+    const c = fold || controls[name]();
+    if (c) c.click();
+  };
+
+  /* With Virtualmin the dashboard is an entry of the menu, and not a part of the switch above it */
+  function home() {
+    const d = $1('#open_dashboard') || $1('#sidebar a.navigation_module_trigger[href*="/sysinfo.cgi"]');
+    if (d) d.click();
+    else if (window.get_pjax_content) window.get_pjax_content((root.dataset.webprefix || '') + '/sysinfo.cgi');
+  }
 
   /* ---------- Top bar ---------- */
   let bar, crumbs, badge;
@@ -74,7 +86,7 @@
     crumbs = h('nav.m-crumbs', { 'aria-label': 'Breadcrumb' });
     bar = h('header.m-bar', { id: 'm-bar' },
       barButton('menu', 'Menu'),
-      h('a.m-brand', { href: '#', onclick: (e) => { e.preventDefault(); const d = $1('#open_dashboard'); if (d) d.click(); } },
+      h('a.m-brand', { href: '#', onclick: (e) => { e.preventDefault(); home(); } },
         mark(), h('span.m-brand-text', null, h('strong', null, root.dataset.hostname || location.hostname), h('small', null, product))),
       crumbs,
       h('button.m-jump', { type: 'button', 'aria-haspopup': 'dialog', onclick: openPalette },
@@ -811,6 +823,31 @@
     ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach((n) => addEventListener(n, stop, { once: true, passive: true }));
     (function go() { if (done || here !== location.href) return; el.scrollTop = to; if (Math.abs(el.scrollTop - to) > 2 && Date.now() - from < 3000) setTimeout(go, 120); })();
   }
+
+  /* ---------- Webmin / Virtualmin switch ----------
+   * The theme ignores a click on it while a page is loading. Keep the click, and
+   * pass it on as soon as the theme is ready. */
+  let waiting = 0;
+  const locked = () => { try { return plugins.navigation.state.blocked(); } catch (e) { return false; } };
+  function unwait() {
+    clearInterval(waiting);
+    $$('#sidebar .switch-toggle .m-wait').forEach((l) => l.classList.remove('m-wait'));
+  }
+  document.addEventListener('click', (e) => {
+    const box = e.target.closest && e.target.closest('#sidebar .switch-toggle input.dynamic');
+    if (!box || !e.isTrusted) return;
+    unwait();
+    if (!locked()) return;
+    const id = box.id, till = Date.now() + 120000;
+    const l = $1('#sidebar label[for="' + CSS.escape(id) + '"]');
+    if (l) l.classList.add('m-wait');
+    waiting = setInterval(() => {
+      if (locked()) { if (Date.now() > till) unwait(); return; }
+      unwait();
+      const now = document.getElementById(id);
+      if (now && !now.checked) now.click();
+    }, 120);
+  }, true);
 
   /* ---------- AWStats report ----------
    * Its own script and styles, fetched when a report is first opened. */

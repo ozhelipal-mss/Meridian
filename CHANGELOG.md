@@ -1,4 +1,9 @@
 ## Changelog
+#### Version 26.90-7 (December 29, 2026)
+* Fix no way to bring the menu back with the mouse once it was folded away in a wide window
+* Fix a click on _Webmin_ or _Virtualmin_ being ignored while a page is still loading
+* Fix the logo not leading to the dashboard when Virtualmin is installed
+
 #### Version 26.90-6 (December 29, 2026)
 * Fix the AWStats report not opening from Virtualmin's menu, where the page kept asking the server for it without end
 * Fix every link in Virtualmin's menu having the same icon, and the unreadable _Create Virtual Server_ button

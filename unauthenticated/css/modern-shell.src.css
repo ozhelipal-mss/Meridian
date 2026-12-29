@@ -317,3 +317,8 @@ html[data-m-shell]:not(#_):not(#__) body.file-manager #content .tabs-top > .nav-
   & > li > a { padding: 4px 13px !important; border-radius: 8px !important; font-size: 13px; line-height: 18px }
 }
 @media (max-width: 767px) { html[data-m-shell]:not(#_):not(#__) body.file-manager #content .tabs-top > .nav-tabs { max-width: calc(100% - 2 * var(--gap-content-panel, 12px)) } }
+
+/* The menu button is there whenever the menu is not */
+html[data-m-shell][data-navigation-collapsed="1"]:not(#_):not(#__) .m-bar .m-btn.m-i-menu { display: grid }
+/* A switch that was asked for while a page is still loading */
+html[data-m-shell]:not(#_):not(#__) #sidebar .switch-toggle label.m-wait { box-shadow: inset 0 0 0 1.5px var(--m-nav-text) !important; opacity: .8 }
