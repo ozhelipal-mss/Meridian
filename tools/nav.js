@@ -1,0 +1,13 @@
+const hue=require('./hue');const fs=require('fs');const [,,mods,out]=process.argv;const L=__dirname+'/node_modules/lucide-static/icons/';
+const g=n=>{const p=L+n+'.svg';if(!fs.existsSync(p)){console.log('NO GLYPH',n);process.exitCode=1;return''}
+return 'url("data:image/svg+xml,'+fs.readFileSync(p,'utf8').replace(/<!--.*?-->/gs,'').replace(/\s+class="[^"]*"/,'').replace(/\s*\n\s*/g,' ').replace(/> </g,'><').replace(/ (width|height)="24"/g,'').replace('stroke-width="2"','stroke-width="1.75"').replace('currentColor','#000').trim().replace(/"/g,"'").replace(/#/g,'%23').replace(/</g,'%3C').replace(/>/g,'%3E')+'")'};
+const map=Object.fromEntries(fs.readFileSync(__dirname+'/nav.txt','utf8').trim().split(/\s+/).map(x=>x.split('=')));
+const miss=fs.readdirSync(mods).filter(d=>fs.existsSync(mods+'/'+d+'/module.info')&&!map[d]);if(miss.length)console.log('unmapped',miss);
+const by={};for(const k in map)(by[map[k]]??=[]).push(k);let c='/* Module and control icons: Lucide, ISC License */\nhtml{--i-dot:'+g('dot')+';--i-search:'+g('search')+';--m-globe:'+require('./globe').still+';--m-globe-live:'+require('./globe').live+'}\n';
+for(const i in by)c+=`:is(#sidebar ul.sub>li>a,.m-palette li>a):is(${by[i].map(m=>`[href*="/${m}/"]`).join(',')})${''}{--i:${g(i)};--hc:var(--c-${hue(i)}-2)}\n`;
+const chue={webmin:'teal',system:'blue',servers:'violet',other:'orange',net:'green',hardware:'amber',cluster:'pink',unused:'indigo'};const cat={webmin:'settings',system:'monitor-cog',servers:'server',other:'wrench',net:'network',hardware:'cpu',cluster:'boxes',unused:'package-open','':'dot'};delete cat[''];
+for(const k in cat)c+=`#sidebar a[href="#${k}"]>i{--i:${g(cat[k])};--hc:var(--c-${chue[k]}-2)}\n`;
+c+=`#sidebar .navigation_module_trigger>i{--i:${g('refresh-cw')}}\n`;
+const ctl={menu:'menu',dark:'sun-moon',terminal:'square-terminal',favorites:'star',bell:'bell',options:'palette',user:'user-cog',logout:'log-out',dash:'gauge'};
+for(const k in ctl)c+=`.m-i-${k}{--i:${g(ctl[k])}}\n`;c+='.m-i-search{--i:var(--i-search)}\n';
+fs.appendFileSync(out,c);console.log(Object.keys(map).length,'modules')

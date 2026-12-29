@@ -1,0 +1,64 @@
+# Meridian
+
+A colorful, animated theme for [Webmin](https://github.com/webmin/webmin) and [Usermin](https://github.com/webmin/usermin), with light and dark modes.
+
+Meridian is based on **[Authentic Theme](https://github.com/webmin/authentic-theme)** by **[Ilia Rostovtsev](https://github.com/iliajie)** and contributors. It keeps the original's features and gives them a new look. See [Credits](#credits).
+
+![Meridian in use: the dashboard, module tiles, the command palette and dark mode](screenshots/demo.gif)
+
+| Light | Dark |
+| --- | --- |
+| ![Dashboard in light mode](screenshots/dashboard-light.webp) | ![Dashboard in dark mode](screenshots/dashboard-dark.webp) |
+| ![Module tiles in light mode](screenshots/tiles-light.webp) | ![Module tiles in dark mode](screenshots/tiles-dark.webp) |
+| ![File Manager in light mode](screenshots/files-light.webp) | ![File Manager in dark mode](screenshots/files-dark.webp) |
+| ![Login page in light mode](screenshots/login-light.webp) | ![Login page in dark mode](screenshots/login-dark.webp) |
+
+## What's new compared with Authentic Theme
+
+* **Command palette.** Press `Ctrl+K` (`⌘K` on a Mac) and type to open any module or action.
+* **Tiles with color and motion.** Color follows meaning: security is red, networking blue, storage amber, users violet.
+* **Dashboard.** A header that shows the server's own time of day, with live meters for CPU, memory and disk.
+* **App layout.** Top bar, breadcrumbs, and an icon for every module in the menu.
+* **Light and dark**, each in 12 colors. Switch with the button in the top bar, or let it follow your system.
+* **Two switches.** *Modern look* and *Animations* are in the theme options. With *Modern look* off you get the original Authentic Theme layout.
+
+Animations stop by themselves for people whose system asks for reduced motion, and the new look is not used in high contrast mode.
+
+## Requirements
+
+Webmin 2.690 or later, or Usermin 2.590 or later. A browser from 2024 or later is recommended.
+
+## Install
+
+1. Download `meridian.wbt.gz` from this repository's [`dist`](dist) folder.
+2. In Webmin, go to **Webmin → Webmin Configuration → Webmin Themes → Install theme** and upload the file.
+3. On the **Change theme** tab, choose **Meridian**.
+
+Meridian installs beside Authentic Theme in its own folder, so Webmin upgrades do not overwrite it and you can switch back at any time. It starts with default settings and does not read the ones you saved in Authentic Theme.
+
+It does not update itself. To update, install the newer file the same way.
+
+## Building
+
+The new look is in `unauthenticated/css/modern*.src.css` and `unauthenticated/js/modern.src.js`. After changing them:
+
+```bash
+cd tools
+npm install
+npm run build -- /path/to/webmin
+npm run pack
+```
+
+The path is a Webmin source checkout, used to list its modules and icons.
+
+## Credits
+
+Meridian exists because of Authentic Theme. Thank you to **Ilia Rostovtsev**, its lead developer, to **Jamie Cameron** and **Joe Cooper**, and to all the translators. Everyone is named in **[CREDITS.md](CREDITS.md)**.
+
+To support the original developers, see [Authentic Theme's donation page](https://github.com/webmin/authentic-theme#donate).
+
+Meridian is an independent project. It is not affiliated with or endorsed by the Authentic Theme or Webmin projects, so please report problems with Meridian [here](https://github.com/ozhelipal-mss/Meridian/issues), not to them.
+
+## License
+
+[MIT](LICENSE), the same as Authentic Theme. The original copyright notice is kept.
