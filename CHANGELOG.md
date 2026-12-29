@@ -1,4 +1,11 @@
 ## Changelog
+#### Version 26.90-5 (December 29, 2026)
+* Fix the side menu not scrolling when it is taller than the window, which left its lower entries out of reach
+* Fix `Page Up`, `Page Down`, `Home`, `End`, `Space` and the arrow keys not scrolling the page
+* Fix the mouse wheel doing nothing over the top bar and the edges of the page
+* Fix the _Back_ button losing your place on the page
+* Fix long lists in the AWStats report holding on to the wheel, and their _Find_ box losing the cursor after one letter
+
 #### Version 26.90-4 (December 29, 2026)
 * Add a new report for the _AWStats Reporting_ plugin of Virtualmin, in place of the one AWStats draws: key numbers compared with the month before, charts to point at, a world map, searchable lists, CSV downloads, month and year views, and light and dark modes. It reads the same data, and the classic report is one click away
 

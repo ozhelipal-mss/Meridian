@@ -91,7 +91,7 @@
   /* One chart: columns, or a line with the period before behind it.
    * points: [{ label, title, value, before, beforeTitle }] */
   function plot(o) {
-    const box = h('div.m-plot', { tabindex: '0', role: 'group', 'aria-label': o.label + '. Use the arrow keys to read the values.' });
+    const box = h('div.m-plot', { tabindex: '0', role: 'group', style: 'min-height:' + o.height + 'px', 'aria-label': o.label + '. Use the arrow keys to read the values.' });
     const live = h('span.m-vh', { 'aria-live': 'polite' });
     let at = -1, width = 0;
     function draw() {
@@ -166,8 +166,8 @@
     const total = o.total || o.rows.reduce((a, r) => a + r.value, 0), max = Math.max(1, ...o.rows.map((r) => r.value)), few = o.few || 8;
     let all = false, find = '';
     const body = h('ol.m-list'), foot = h('footer');
-    const input = h('input', { type: 'search', placeholder: 'Find', 'aria-label': 'Find in ' + o.title, oninput: (e) => { find = e.target.value.toLowerCase(); fill(); } });
-    function fill() {
+    const input = h('input', { type: 'search', placeholder: 'Find', 'aria-label': 'Find in ' + o.title, oninput: (e) => { find = e.target.value.toLowerCase(); fill(true); } });
+    function fill(typing) {
       const rows = o.rows.filter((r) => !find || (r.name + ' ' + (r.code || '') + ' ' + (r.sub || '')).toLowerCase().includes(find)), shown = rows.slice(0, all || find ? 250 : few);
       body.replaceChildren(...shown.map((r, i) => h('li', { style: '--v:' + (r.value / max * 100).toFixed(2) + '%;--n:' + Math.min(i, 12), title: r.title || r.name },
         r.code ? h('code', {}, r.code) : r.dot ? h('i', { style: 'background:' + r.dot }) : null,
@@ -175,7 +175,8 @@
         ...(r.more || []).map((m) => h('span.m-more', {}, m)),
         h('b', {}, r.text || full.format(r.value)), o.share === false ? null : h('span.m-share', {}, pc(pct(r.value, total))))));
       if (!shown.length) body.replaceChildren(h('li.m-none', {}, 'Nothing matches'));
-      foot.replaceChildren(...(o.rows.length > few ? [h('button', { type: 'button', onclick: () => { all = !all; if (!all) { find = ''; input.value = ''; } fill(); } }, all ? 'Show fewer' : 'Show ' + (o.count > o.rows.length ? 'top ' + o.rows.length : 'all ' + o.rows.length)), all ? input : null].filter(Boolean) : []));
+      /* The box being typed in stays where it is, or it would lose the cursor */
+      if (!typing) foot.replaceChildren(...(o.rows.length > few ? [h('button', { type: 'button', onclick: () => { all = !all; if (!all) { find = ''; input.value = ''; } fill(); } }, all ? 'Show fewer' : 'Show ' + (o.count > o.rows.length ? 'top ' + o.rows.length : 'all ' + o.rows.length)), all ? input : null].filter(Boolean) : []));
       body.classList.toggle('m-tall', all);
     }
     const tools = o.rows.length ? [o.tools, h('button.m-ic.m-ic-save', { type: 'button', title: 'Download as CSV', 'aria-label': 'Download ' + o.title + ' as CSV', onclick: () => save(D.domain + '-' + o.title + '-' + D.period, o.head || [o.title, o.unit || 'Count'], o.csv || o.rows.map((r) => [r.name, r.value])) })].filter(Boolean) : null;

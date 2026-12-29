@@ -776,6 +776,38 @@
     }
   }
 
+  /* ---------- Scrolling ----------
+   * The page sheet scrolls, not the window, so the browser's keys, the wheel
+   * outside the sheet and the Back button need to be passed on to it. */
+  const sheet = () => (root.dataset.mShell !== undefined ? $1('#content') : null);
+  const covered = () => $1('.modal.in, dialog[open], .m-drop, body > .modal-backdrop');
+  document.addEventListener('keydown', (e) => {
+    const el = sheet(), at = document.activeElement;
+    if (!el || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || covered() || (at && at !== document.body && at !== el)) return;
+    const page = el.clientHeight * .88, by = { PageDown: page, PageUp: -page, ' ': e.shiftKey ? -page : page, ArrowDown: 60, ArrowUp: -60, End: 1e7, Home: -1e7 }[e.key];
+    if (!by || el.scrollHeight <= el.clientHeight) return;
+    e.preventDefault();
+    el.scrollBy({ top: by, behavior: motion() && !e.repeat ? 'smooth' : 'auto' });
+  });
+  document.addEventListener('wheel', (e) => {
+    const el = sheet(), t = e.target;
+    if (!el || e.ctrlKey || e.defaultPrevented || covered() || !(t === document.body || t === root || t.closest('.m-bar'))) return;
+    el.scrollTop += e.deltaY * (e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? el.clientHeight : 1);
+  }, { passive: true });
+  const places = new Map();
+  let busy = false, back = 0;
+  document.addEventListener('scroll', (e) => { if (e.target.id === 'content' && !busy) places.set(location.href, e.target.scrollTop); }, { capture: true, passive: true });
+  function placed() {
+    const to = back, el = sheet(), here = location.href;
+    back = 0; setTimeout(() => { busy = false; }, 60);
+    if (!to || !el) return;
+    /* Tables and charts may still be growing */
+    const from = Date.now(), stop = () => { done = true; };
+    let done = false;
+    ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach((n) => addEventListener(n, stop, { once: true, passive: true }));
+    (function go() { if (done || here !== location.href) return; el.scrollTop = to; if (Math.abs(el.scrollTop - to) > 2 && Date.now() - from < 3000) setTimeout(go, 120); })();
+  }
+
   /* ---------- AWStats report ----------
    * Its own script and styles, fetched when a report is first opened. */
   const own = document.currentScript ? document.currentScript.src : '';
@@ -850,6 +882,7 @@
     if (!$1('#sidebar') || !$1('#content')) return;
     buildBar();
     refresh();
+    if (window.jQuery) window.jQuery(document).on('pjax:send', () => { busy = true; }).on('pjax:popstate', () => { busy = true; back = places.get(location.href) || 0; }).on('pjax:end', placed);
     const o = seen;
     o.observe($1('#content'), { childList: true, subtree: true });
     o.observe($1('#sidebar'), { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });

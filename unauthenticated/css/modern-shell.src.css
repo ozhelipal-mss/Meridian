@@ -148,7 +148,9 @@ html[data-m-shell]:not(#_):not(#__) {
   & #sidebar {
     top: var(--m-bar); margin: 0 !important; height: calc(100% - var(--m-bar)) !important; min-height: 0 !important; max-height: calc(100% - var(--m-bar)) !important;
     background: transparent; box-shadow: none !important; border-radius: 0;
-    & .switch-toggle { top: 2px }
+    /* The menu passes under the switch */
+    & .switch-toggle { top: 2px; background-color: color-mix(in srgb, #000 18%, var(--m-nav-b)) !important; isolation: isolate; &::before { content: ''; position: absolute; z-index: -1; inset: -3px -12px -7px; background: linear-gradient(var(--m-nav-b), var(--m-nav-b)); mask: linear-gradient(#000 calc(100% - 7px), transparent) } &::after { content: ''; position: absolute; z-index: -1; inset: 0; border-radius: inherit; background: color-mix(in srgb, #000 18%, var(--m-nav-b)) } }
+    & .mCSB_scrollTools .mCSB_dragger .mCSB_dragger_bar { width: 5px; margin: 0 2px 0 auto; border-radius: 5px; background-color: color-mix(in srgb, var(--m-nav-text) 38%, transparent) }
     & .switch-toggle + .toggle-space { height: 60px; min-height: 60px }
     & ul.navigation > li.menu-container.search-form-container { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
   }
@@ -187,6 +189,8 @@ html[data-m-shell][data-default-theme=white]:not([data-bgs=nightRider]):not(#_):
 html[data-m-shell][data-default-theme=white]:not([data-bgs=nightRider]):not(#_):not(#__) #sidebar ul.sub > li.sub_active > a { color: var(--m-nav-text) !important; background: #fff; &::before { background: var(--m-accent) } }
 
 /* Account links rest at the foot of the menu */
+/* The menu keeps its full height, or its scroller finds nothing to scroll */
+html[data-m-shell]:not(#_):not(#__) #sidebar .mCSB_container { flex: none }
 html[data-m-shell]:not(#_):not(#__) #sidebar :is(.mCustomScrollBox, .mCSB_container) { min-height: 100%; display: flex; flex-direction: column; & > .navigation { flex: 1; display: flex; flex-direction: column; & > li:has(> .user-links) { margin-top: auto } } }
 
 /* ---------- Command palette ---------- */
