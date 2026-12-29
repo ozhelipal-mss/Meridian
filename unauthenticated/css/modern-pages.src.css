@@ -62,8 +62,8 @@ html:not(#_):not(#__) #content table.m-table {
   & .m-pill.m-warn, & td .ui_text_color:is(.text-warning, .text-warn) { --pl: var(--m-pill-warn) }
   & .m-chipcell { display: inline-flex; align-items: center; height: 24px; padding: 0 9px; border-radius: 8px; font: 500 12.5px/24px var(--m-mono); background: color-mix(in srgb, var(--text-color) 7%, transparent); color: var(--text-color);
     &.m-tls { color: var(--m-pill-ok); background: color-mix(in srgb, var(--m-pill-ok) 12%, transparent); &::before { content: ''; width: 12px; height: 12px; margin-right: 6px; background: currentColor; mask: var(--i-lock) center / contain no-repeat } } }
-  & .m-path { font: 500 12.75px/1.4 var(--m-mono); color: var(--text-color-stressed);
-    &::before { content: ''; display: inline-block; width: 15px; height: 15px; margin-right: 8px; vertical-align: -3px; background: var(--c-amber-1); mask: var(--i-folder) center / contain no-repeat }
+  & .m-path { position: relative; display: inline-block; padding-left: 23px; font: 500 12.75px/1.4 var(--m-mono); color: var(--text-color-stressed);
+    &::before { content: ''; position: absolute; left: 0; top: 1px; width: 15px; height: 15px; background: var(--c-amber-1); mask: var(--i-folder) center / contain no-repeat }
     & .m-dim { color: var(--text-color-muted) } }
   & a.m-path { color: var(--link-color) }
   & .m-meter { display: inline-flex; align-items: center; gap: 10px; font-variant-numeric: tabular-nums; font-weight: 600;
@@ -127,4 +127,119 @@ html:not(#_):not(#__) #content {
 @media (max-width: 864.98px) {
   html:not(#_):not(#__) .m-chip { width: 40px; height: 40px; border-radius: 12px; &::before { width: 22px; height: 22px } }
   html:not(#_):not(#__) #content .container-fluid > .panel.panel-default:has(> .panel-heading > .header) > .panel-heading { margin-inline: -16px; padding-inline: 16px !important }
+}
+
+/* ---------- Fit: tables stay inside the page (modern.js picks the step) ---------- */
+html:not(#_):not(#__) #content table.m-table {
+  &.m-fit-1 {
+    max-width: 100%; & > thead > tr > th { width: auto !important }
+    & > :is(thead, tbody) > tr > * { padding-inline: 8px !important }
+    & > :is(thead, tbody) > tr > :first-child { padding-left: 14px !important }
+    & > tbody > tr > td { font-size: 13px; white-space: normal }
+    & > tbody > tr > td.ui_checked_checkbox { width: 44px !important; padding-right: 6px !important }
+    & .m-path { font-size: 12px; overflow-wrap: normal; &.m-long { overflow-wrap: anywhere } }
+    & .m-meter::before { width: 46px }
+    & td.m-name::before { margin-right: 8px }
+  }
+  &.m-fit-2 {
+    & td.m-name { white-space: normal } & > tbody > tr > td { overflow-wrap: anywhere } & > thead > tr > th { white-space: normal; & span { white-space: normal !important } }
+    & .m-path { padding-left: 0; &::before { display: none } } & .m-pill, & .m-chipcell { overflow-wrap: normal }
+  }
+  /* a card for each row, with the headings beside the values */
+  &.m-fit-3 {
+    display: block; width: 100% !important; background: transparent; box-shadow: none; overflow: visible; border-radius: 0;
+    & > thead { display: block; & > tr { display: flex; flex-wrap: wrap; gap: 2px 10px; padding: 6px 10px; border-radius: 14px; margin-bottom: 10px; & > th { display: block; padding: 4px 16px 4px 4px !important; width: auto !important; &:empty, &.opacity-0 { display: none } } } }
+    & > tbody { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 12px }
+    & > tbody > tr { position: relative; display: flex; flex-direction: column; min-width: 0; padding: 10px 4px; border-radius: 16px; background: var(--m-card) !important; box-shadow: 0 0 0 1px color-mix(in srgb, var(--pc1) 14%, var(--border-color)), 0 16px 28px -26px var(--pc1); overflow: hidden;
+      & > td { display: grid; grid-template-columns: minmax(84px, 32%) minmax(0, 1fr); align-items: center; gap: 2px 12px; width: auto !important; max-width: none !important; height: auto; min-height: 30px; padding: 4px 14px !important; border: 0 !important; box-shadow: none !important; text-align: left; white-space: normal;
+        &::before { content: attr(data-m-head); display: block; width: auto; height: auto; margin: 0; background: none; box-shadow: none; text-shadow: none; font: 500 12.5px/1.4 inherit; font-size: 12.5px; font-weight: 500; color: var(--text-color-muted) }
+        & > * { grid-column: 2; justify-self: start; max-width: 100% }
+        &:not([data-m-head]) { grid-template-columns: 1fr; & > * { grid-column: 1 } &::before { display: none } } &:empty { display: none } }
+      & > td.m-name { order: -1; font-size: 15px; padding-block: 6px !important }
+      & > td.ui_checked_checkbox { position: absolute; z-index: 1; right: 8px; top: 10px; width: 34px !important; padding: 0 !important; background: none !important } }
+  }
+}
+/* wide forms and plain tables wrap too */
+html:not(#_):not(#__) #content :is(.table-responsive, .dt-table-hscroll):has(> table.m-table:is(.m-fit-1, .m-fit-2, .m-fit-3)) { overflow-x: clip; overflow-clip-margin: 40px }
+
+/* ---------- Dates, times and schedules ---------- */
+html:not(#_):not(#__) #content .m-under { display: none !important }
+html:not(#_):not(#__) {
+  --m-line: color-mix(in srgb, var(--text-color) 24%, var(--m-card));
+  & .m-chips, & .m-cal, & .m-drop, & .m-sched, & .m-set { --hot: color-mix(in oklab, var(--pc1) 74%, #0b1020); & button { font: 550 13px/1 inherit; font-family: inherit; color: var(--text-color); border: 0; background: none !important; cursor: pointer; touch-action: manipulation }
+    & button:focus-visible { outline: 0; box-shadow: 0 0 0 2px var(--m-card), 0 0 0 4px var(--pc2) !important; z-index: 1 } }
+
+  & .m-chips { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 4px; user-select: none;
+    & button { height: 30px; padding: 0; border-radius: 9px; font-variant-numeric: tabular-nums; background: color-mix(in srgb, var(--text-color) 6%, transparent) !important;
+      &:hover { background: color-mix(in srgb, var(--pc2) 26%, var(--m-card)) }
+      &[aria-pressed=true] { background: linear-gradient(145deg, color-mix(in oklab, var(--hot) 88%, var(--pc2)), var(--hot)) !important; color: #fff !important; box-shadow: 0 5px 10px -6px var(--pc1) } } }
+
+  /* the planner */
+  & .m-sched { container-type: inline-size; padding: 6px 2px 4px; white-space: normal }
+  & .m-sched-top { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; padding: 18px 20px; margin-bottom: 14px; border-radius: 16px; background: radial-gradient(420px 200px at 100% 0, color-mix(in srgb, var(--pc2) 34%, transparent), transparent), color-mix(in srgb, var(--pc2) 12%, var(--m-card)) }
+  & .m-sched-say { flex: 1 1 320px; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px;
+    & p { margin: 0; font: 650 19px/1.35 var(--m-display); letter-spacing: -.012em; color: var(--text-color-stressed); text-wrap: balance; &:empty { display: none } }
+    & code { padding: 3px 10px; border-radius: 8px; font: 500 13px/1.6 var(--m-mono); color: var(--text-color); background: color-mix(in srgb, var(--m-card) 70%, transparent); overflow-wrap: anywhere; &[hidden] { display: none } } }
+  & :is(.m-quick, .m-every) { display: flex; flex-wrap: wrap; gap: 5px;
+    & button { height: 30px; padding: 0 13px; border-radius: 15px; white-space: nowrap; background: color-mix(in srgb, var(--m-card) 72%, transparent) !important; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pc1) 26%, transparent); &:hover { background: var(--m-card) !important } &[aria-pressed=true] { background: var(--hot) !important; color: #fff !important; box-shadow: none } } }
+  & .m-every button { height: 25px; padding: 0 10px; font-size: 12px; background: none !important }
+  & .m-sched-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 12px }
+  & .m-sched-card { grid-column: span 12; padding: 14px 16px 16px; border-radius: 16px; background: color-mix(in srgb, var(--m-sheet) 45%, var(--m-card)); box-shadow: 0 0 0 1px var(--border-color); min-width: 0;
+    & header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; margin-bottom: 11px; & b { font: 650 15px/1.4 var(--m-display); color: var(--text-color-stressed) } } }
+  @container (min-width: 700px) { & .m-s-mins, & .m-s-hours { grid-column: span 6 } & .m-s-days { grid-column: span 5 } & .m-s-months { grid-column: span 3 } & .m-s-weekdays { grid-column: span 4 } & .m-s-weekdays .m-chips { --cols: 4 !important } }
+  & .m-c-hours button { height: 48px } & .m-drop .m-c-hours button { height: 34px } & .m-c-months button { height: 42px } & .m-c-weekdays button { height: 62px } & .m-c-days button { height: 34px } & .m-c-mins button { height: 30px }
+  & .m-simple .m-sched-grid { opacity: .62; &:is(:hover, :focus-within) { opacity: 1 } }
+
+  /* one field for a date or a time */
+  & .m-when { position: relative; display: inline-flex; vertical-align: middle; margin: 2px 4px 2px 2px; height: 34px; border-radius: 10px; background: var(--m-card); box-shadow: inset 0 0 0 1px var(--m-line); overflow: clip; overflow-clip-margin: 4px;
+    &:focus-within { box-shadow: inset 0 0 0 1px var(--m-accent), var(--m-ring) }
+    & .m-field { width: 132px; height: 34px; border: 0 !important; outline: 0; box-shadow: none !important; background: none !important; padding: 0 4px 0 12px; line-height: 34px; font-weight: 500; font-family: inherit; font-size: 13.5px; font-variant-numeric: tabular-nums; color: var(--text-color); color-scheme: light; &[type=time] { width: 92px } &::-webkit-calendar-picker-indicator { display: none } &:disabled { opacity: .5 } }
+    & .m-open { width: 36px; border: 0; padding: 0; cursor: pointer; background: color-mix(in srgb, var(--pc2) 16%, transparent) !important; display: grid; place-items: center; &::before { content: ''; width: 17px; height: 17px; background: var(--pc1) !important; mask: var(--i-date) center / contain no-repeat } &.m-o-time::before { mask-image: var(--i-time) } &:hover { background: color-mix(in srgb, var(--pc2) 34%, transparent) !important } &:focus-visible { outline: 2px solid var(--pc1); outline-offset: -3px; border-radius: 10px } &:disabled { opacity: .5; cursor: not-allowed } } }
+  & .m-drop { position: fixed; inset: auto; margin: 0; padding: 16px; border: 0; border-radius: 18px; color: var(--text-color); background: linear-gradient(var(--m-card), var(--m-card)), var(--m-sheet); box-shadow: 0 0 0 1px color-mix(in srgb, var(--pc1) 20%, var(--border-color)), 0 30px 60px -20px #0b102066; width: 316px; max-width: calc(100vw - 16px); max-height: calc(100vh - 16px); overflow: auto; white-space: normal; text-align: left }
+  & .m-time { display: grid; gap: 14px }
+
+  & .m-cal { width: 100%; max-width: 340px;
+    & header { display: grid; grid-template-columns: 30px 30px 1fr 30px 30px; align-items: center; margin-bottom: 8px; & b { text-align: center; font: 650 15.5px/1.3 var(--m-display); color: var(--text-color-stressed) } }
+    & .m-nav { height: 30px; border-radius: 9px; font-size: 19px; line-height: 26px; color: var(--text-color-muted); &:hover { background: color-mix(in srgb, var(--pc2) 20%, transparent) !important; color: var(--text-color) } }
+    & .m-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; & > span { text-align: center; font-size: 11.5px; line-height: 24px; color: var(--text-color-muted) }
+      & > button { position: relative; aspect-ratio: 1; max-height: 40px; width: 100%; padding: 0; border-radius: 11px; font-variant-numeric: tabular-nums; &:hover { background: color-mix(in srgb, var(--pc2) 24%, transparent) !important } &.m-now::after { content: ''; position: absolute; left: calc(50% - 2px); bottom: 5px; width: 4px; height: 4px; border-radius: 50%; background: var(--pc1) !important } &[aria-pressed=true] { background: linear-gradient(145deg, color-mix(in oklab, var(--hot) 86%, var(--pc2)), var(--hot)) !important; color: #fff !important; box-shadow: 0 7px 14px -7px var(--pc1); &::after { background: #fff !important } } } }
+    & footer { display: flex; justify-content: space-between; margin-top: 10px; & button { height: 30px; padding: 0 13px; border-radius: 15px; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pc1) 30%, transparent); &:first-letter { text-transform: uppercase } &:hover { background: color-mix(in srgb, var(--pc2) 20%, transparent) !important } } } }
+
+  /* System Time */
+  & .m-set-body.m-set-body.m-set-body { columns: 1 !important; & > .m-set-row, & > .m-set-row > td { display: block; width: 100% !important; columns: 1 } }
+  & .m-set { display: flex; flex-wrap: wrap; gap: 26px 48px; align-items: center; padding: 14px 10px 18px; & .m-cal { flex: 0 1 320px } }
+  & .m-set-time { display: grid; justify-items: center; gap: 18px }
+  & .m-clock { width: 204px; height: 204px; filter: drop-shadow(0 16px 22px color-mix(in srgb, var(--pc1) 24%, transparent));
+    & > circle:first-child { fill: color-mix(in srgb, var(--pc2) 9%, var(--m-card)); stroke: color-mix(in srgb, var(--pc2) 45%, var(--m-card)); stroke-width: 5 }
+    & line { stroke-linecap: round; transform-origin: 100px 100px } & .m-tick { stroke: color-mix(in srgb, var(--text-color) 26%, transparent); stroke-width: 1.4; transform-origin: 0 0; &.m-big { stroke: var(--text-color-muted); stroke-width: 3 } }
+    & .m-hh { stroke: var(--text-color-stressed); stroke-width: 7 } & .m-mh { stroke: var(--text-color-stressed); stroke-width: 4.5 } & .m-sh { stroke: var(--c-rose-2); stroke-width: 2 } & .m-hub { fill: var(--c-rose-2) } }
+  & .m-dials { display: flex; gap: 10px }
+  & .m-dial { display: grid; justify-items: center; gap: 4px; width: 72px;
+    & input { width: 72px !important; height: 58px !important; padding: 0 !important; border: 0; border-radius: 15px; text-align: center; font: 650 29px/58px var(--m-display) !important; font-variant-numeric: tabular-nums; color: var(--text-color-stressed); background: color-mix(in srgb, var(--pc2) 14%, var(--m-card)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pc1) 22%, transparent); &:focus { outline: 0; box-shadow: inset 0 0 0 2px var(--pc1) } }
+    & button { width: 72px; height: 28px; border-radius: 9px; font-size: 18px !important; color: var(--text-color-muted) !important; &:hover { background: color-mix(in srgb, var(--pc2) 20%, transparent) } }
+    & small { font-size: 12px; color: var(--text-color-muted) } }
+}
+html[data-bgs=nightRider]:not(#_):not(#__) { & .m-when .m-field { color-scheme: dark } & .m-when .m-open::before { background: var(--pc2) }
+  /* fields need a visible edge on dark cards */
+  & #content :is(input.form-control, textarea.form-control, select):not(:focus) { border-color: var(--m-line) } }
+/* phones: forms in one column, with fields that shrink */
+@media (max-width: 864.98px) {
+  html:not(#_):not(#__) #content {
+    & table[data-table-type=ui-table], & table[data-table-type=ui-table] > :is(thead, tbody), & table[data-table-type=ui-table] > :is(thead, tbody) > tr, & table[data-table-type=ui-table] > :is(thead, tbody) > tr > :is(td, th), & table.sub_table_container { display: block; width: auto !important; min-width: 0; max-width: 100% }
+    & [data-tbody-type=ui-table] { columns: 1 !important; & > tr:not(.m-fact) { display: block; & > td { display: block; width: auto !important; max-width: 100%; overflow-wrap: anywhere; white-space: normal !important; height: auto !important } } }
+    & .col_value :is(input.form-control, select, textarea) { max-width: 100% !important; min-width: 0 }
+    & .col_value :is(.el-wp-chooser, .white-space-pre, .ui_data) { max-width: 100%; white-space: normal !important }
+    & .col_value .el-wp-chooser { display: inline-flex; vertical-align: middle; & input { flex: 0 1 auto; min-width: 0 } }
+    & .ui_radio_table { &, & > tbody, & > tbody > tr, & > tbody > tr > td { display: block; width: auto !important; white-space: normal !important } }
+    & .col_label a { justify-content: flex-start !important }
+    & .col_label { &, & > * { display: block; float: none !important; text-align: left !important; justify-content: flex-start !important } }
+    & .ui_grid_table:not(.m-table) { &, & > tbody, & > tbody > tr, & > tbody > tr > td { display: block; width: auto !important; height: auto !important; text-align: left !important; overflow: visible } & > tbody > tr { padding: 4px 0 }
+      & .btn-group { display: flex; flex-wrap: wrap; float: none } }
+    & table.table-hardcoded:has(> tbody > .ui_buttons_row) { &, & > tbody, & > tbody > tr, & > tbody > tr > td { display: block; width: auto !important; height: auto !important; white-space: normal !important } }
+    & .btn-group { white-space: normal; & > .btn { float: none } }
+    & .col_value :is(table, tbody, tr, td):not(.m-sched *, .m-table, .m-table *) { max-width: 100% }
+    & .ui_grid_table :is(td, .ui_grid_cell) { overflow-wrap: anywhere }
+    & table.m-table.m-fit-3 td :is(table, tbody, tr, td) { display: block; width: auto !important; min-width: 0; padding-inline: 0 !important }
+    & table.m-table.m-fit-3 td :is(a, tt, pre, span) { overflow-wrap: anywhere; white-space: normal !important; min-width: 0 }
+  }
 }

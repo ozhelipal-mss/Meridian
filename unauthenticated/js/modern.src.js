@@ -379,10 +379,12 @@
   }
 
   /* The column that names each row: the first one of short, varied text */
-  function nameColumn(rows) {
+  function nameColumn(rows, heads) {
     const width = Math.max(...rows.map((r) => r.cells.length));
     let second = -1;
     for (let c = 0; c < width; c++) {
+      /* what can be done to a row is not its name */
+      if (/^(actions?|status|state|type|permissions|move)\b/.test(heads[c] || '') || rows.some((r) => r.cells[c] && $1('.btn, button, input:not([type=checkbox], [type=radio])', r.cells[c]))) continue;
       const all = rows.map((r) => text(r.cells[c])).filter(Boolean);
       const words = all.filter((t) => kindOf(t) === 'text' && t.length < 48 && t.split(' ').length < 5);
       if (words.length < all.length * .6 || !words.length) continue;
@@ -402,14 +404,16 @@
       const rows = Array.from(body.rows).filter((r) => !r.dataset.m && r.cells.length > 1).slice(0, 4000);
       if (!rows.length) continue;
       table.classList.add('m-table');
-      if (table.dataset.mName === undefined) table.dataset.mName = nameColumn(rows.slice(0, 200));
+      const titles = table.tHead && table.tHead.rows[0] ? Array.from(table.tHead.rows[0].cells).map(text) : [];
+      const heads = titles.map((t) => t.toLowerCase());
+      if (table.dataset.mName === undefined) table.dataset.mName = nameColumn(rows.slice(0, 200), heads);
       const name = +table.dataset.mName;
-      const heads = table.tHead ? Array.from(table.tHead.rows[0].cells).map((c) => text(c).toLowerCase()) : [];
       rows.forEach((row, i) => {
         row.dataset.m = '1';
         if (i < 24) row.style.setProperty('--n', i);
         Array.from(row.cells).forEach((td, c) => {
           const t = text(td);
+          if (titles[c]) td.dataset.mHead = titles[c];
           if (!t || t.length > 200) return;
           const kind = kindOf(t);
           if (c === name && kind !== 'num') {
@@ -437,6 +441,338 @@
           } else e.classList.add('m-' + kind);
         });
       });
+    }
+  }
+
+  /* ---------- Fit: no table wider than the page ----------
+   * 1 tightens and lets paths break, 2 lets any text break, 3 turns each row into a card. */
+  let fitting = 0;
+  function fit() {
+    fitting = 0;
+    for (const table of $$('#content table.m-table')) {
+      if (!table.offsetParent) continue;
+      let box = table.parentElement;
+      while (box && !box.clientWidth) box = box.parentElement;
+      const key = Math.round(box.clientWidth) + ':' + table.rows.length;
+      if (table.dataset.mFit === key) continue;
+      for (const p of $$('.m-path', table)) p.classList.toggle('m-long', p.textContent.length > 26);
+      table.classList.remove('m-fit-1', 'm-fit-2', 'm-fit-3');
+      for (let n = 1; n < 4 && table.offsetWidth > box.clientWidth + 1; n++) table.classList.add('m-fit-' + n);
+      table.dataset.mFit = Math.round(box.clientWidth) + ':' + table.rows.length;
+    }
+  }
+  const fitSoon = () => { if (!fitting) fitting = requestAnimationFrame(fit); };
+  addEventListener('resize', fitSoon);
+
+  /* ---------- Dates, times and schedules ----------
+   * Webmin's own fields stay in the form and hold the values; these are friendlier hands on them. */
+  const lang = (root.lang || 'en').replace('_', '-').toLowerCase();
+  const english = lang.startsWith('en');
+  const intl = (o) => { try { return new Intl.DateTimeFormat(lang, o); } catch (e) { return new Intl.DateTimeFormat('en', o); } };
+  const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+  const changed = (e) => e.dispatchEvent(new Event('change', { bubbles: true }));
+
+  /* The theme submits the form on Enter wherever it is pressed: not on these buttons */
+  const ownEnter = (e) => { if (e.key === 'Enter' && e.target.closest('button')) e.stopPropagation(); };
+
+  /* A grid of on/off buttons: click or drag with the mouse, arrow keys to move */
+  function chips(cls, items, cols, isOn, set) {
+    let paint = null;
+    const grid = h('div.m-chips.' + cls, { role: 'group', style: '--cols:' + cols });
+    const buttons = items.map(([value, label, title]) => {
+      const b = h('button', { type: 'button', 'data-v': value, title: title || null, 'aria-label': title || null, tabindex: '-1',
+        onpointerdown: (e) => { if (e.pointerType !== 'mouse' || e.button) return; paint = !isOn(value); set(value, paint); addEventListener('pointerup', () => { paint = null; }, { once: true }); },
+        onpointerenter: (e) => { if (paint !== null && e.buttons === 1) set(value, paint); },
+        onclick: (e) => { if (e.detail === 0 || e.pointerType !== 'mouse') set(value, !isOn(value)); },
+      }, label);
+      return b;
+    });
+    grid.append(...buttons);
+    if (buttons[0]) buttons[0].tabIndex = 0;
+    grid.addEventListener('keydown', (e) => {
+      const i = buttons.indexOf(document.activeElement), step = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: cols, ArrowUp: -cols }[e.key];
+      if (i < 0 || !step || !buttons[i + step]) return;
+      e.preventDefault();
+      buttons[i].tabIndex = -1; buttons[i + step].tabIndex = 0; buttons[i + step].focus();
+    });
+    grid.sync = () => { for (const b of buttons) { const on = String(isOn(b.dataset.v)); if (b.getAttribute('aria-pressed') !== on) b.setAttribute('aria-pressed', on); } };
+    return grid;
+  }
+
+  const FIELDS = { mins: [0, 59], hours: [0, 23], days: [1, 31], months: [1, 12], weekdays: [0, 6] };
+  /* A set of numbers as cron writes it; null means all */
+  function cron(list, [lo, hi]) {
+    if (!list || !list.length) return '*';
+    if (list.length > 2) {
+      const step = list[1] - list[0];
+      if (step > 1 && list[0] === lo && list.every((v, i) => v === lo + i * step) && list[list.length - 1] + step > hi) return '*/' + step;
+    }
+    const out = [];
+    for (let i = 0; i < list.length; i++) {
+      let j = i;
+      while (list[j + 1] === list[j] + 1) j++;
+      out.push(j > i + 1 ? list[i] + '-' + list[j] : list.slice(i, j + 1).join(','));
+      i = j;
+    }
+    return out.join(',');
+  }
+  const and = (a) => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+  const nth = (n) => n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
+  function inWords(s, names) {
+    const step = (l, f) => { const m = /^\*\/(\d+)$/.exec(cron(l, FIELDS[f])); return m && +m[1]; };
+    let time;
+    const ms = step(s.mins, 'mins'), hs = step(s.hours, 'hours');
+    if (!s.mins) time = s.hours ? 'every minute from ' + and(s.hours.map((x) => two(x) + ':00 to ' + two(x) + ':59').slice(0, 3)) + (s.hours.length > 3 ? ' and more' : '') : 'every minute';
+    else if (s.hours && !hs && s.mins.length * s.hours.length <= 6) time = 'at ' + and(s.hours.flatMap((x) => s.mins.map((m) => two(x) + ':' + two(m))));
+    else {
+      time = ms ? 'every ' + ms + ' minutes' : s.mins.length === 1 && !s.mins[0] ? 'on the hour' : 'at ' + and(s.mins.slice(0, 8).map((m) => ':' + two(m))) + (s.mins.length > 8 ? ' and more' : '');
+      time += hs ? ', every ' + hs + ' hours' : s.hours ? ', in the hours ' + cron(s.hours, FIELDS.hours).replace(/,/g, ', ').replace(/-/g, ' to ') : ms ? '' : ', every hour';
+    }
+    const week = s.weekdays && s.weekdays.join();
+    const wd = week && (week === '1,2,3,4,5' ? 'Monday to Friday' : week === '0,6' ? 'at weekends' : 'every ' + and(s.weekdays.map((d) => names.weekdays[d])));
+    const dm = s.days && 'the ' + (s.days.length > 8 ? cron(s.days, FIELDS.days).replace(/^\*\/(\d+)$/, '1st and every $1 days after').replace(/,/g, ', ') : and(s.days.map(nth)));
+    let day = dm && wd ? 'on ' + dm + ', and also ' + wd : dm ? 'on ' + dm + (s.months ? '' : ' of every month') : wd || 'every day';
+    if (s.months) day += ' in ' + and(s.months.map((m) => names.months[m]));
+    return 'Runs ' + time + ', ' + day;
+  }
+
+  function schedules() {
+    for (const first of $$('#content select[name="mins"]:not([data-m])')) {
+      const form = first.form, all = {};
+      if (!form || first.dataset.m) continue;
+      for (const f in FIELDS) all[f] = $$('select[name="' + f + '"]', form);
+      Object.values(all).flat().forEach((s) => { s.dataset.m = '1'; });
+      const multiple = all.mins[0].multiple;
+      if (Object.values(all).some((l) => !l.length)) continue;
+      let box = first.closest('table');
+      while (box && !all.weekdays.every((s) => box.contains(s))) box = box.parentElement.closest('table');
+      const radio = (f, v) => $1('input[name="all_' + f + '"][value="' + v + '"]', form);
+      if (!box || !form.contains(box) || Object.keys(FIELDS).some((f) => f !== 'mins' && !(radio(f, 0) && radio(f, 1)))) continue;
+
+      const options = {}, names = {};
+      for (const f in all) { options[f] = all[f].flatMap((s) => Array.from(s.options)); names[f] = Object.fromEntries(options[f].map((o) => [+o.value, o.text.trim()])); }
+      const isAll = (f) => !!(radio(f, 1) && radio(f, 1).checked);
+      const get = (f) => isAll(f) ? null : options[f].filter((o) => o.selected).map((o) => +o.value).sort((a, b) => a - b);
+      const special = $$('input[name="special_def"]', form), preset = $1('select[name="special"]', form);
+      const simple = () => special.some((r) => r.checked && r.value === '1');
+      const on = (f, v) => !isAll(f) && options[f].some((o) => +o.value === +v && o.selected);
+      function put(f, values) {
+        if (!values.length && radio(f, 1)) { radio(f, 1).click(); options[f].forEach((o) => { o.selected = false; }); }
+        else {
+          if (isAll(f)) options[f].forEach((o) => { o.selected = false; });
+          if (radio(f, 0)) radio(f, 0).click();
+          for (const o of options[f]) o.selected = values.includes(+o.value);
+        }
+        if (simple()) { const r = special.find((x) => x.value === '0'); if (r) r.click(); }
+        changed(all[f][0]);
+        sync();
+      }
+      const setter = (f) => (v, yes) => {
+        const now = get(f) || [];
+        if (f === 'mins' && !multiple) return put(f, [+v]);
+        put(f, yes ? now.filter((x) => x !== +v).concat(+v) : now.filter((x) => x !== +v));
+      };
+
+      let heads = Array.from((box.tHead || box).querySelectorAll('th')).map(text);
+      if (heads.length !== 5) { const top = box.rows[0]; heads = top && top.cells.length === 5 && !$1('select', top) ? Array.from(top.cells).map(text) : ['Minutes', 'Hours', 'Days', 'Months', 'Weekdays']; }
+      const words = h('p.m-sched-words', { 'aria-live': 'polite' }), code = h('code', { title: 'cron' });
+      const grids = [], alls = [];
+      const COLS = { mins: 10, hours: 6, days: 7, months: 3, weekdays: 7 };
+      const EVERY = { mins: [5, 10, 15, 30], hours: [2, 3, 6, 12] };
+      const cards = Object.keys(FIELDS).map((f, i) => {
+        const long = f === 'months' || f === 'weekdays';
+        const items = options[f].map((o) => [o.value, long ? o.text.trim().slice(0, 3) : f === 'days' ? o.text.trim() : two(+o.value), long ? o.text.trim() : null]);
+        const grid = chips('m-c-' + f, items, COLS[f], (v) => on(f, v), setter(f));
+        grid.setAttribute('aria-label', heads[i] || f);
+        grids.push(grid);
+        const label = radio(f, 1) ? text(radio(f, 1).closest('.awradio') || radio(f, 1).parentElement) : '';
+        const every = h('div.m-every');
+        if (radio(f, 1)) { const b = h('button', { type: 'button', onclick: () => put(f, []) }, label && label.length < 20 ? label : '*'); b.test = () => isAll(f); every.append(b); alls.push(b); }
+        if (multiple || f !== 'mins') for (const n of EVERY[f] || []) {
+          const list = range(...FIELDS[f]).filter((v) => v % n === 0);
+          const b = h('button', { type: 'button', title: english ? 'Every ' + n + (f === 'mins' ? ' minutes' : ' hours') : '*/' + n, onclick: () => put(f, list) }, english ? 'Every ' + n : '*/' + n);
+          b.test = () => cron(get(f), FIELDS[f]) === '*/' + n || (n * 2 > FIELDS[f][1] && String(get(f)) === String(list));
+          every.append(b); alls.push(b);
+        }
+        return h('section.m-sched-card.m-s-' + f, {}, h('header', {}, h('b', {}, heads[i] || f), every), grid);
+      });
+      const quick = h('div.m-quick');
+      if (preset && special.length) {
+        for (const o of preset.options) {
+          const b = h('button', { type: 'button', onclick: () => { preset.value = o.value; const r = special.find((x) => x.value === '1'); if (r) r.click(); changed(preset); sync(); } }, o.text.trim());
+          b.test = () => simple() && preset.value === o.value;
+          quick.append(b); alls.push(b);
+        }
+      }
+      const panel = h('div.m-sched', { onkeydown: ownEnter }, h('div.m-sched-top', {}, h('div.m-sched-say', {}, words, code), quick.childNodes.length ? quick : null), h('div.m-sched-grid', {}, ...cards));
+      function sync() {
+        const state = {};
+        for (const f in FIELDS) state[f] = get(f);
+        const exp = Object.keys(FIELDS).map((f) => cron(state[f], FIELDS[f])).join(' ');
+        const isSimple = simple();
+        code.hidden = isSimple; if (code.textContent !== exp) code.textContent = exp;
+        const say = isSimple ? preset.selectedOptions[0].text.trim() : english ? inWords(state, names) : '';
+        if (words.textContent !== say) words.textContent = say;
+        panel.classList.toggle('m-simple', isSimple);
+        grids.forEach((g) => g.sync());
+        alls.forEach((b) => b.setAttribute('aria-pressed', String(b.test())));
+      }
+      box.before(panel);
+      box.classList.add('m-under');
+      const note = box.nextElementSibling;
+      if (note && !$1('input, select', note) && /ctrl|⌘/i.test(text(note))) note.classList.add('m-under');
+      if (preset) { const row = preset.closest('tr'); if (row && !row.contains(panel) && $$('input:not([type=hidden]), select', row).length === special.length + 1) row.classList.add('m-under'); }
+      form.addEventListener('change', () => setTimeout(sync, 0));
+      form.addEventListener('reset', () => setTimeout(sync, 0));
+      sync();
+    }
+  }
+
+  /* A panel under a field, in the browser's top layer so that nothing can cut it off */
+  function drop(anchor, body) {
+    const pop = h('div.m-drop', { popover: 'auto', onkeydown: ownEnter }, body);
+    const close = () => { try { pop.hidePopover(); } catch (e) { /* already closed */ } };
+    pop.addEventListener('toggle', (e) => { if (e.newState === 'closed') { removeEventListener('scroll', close, true); anchor.setAttribute('aria-expanded', 'false'); setTimeout(() => pop.remove(), 0); } });
+    anchor.closest('.m-when').append(pop);
+    pop.showPopover();
+    anchor.setAttribute('aria-expanded', 'true');
+    const a = anchor.closest('.m-when').getBoundingClientRect(), p = pop.getBoundingClientRect();
+    pop.style.left = Math.max(8, Math.min(a.left, innerWidth - p.width - 8)) + 'px';
+    pop.style.top = (a.bottom + 6 + p.height > innerHeight && a.top > p.height + 14 ? a.top - p.height - 6 : Math.min(a.bottom + 6, innerHeight - p.height - 8)) + 'px';
+    setTimeout(() => addEventListener('scroll', close, true), 60);
+    return close;
+  }
+
+  /* A month at a time. get and set speak [year, month 1-12, day] */
+  function calendar(get, set, clear, years) {
+    const now = new Date(), v = get() || [now.getFullYear(), now.getMonth() + 1, now.getDate()];
+    let [year, month] = v;
+    const el = h('div.m-cal');
+    let first = 1;
+    try { const l = new Intl.Locale(lang), w = l.getWeekInfo ? l.getWeekInfo() : l.weekInfo; if (w) first = w.firstDay % 7; } catch (e) { /* Monday */ }
+    const can = (y) => !years || years.includes(y);
+    const go = (n) => { const d = new Date(year, month - 1 + n, 1); if (!can(d.getFullYear())) return; year = d.getFullYear(); month = d.getMonth() + 1; draw(n); };
+    function draw(dir, focus) {
+      const chosen = get(), days = new Date(year, month, 0).getDate(), lead = (new Date(year, month - 1, 1).getDay() - first + 7) % 7;
+      const wd = intl({ weekday: 'short' }), full = intl({ dateStyle: 'full' });
+      const nav = (n, label, sign) => h('button.m-nav', { type: 'button', 'aria-label': label, title: label, onclick: () => go(n) }, sign);
+      const grid = h('div.m-days', { 'data-dir': dir || null }, ...range(0, 6).map((i) => h('span', {}, wd.format(new Date(2023, 0, 1 + first + i)))));
+      for (let d = 1; d <= days; d++) {
+        const isNow = year === now.getFullYear() && month === now.getMonth() + 1 && d === now.getDate(), is = chosen && chosen[0] === year && chosen[1] === month && chosen[2] === d;
+        grid.append(h('button' + (isNow ? '.m-now' : ''), { type: 'button', 'data-d': d, 'aria-pressed': String(!!is), 'aria-label': full.format(new Date(year, month - 1, d)), style: d === 1 ? 'grid-column:' + (lead + 1) : null, onclick: () => { set([year, month, d]); draw(0, d); } }, String(d)));
+      }
+      grid.addEventListener('keydown', (e) => {
+        const d = +(document.activeElement.dataset.d || 0), step = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: 7, ArrowUp: -7 }[e.key];
+        if (!d || !step) return;
+        e.preventDefault();
+        const t = new Date(year, month - 1, d + step);
+        if (!can(t.getFullYear())) return;
+        const turn = t.getMonth() + 1 !== month; year = t.getFullYear(); month = t.getMonth() + 1;
+        if (turn) draw(step, t.getDate()); else $1('[data-d="' + t.getDate() + '"]', grid).focus();
+      });
+      const foot = h('footer');
+      if (!years) foot.append(h('button', { type: 'button', onclick: () => { year = now.getFullYear(); month = now.getMonth() + 1; set([year, month, now.getDate()]); draw(0); } }, new Intl.RelativeTimeFormat(intl({}).resolvedOptions().locale, { numeric: 'auto' }).format(0, 'day')));
+      if (clear) foot.append(h('button', { type: 'button', 'aria-label': english ? 'Clear the date' : '×', onclick: () => { clear(); draw(0); } }, english ? 'Clear' : '×'));
+      el.replaceChildren(h('header', {}, nav(-12, english ? 'Previous year' : '−12', '«'), nav(-1, english ? 'Previous month' : '−1', '‹'), h('b', { 'aria-live': 'polite' }, intl({ month: 'long', year: 'numeric' }).format(new Date(year, month - 1, 1))), nav(1, english ? 'Next month' : '+1', '›'), nav(12, english ? 'Next year' : '+12', '»')), grid, ...(foot.childNodes.length ? [foot] : []));
+      if (focus) { const b = $1('[data-d="' + focus + '"]', el); if (b) b.focus(); }
+    }
+    el.redraw = () => { const g = get(); if (g) [year, month] = g; draw(0); };
+    draw(0);
+    return el;
+  }
+
+  /* Choose the radio button that a field belongs to, as in "between these dates" */
+  function chooseRadio(field) {
+    const cell = field.closest('td');
+    const before = cell ? $$('input[type=radio]', cell).filter((r) => r.compareDocumentPosition(field) & 4).pop() : null;
+    if (before && !before.checked && !before.disabled) before.click();
+  }
+
+  function dates() {
+    for (const b of $$('#content .date_chooser_button:not([data-m])')) {
+      b.dataset.m = '1';
+      const el = (n) => { const e = b.form ? b.form.elements.namedItem(n) : null; return e && e.tagName ? e : null; };
+      const d = el(b.dataset.day), m = el(b.dataset.month), y = el(b.dataset.year);
+      if (!d || !m || !y || m.tagName !== 'SELECT' || !m.options.length) continue;
+      const base = Number(m.options[0].value) === 1 ? 0 : 1;
+      if ((d.value.trim() === '') !== (y.value.trim() === '') || (y.value.trim() && !/^\d{4}$/.test(y.value.trim()))) continue;
+      const get = () => d.value && y.value ? [+y.value, +m.value + base, +d.value] : null;
+      const field = h('input.m-field', { type: 'date', 'aria-label': b.title || (english ? 'Date' : b.dataset.day) });
+      const show = () => { const g = get(), v = g ? String(g[0]).padStart(4, '0') + '-' + two(g[1]) + '-' + two(g[2]) : ''; if (field.value !== v) field.value = v; const off = d.disabled || y.disabled; field.disabled = off; open.disabled = off; };
+      const set = ([Y, M, D]) => { d.value = D; m.value = M - base; y.value = Y; chooseRadio(d); [d, m, y].forEach(changed); show(); };
+      const clear = () => { d.value = ''; y.value = ''; changed(d); changed(y); show(); };
+      const open = h('button.m-open.m-o-date', { type: 'button', 'aria-label': english ? 'Open the calendar' : '…', 'aria-expanded': 'false', onclick: () => { let shut; const cal = calendar(get, (v) => { set(v); setTimeout(() => { shut(); open.focus(); }, 120); }, clear); shut = drop(open, cal); const f = $1('[aria-pressed=true]', cal) || $1('.m-now', cal) || $1('[data-d]', cal); if (f) f.focus(); } });
+      field.addEventListener('change', (e) => { e.stopPropagation(); const p = field.value.split('-').map(Number); if (field.value && p[0] > 999) set(p); else if (!field.value) clear(); });
+      const when = h('span.m-when', { onkeydown: ownEnter }, field, open);
+      const old = d.closest('.ui_date_input') || d;
+      old.before(when);
+      const hide = d.closest('.ui_date_input') ? [d.closest('.ui_date_input'), b] : [d, m, y, b];
+      const walk = document.createTreeWalker(d.closest('td') || d.parentElement, NodeFilter.SHOW_TEXT);
+      while (walk.nextNode()) { const n = walk.currentNode; if (/^[\s/]+$/.test(n.data) && d.compareDocumentPosition(n) & 4 && n.compareDocumentPosition(b) & 4) n.data = ' '; }
+      hide.forEach((e) => e.classList.add('m-under'));
+      if (b.form) { b.form.addEventListener('change', () => setTimeout(show, 0)); b.form.addEventListener('reset', () => setTimeout(show, 0)); }
+      show();
+    }
+    /* An hour box and a minute box side by side */
+    for (const hr of $$('#content td.col_value input.ui_textbox:not([data-m]), #content td input[name*="hour"]:not([data-m])')) {
+      if (!/hour|^h\d$/i.test(hr.name) || hr.type !== 'text' || hr.size > 3) continue;
+      hr.dataset.m = '1';
+      const mi = hr.nextElementSibling, sep = hr.nextSibling;
+      if (!mi || mi.type !== 'text' || !/min|^m\d$/i.test(mi.name) || !sep || sep.nodeType !== 3 || sep.data.trim() !== ':' || !/^\d{0,2}$/.test(hr.value) || !/^\d{0,2}$/.test(mi.value)) continue;
+      mi.dataset.m = '1';
+      const field = h('input.m-field', { type: 'time', 'aria-label': english ? 'Time' : hr.name });
+      const show = () => { const v = hr.value !== '' && mi.value !== '' ? two(+hr.value) + ':' + two(+mi.value) : ''; if (field.value !== v) field.value = v; field.disabled = open.disabled = hr.disabled; };
+      const set = (H, M) => { hr.value = two(H); mi.value = two(M); chooseRadio(hr); changed(hr); changed(mi); show(); };
+      const open = h('button.m-open.m-o-time', { type: 'button', 'aria-label': english ? 'Choose a time' : '…', 'aria-expanded': 'false', onclick: () => {
+        const a = chips('m-c-hours', range(0, 23).map((x) => [x, two(x)]), 6, (x) => hr.value !== '' && +hr.value === +x, (x) => { set(+x, +mi.value || 0); a.sync(); c.sync(); });
+        const c = chips('m-c-mins', range(0, 11).map((x) => [x * 5, ':' + two(x * 5)]), 6, (x) => mi.value !== '' && +mi.value === +x, (x) => { set(+hr.value || 0, +x); a.sync(); c.sync(); });
+        a.sync(); c.sync();
+        drop(open, h('div.m-time', {}, a, c));
+      } });
+      field.addEventListener('change', (e) => { e.stopPropagation(); if (field.value) set(...field.value.split(':').map(Number)); });
+      hr.before(h('span.m-when', { onkeydown: ownEnter }, field, open));
+      sep.data = ' ';
+      hr.classList.add('m-under'); mi.classList.add('m-under');
+      if (hr.form) hr.form.addEventListener('change', () => setTimeout(show, 0));
+      show();
+    }
+  }
+
+  /* System Time: a calendar beside a clock */
+  function clocks() {
+    for (const hr of $$('#content select[name="hour"]:not([data-m])')) {
+      hr.dataset.m = '1';
+      const f = hr.form, el = (n) => f && f.elements.namedItem(n);
+      const [d, m, y, mi, se] = ['date', 'month', 'year', 'minute', 'second'].map(el);
+      if (![d, m, y, mi, se].every((e) => e && e.tagName === 'SELECT')) continue;
+      const body = hr.closest('tbody'), rows = [d, m, y, hr, mi, se].map((e) => e.closest('tr[data-row-type]'));
+      if (!body || rows.some((r) => !r || r.parentElement !== body)) continue;
+      const label = (e) => text(e.closest('td').previousElementSibling);
+      const months = Array.from(m.options).map((o) => +o.value), base = months[0] === 0 ? 1 : 0;
+      const pick = (e, v) => { const o = Array.from(e.options).find((x) => +x.value === v); if (o) { e.value = o.value; changed(e); } };
+      const cal = calendar(() => [+y.value, +m.value + base, +d.value], ([Y, M, D]) => { pick(y, Y); pick(m, M - base); pick(d, D); }, null, Array.from(y.options).map((o) => +o.value));
+      const hand = (c, len) => s('line', { class: c, x1: 100, y1: 100, x2: 100, y2: 100 - len });
+      const hands = [hand('m-hh', 46), hand('m-mh', 66), hand('m-sh', 74)];
+      const face = s('svg', { viewBox: '0 0 200 200', class: 'm-clock', 'aria-hidden': 'true' }, s('circle', { cx: 100, cy: 100, r: 94 }), ...range(0, 59).map((i) => s('line', { class: i % 5 ? 'm-tick' : 'm-tick m-big', x1: 100, y1: 12, x2: 100, y2: i % 5 ? 16 : 22, transform: 'rotate(' + i * 6 + ' 100 100)' })), ...hands, s('circle', { class: 'm-hub', cx: 100, cy: 100, r: 5 }));
+      const dials = [hr, mi, se].map((e) => {
+        const n = Array.from(e.options).length, out = h('input', { type: 'text', inputmode: 'numeric', maxlength: 2, 'aria-label': label(e), onchange: (ev) => { ev.stopPropagation(); const v = parseInt(ev.target.value, 10); if (v >= 0 && v < n) pick(e, v); sync(); }, onkeydown: (ev) => { const by = { ArrowUp: 1, ArrowDown: -1 }[ev.key]; if (by) { ev.preventDefault(); move(by); } } });
+        const move = (by) => pick(e, (+e.value + by + n) % n);
+        const b = (by, sign) => h('button', { type: 'button', tabindex: '-1', 'aria-label': label(e) + ' ' + sign, onclick: () => move(by) }, sign);
+        const box = h('div.m-dial', {}, b(1, '+'), out, b(-1, '−'), h('small', {}, label(e)));
+        box.out = out; box.from = e;
+        return box;
+      });
+      function sync() {
+        const [H, M, Sec] = [hr, mi, se].map((e) => +e.value);
+        [H * 30 + M / 2, M * 6 + Sec / 10, Sec * 6].forEach((a, i) => { hands[i].style.transform = 'rotate(' + a + 'deg)'; });
+        dials.forEach((x) => { x.out.value = two(+x.from.value); });
+      }
+      const cell = h('td', { colspan: 2 }, h('div.m-set', { onkeydown: ownEnter }, cal, h('div.m-set-time', {}, face, h('div.m-dials', {}, ...dials))));
+      body.prepend(h('tr.m-set-row', { 'data-row-type': 'ui-table' }, cell));
+      body.classList.add('m-set-body');
+      rows.forEach((r) => r.classList.add('m-under'));
+      f.addEventListener('change', () => setTimeout(() => { sync(); }, 0));
+      sync();
     }
   }
 
@@ -487,7 +823,7 @@
   const seen = new MutationObserver(refresh);
   function refresh() {
     if (due) return;
-    due = requestAnimationFrame(() => { due = 0; try { pageHead(); tiles(); tables(); forms(); syncBar(); dashboard(); } catch (e) { console.warn('Meridian:', e); } });
+    due = requestAnimationFrame(() => { due = 0; try { pageHead(); tiles(); tables(); fitSoon(); schedules(); dates(); clocks(); forms(); syncBar(); dashboard(); } catch (e) { console.warn('Meridian:', e); } });
   }
   function start() {
     if (!$1('#sidebar') || !$1('#content')) return;

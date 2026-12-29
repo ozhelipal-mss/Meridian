@@ -63,6 +63,18 @@
     & .awcheckbox.m-switch label { &::before { transition: background-color .2s ease } &::after { transition: transform .35s var(--m-spring) } }
     & td.m-seg label { transition: background-color .18s ease, color .18s ease }
   }
+  html:not(#_):not(#__) {
+    & .m-chips button { transition: background-color .15s ease, transform .3s var(--m-spring); &:active { transform: scale(.88) } }
+    & .m-chips button[aria-pressed=true] { animation: m-press .34s var(--m-spring) }
+    & .m-drop { animation: m-drop .28s var(--m-out) } & .m-when .m-open::before { transition: transform .4s var(--m-spring) } & .m-when .m-open:hover::before { transform: scale(1.14) rotate(-6deg) }
+    & .m-days:not([data-dir]) button[aria-pressed=true] { animation: m-press .34s var(--m-spring) }
+    & .m-days[data-dir] { animation: m-slide .3s var(--m-out) } & .m-days[data-dir^="-"] { --from: -18px }
+    & .m-clock :is(.m-hh, .m-mh, .m-sh) { transition: transform .6s var(--m-spring) }
+    & .m-sched-grid { transition: opacity .2s ease }
+  }
+  @keyframes m-press { from { transform: scale(.8) } }
+  @keyframes m-drop { from { opacity: 0; transform: translateY(-8px) scale(.98) } }
+  @keyframes m-slide { from { opacity: 0; transform: translateX(var(--from, 18px)) } }
   @keyframes m-beat { from { box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 55%, transparent) } 60%, to { box-shadow: 0 0 0 6px transparent } }
   @keyframes m-fill { from { background-size: 0 100%, auto } }
 

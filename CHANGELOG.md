@@ -1,4 +1,12 @@
 ## Changelog
+#### Version 26.90-3 (December 29, 2026)
+* Add a schedule planner wherever Webmin asks for minutes, hours, days, months and weekdays: click or drag to choose, use quick choices like _Every 15_, and read the result in plain words
+* Add a single date field with a calendar, and a single time field with a clock button, in place of separate boxes
+* Add a calendar and a clock for setting the time in _System Time_ module
+* Fix wide tables running off the page: they now tighten, wrap long paths, and turn into cards on small screens
+* Fix forms running off the page on phones
+* Fix letter badges showing beside actions such as _Disable Quotas_
+
 #### Version 26.90-2 (December 29, 2026)
 * Add an icon and a color to every module's page heading, tabs, tables and forms
 * Add dressed tables: colored letters for names, status labels, network chips, dimmed folders in paths and small meters for percentages
