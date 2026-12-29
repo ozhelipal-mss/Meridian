@@ -1,0 +1,94 @@
+# Step-by-step guides. Format: see help-lib.pl. "# id | title | icon | modules needed"
+
+# around | Find your way around | compass
+= The panel has a menu on the left, a bar at the top and the page itself in the middle.
++ Press `Ctrl+K` (`⌘K` on a Mac) and type what you want, such as `cron` or `users`. It is the quickest way to any page.
++ If you have Virtualmin, the two buttons above the menu change between the server (**Webmin**) and your domains (**Virtualmin**).
++ The star beside a page's title keeps it in your favorites, which are in the top bar.
++ The sun and moon in the top bar change between light and dark.
++ The question mark in the top bar, or the `?` key, opens the help for the page you are on.
+
+# website | Put a website online | globe | virtual-server
+= From a domain name to a working site.
++ Register the domain name with a registrar, and point it to this server's address.
++ [Create the domain](/virtual-server/domain_form.cgi). Type its name without `www` and give it a password.
++ Choose it at the top of the menu and open **File Manager**. The site's pages go in the folder `public_html`.
++ Or open **Manage Web Apps** and install one, such as WordPress.
++ Open **Manage Virtual Server**, then **Setup SSL Certificate**, and request a free certificate so that the site uses https.
+! The name must point to this server before you can get the certificate. That can take up to a day after you change it.
+
+# mailbox | Give someone an email address | mail | virtual-server
+= Create a mailbox in one of your domains.
++ Choose the domain at the top of the menu and open **Edit Users**.
++ Choose **Add user**, then fill in the name and a strong password.
++ On the list of users, **Show Email Client Settings** gives what a phone or mail program asks for: the servers, the ports and the user name.
++ Send a message in both directions to test it.
+! For your email to be accepted elsewhere, the domain needs SPF and DKIM. See the guide on email that ends up as spam.
+
+# spam | Your email ends up in people's spam folders | mail-warning | virtual-server
+= Other servers want proof that email from your domain is genuine.
++ Turn on [DKIM](/virtual-server/dkim.cgi), which signs your messages.
++ Choose the domain, open **DNS Settings**, then **DNS Options**, and turn on SPF and DMARC.
++ If the domain's DNS is somewhere else, copy those records there.
++ Ask your provider to set the reverse DNS of your address to this server's name.
++ Look at the [mail queue](/postfix/mailq.cgi). Many messages that you do not recognize mean that something here is sending spam.
+
+# backup | Back up your domains every night | archive | virtual-server
+= A backup is only useful if it runs by itself and is kept somewhere else.
++ Open [Scheduled Backups](/virtual-server/list_sched.cgi) and add one.
++ Choose all domains and all features.
++ Choose a place away from this server, such as cloud storage or another machine.
++ Choose a quiet hour, and have backups deleted after a few weeks.
++ Fill in an email address, so that you hear about it when one fails.
++ After the first night, look in [Backup Logs](/virtual-server/backuplog.cgi), and try to restore something small.
+
+# move | Move a domain from another server | truck | virtual-server
+= Bring in a domain with its files, email and databases.
++ On the old server, make a full backup of the domain and copy the file here.
++ If it comes from Virtualmin, use [Restore Virtual Servers](/virtual-server/restore_form.cgi). If it comes from another panel, use [Migrate Virtual Server](/virtual-server/migrate_form.cgi).
++ Test the site here before you change where its name points.
++ Point the name to this server, then request a new certificate.
+! Keep the old server running for some days. Some visitors and email still go there at first.
+
+# safe | Make the server safer | shield-check | webmin
+= A few steps that stop most attacks.
++ Install the [updates](/package-updates/), and have security updates installed automatically.
++ Turn on [two-factor authentication](/webmin/edit_twofactor.cgi) for this panel.
++ In [Authentication](/webmin/edit_session.cgi), block addresses after several wrong passwords.
++ Sign in to [SSH](/sshd/) with a key, then turn passwords off there.
++ Close the ports you do not use in the [firewall](/firewalld/), and let [Fail2Ban](/fail2ban/) block people who guess passwords.
++ Update your web apps, WordPress and its plugins above all.
+! After each change to SSH or the firewall, test a new connection before you close the one you have.
+
+# slow | Find out why the server is slow | gauge | proc
+= Look at the processor, the memory and the disk, in that order.
++ The [dashboard](/sysinfo.cgi) shows which of them is nearly full.
++ [Running Processes](/proc/index_cpu.cgi), sorted by CPU, shows what is working hardest. Sort by memory for what takes the most room.
++ If it is the database, look at what it is doing in [MySQL](/mysql/).
++ If a disk is full, look for large logs and old backups.
++ If one website is the cause, its log shows whether it has many visitors or many robots.
+
+# fail | A website shows an error | triangle-alert | virtual-server
+= The answer is nearly always in the error log.
++ Choose the domain and open its error log under **Logs and Reports**, or use [System Logs](/logviewer/).
++ Open the failing page again, then read the last lines.
++ **500** is mostly a fault in the app or its settings. **403** is mostly about who may read the files. **404** means that the page is not there. **502** and **503** mostly mean that PHP or another program is not running.
++ If a browser warns about the certificate, look at the domain's **Setup SSL Certificate** page.
++ If every site fails, look in [Bootup and Shutdown](/init/) whether the web server is running.
+! Undo your last change first. It is often the cause.
+
+# job | Run something on a schedule | clock | cron
+= For a backup, a clean-up or a task of a web app.
++ Open [Scheduled Cron Jobs](/cron/edit_cron.cgi?new=1) and create a job.
++ Choose the user it runs as. Use the owner of the website for a website's tasks.
++ Write the command with whole paths, such as `/usr/bin/php /home/example/public_html/cron.php`.
++ Choose the times, and read the next runs that are shown.
++ Save it, open it again and press **Run Now** to test it.
+
+# locked | You are locked out of the panel | key-round | webmin
+= Keep these steps somewhere else, because you cannot read them here when you need them.
++ After too many wrong passwords your address is blocked for a while. Wait, or use another connection.
++ With SSH or your provider's console, restart the panel as root: `systemctl restart webmin`
++ To set a new password: `/usr/share/webmin/changepass.pl /etc/webmin root NEWPASSWORD`
++ If the page does not open at all, check that port 10000 is open in the firewall.
+! On some systems the program is in `/usr/libexec/webmin` instead of `/usr/share/webmin`.

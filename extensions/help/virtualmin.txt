@@ -1,0 +1,163 @@
+# Meridian's guides to Virtualmin. Format: see help-lib.pl
+
+@ virtual-server
+= Virtualmin looks after your domains. Each one is a **virtual server**: a website with its own email, databases, DNS records and people.
++ Choose the domain at the top of the menu. The entries below it then act on that domain only.
++ The entries under **System Settings** and below act on the whole server.
+! Make changes to a domain here, and not in the Apache, BIND or Postfix modules, so that everything stays in step.
+> index.cgi | All your domains. Click a name to work with it.
++ Select several to change, disable or delete them together.
+> domain_form.cgi | Create a new domain on this server.
++ Type the name without `www`, set a password, and choose what it needs: website, email, DNS and databases.
++ The domain must also be registered, and its name servers or address must point here, before visitors can find it.
+> domain_form.cgi?add1 | A sub-server is another domain that belongs to the same owner. It has its own website and email, and shares the owner's sign-in and limits.
+> domain_form.cgi?to | An alias is a second name for the same website, such as `example.net` for `example.com`. It has no files of its own.
+> domain_setup.cgi | The new domain is being created, one part at a time.
+! Wait until it says that it has finished.
+> summary_domain.cgi,view_domain.cgi | What this domain has and uses.
+> edit_domain.cgi | The main settings of this domain: its owner, its password, its limits and the parts it uses.
++ Under **Enabled features** you can add a part, such as email or a database, at any time.
+! Taking the tick away from a feature deletes what belongs to it. Without the website feature the site is gone, and without email the mailboxes are.
+> list_users.cgi | The people in this domain: their email, FTP and database access.
++ **Add user** creates a mailbox. The link beside a person's name signs you in to their email.
++ The first line is the domain's owner, who can manage all of it.
+> edit_user.cgi | One person: their name, password, mailbox and what they can use.
++ **Email settings** can forward their mail or answer it automatically while they are away.
++ To set up a phone or mail program, use the whole address or user name shown here, with this server's name for incoming and outgoing mail.
+! Deleting a person deletes their mail too.
+> list_databases.cgi | The databases of this domain. Web apps such as WordPress keep their content in one.
++ The other tabs hold the passwords and the computers that may connect.
+! Do not delete a database unless you know which app used it.
+> edit_database.cgi | One database. **Manage** opens it to show its tables.
+! Deleting it destroys its content for good.
+> list_scripts.cgi | Web apps, such as WordPress, that Virtualmin can install for you.
++ **Available Web Apps** lists what can be installed. **Installed Web Apps** shows what you have and where it can be updated.
+! Update your apps promptly. Old versions are the most common way for a website to be broken into.
+> script_form.cgi,script_install.cgi | Install a web app: choose its folder and its database.
+! Choosing the top folder of the site can replace the pages that are there.
+> edit_script.cgi | One installed app: open it, update it or remove it.
+! Make a backup of the domain before you update or remove an app.
+> edit_exclude.cgi | Folders and databases to leave out of this domain's backups, such as caches.
+> rename_form.cgi | Give the domain another name, and if you want its owner and folders too.
+! Links, web apps and email programs still have the old name in them. Get a new certificate for the new name afterwards.
+> newip_form.cgi | The address, and the ports, that this domain answers on.
+> clone_form.cgi | Make a copy of the domain under another name, for example to test changes.
+> assoc_form.cgi | Tell Virtualmin that a part exists or not, without creating or deleting anything.
+! Use it only to repair a domain, when something was changed outside Virtualmin.
+> edit_limits.cgi | What the domain's owner may do and create, such as the number of mailboxes and databases.
+> list_admins.cgi | More people who can manage this domain, each with their own sign-in and rights.
+> search.cgi | The domains that fit your search.
+> move_form.cgi | Give this domain to another owner, or make it a top-level server of its own.
+> transfer_form.cgi | Copy or move this domain to another server that runs Virtualmin.
+! Keep the old one until you have tested the new one.
+> cert_form.cgi | The certificate that lets this domain use https.
++ To get a free one, open **SSL Providers**, choose Let's Encrypt and request it. Virtualmin can renew it by itself.
++ If the request fails, check that every name in the list points to this server, and take out the ones that do not.
+! Browsers warn visitors when a certificate has run out. Leave automatic renewal on.
+> edit_spf.cgi | How this domain's name works: who may send its email (SPF and DMARC), and extra protection (DNSSEC).
++ **SPF** lists the servers that may send email for the domain. **DMARC** says what others should do with email that fails the checks.
+! If another service sends email for you, such as a newsletter company, add it to SPF, or its messages may be treated as spam.
+> list_records.cgi | The DNS records of this domain: where its website and email are.
++ **A** is the address of a name, **MX** is where email goes, **CNAME** makes one name follow another, and **TXT** holds proofs and email rules.
++ Changes can take from a few minutes to a day to be seen everywhere.
+! These records only count if the domain uses this server for DNS. If its DNS is elsewhere, such as at Cloudflare or your registrar, change them there.
+> edit_record.cgi | One DNS record.
+! A wrong **MX** record stops email, and a wrong **A** record stops the website.
+> edit_phpmode.cgi | How PHP runs for this website, and which version it uses. You can choose another version for a folder.
++ **FPM** is the fastest and is right for nearly every site.
+! Test the site after you change the version. Old apps may not work with a new PHP.
+> edit_website.cgi | Details of the website, such as its folder, its logs and which names it answers to.
+> list_redirects.cgi,edit_redirect.cgi | Send visitors from one address to another, for example from `http` to `https` or from an old page to a new one.
+! Two redirects that point to each other make a page that never opens.
+> list_balancers.cgi,edit_balancer.cgi | Pass part of the website on to another program or server, such as an app on its own port.
+> list_aliases.cgi | Addresses that pass their email on to somebody else, such as `info@` to a person.
++ An address with a star receives everything for which there is no mailbox. It also attracts a lot of spam.
+> edit_alias.cgi | One forwarding address and where its email goes.
+> edit_mail.cgi | Email settings for this domain, such as a copy of every message, and signing with DKIM.
+> edit_spam.cgi | What happens to spam and viruses in this domain's email.
++ Moving spam to a folder is safer than deleting it, because nothing real is lost by mistake.
+> usage.cgi | How much disk space this domain uses, by folder, mailbox and database.
+> bwgraph.cgi | How much network traffic the domains use.
+> view_log.cgi | The website's log files: every visit, and every error.
++ When a page fails, look at the end of the error log.
+> delete_domain.cgi | Deletes this domain with its website, email and databases.
+! It cannot be undone. Make a backup first, and keep it on another machine.
+! If you only want to switch the domain off for a while, disable it.
+> disable_domain.cgi | Switches the domain off without deleting anything. You can switch it on again at any time.
+> enable_domain.cgi | Switches the domain on again, with everything it had.
+> api_access.cgi,edit_api_access.cgi | How other programs can give Virtualmin commands.
+> edit_newplan.cgi,edit_plan.cgi | An account plan is a set of limits, such as disk space and number of mailboxes, that you can give to many domains.
++ When you change a plan, you can apply it to the domains that already use it.
+> edit_newbw.cgi | Counts the traffic of each domain and can warn or disable a domain that passes its limit.
+> provision.cgi | Uses other servers for some parts, through Cloudmin Services. Most systems do not need it.
+> edit_newmysqls.cgi | The database servers where Virtualmin can create databases.
+> edit_newfeatures.cgi | The parts that domains can use on this server.
++ Turn off what you do not use. After a change, Virtualmin checks that everything it needs is there.
+> check.cgi | Checks that every program Virtualmin needs is installed and set up properly. Run it after you change the system.
++ If something is wrong it says what, and often how to put it right.
+> wizard.cgi | The first set-up of Virtualmin. You can go through it again safely to change those choices.
+> edit_newtmpl.cgi,edit_tmpl.cgi | A server template says how new domains are made: their folders, PHP version, DNS records and more.
+! A change affects the domains that you create from now on, not the ones you have.
+> edit_newupgrade.cgi | Change to Virtualmin Pro with a license.
+> edit_newscripts.cgi | Which web apps can be installed, and updates for the ones that are.
+> edit_newfields.cgi | Extra details that you want to keep about each domain, such as a customer number.
+> edit_newshells.cgi | The kinds of sign-in that people in a domain can be given, such as email only or a full command line.
+> edit_newglobal.cgi | Values that you can use in templates and emails.
+> edit_newips.cgi | Move many domains to another address at once, for example after a move to another provider.
+> dnsclouds.cgi,edit_dnscloud.cgi | Lets a DNS service elsewhere, such as Cloudflare or Route 53, keep the records of your domains.
+> edit_newdynip.cgi | For a server whose address changes: tells a dynamic DNS service about each new address.
+> edit_newsharedips.cgi | Extra addresses that several domains can share.
+> dkim.cgi | Signs outgoing email so that others can see it is genuine. It helps to keep your email out of spam folders.
++ Turn it on, and Virtualmin adds the DNS record for the domains whose DNS is on this server.
+! For a domain with its DNS elsewhere, copy the record there yourself.
+> edit_newautoconfig.cgi | Lets mail programs find their settings by themselves, from only an address and a password.
+> ratelimit.cgi | Limits how many messages can be sent in a period, so that a stolen password does less harm.
+> edit_newsv.cgi | Which programs check email for spam and viruses.
+! Checking for viruses takes a lot of memory. On a small server it can slow everything down.
+> edit_newchroot.cgi | Keeps people who use FTP inside their own folder.
+> edit_newvalidate.cgi | Checks your domains for things that are missing or wrong, now or on a schedule.
+> import_form.cgi | Takes over a website that is already on this server but was not made with Virtualmin.
+> migrate_form.cgi,migrate.cgi | Brings in a domain from the backup file of another panel, such as cPanel or Plesk.
+> backup_form.cgi | Save domains now: choose which, what to save and where to.
++ A folder on this server is quick. A cloud service or another server is safer.
+! Keep at least one copy away from this server.
+> backup_sched.cgi | A backup that runs by itself.
++ Choose the domains, a place, and the days and time. Have old backups deleted so that the disk does not fill.
++ Fill in an address so that you are told when it fails.
+> backup.cgi | The backup is running. You can leave the page: large backups go on, and the result is in [Backup Logs](/virtual-server/backuplog.cgi).
+> backuplog.cgi,view_backuplog.cgi | The backups that were made, whether they worked, and how large they are. You can restore from here too.
+> restore_form.cgi | Bring back domains from a backup.
++ Choose where the backup is. On the next page you see what is in it before anything is changed.
+! A restore replaces what the domain has now. Make a backup of it first if you may need it.
+> restore.cgi | Check the list of domains and parts before you confirm. What they have now is replaced.
+> list_sched.cgi | The backups that run by themselves.
++ Check now and then that the last ones worked, and try to restore one.
+> list_running.cgi | The backups that are running now. You can stop one here.
+> list_clouds.cgi,edit_cloud.cgi | Sign-in details for cloud services where backups can be kept, such as Google Drive or Dropbox.
+> list_s3s.cgi,edit_s3.cgi | Sign-in details for Amazon S3 and similar storage.
+> list_buckets.cgi,edit_bucket.cgi | The storage spaces ("buckets") in your S3 accounts.
+> mass_create_form.cgi,mass_ucreate_form.cgi,mass_aedit_form.cgi | Create or change many at once from a text file.
+> edit_pass.cgi | Change the password of the domain's owner.
+! Mail programs and web apps that use the old one have to be changed too.
+> edit_domdkim.cgi | The key that signs this domain's email.
+
+@ virtualmin-awstats
+= Reports on the visitors of each website, made from its log files.
++ The report is under **Logs and Reports** in the domain's menu.
+> view.cgi | Who visited this website, when, from where, and what they looked at.
++ Choose a month at the top. **Visitors** are different people, as far as can be told, and **visits** are the times they came.
++ Robots, such as search engines, are counted apart.
++ The figures are renewed on a schedule, so today's visits may not be in them yet.
+> config.cgi | How the report for this website is made, and how often.
+@ virtualmin-htpasswd
+= Protects folders of this website with a user name and password.
+@ virtualmin-dav
+= Lets people open the domain's files as a network folder (WebDAV).
+@ virtualmin-git
+= Git repositories for this domain, and who can use them.
+@ virtualmin-nginx virtualmin-nginx-ssl
+= Lets Virtualmin's websites run on nginx in place of Apache.
+@ virtualmin-mailman
+= Mailing lists for this domain: one address that sends a message to everyone on the list.
+@ virtualmin-registrar
+= Registers and renews domain names from inside Virtualmin.

@@ -12,6 +12,8 @@ Meridian is based on **[Authentic Theme](https://github.com/webmin/authentic-the
 | --- | --- |
 | ![Dashboard in light mode](screenshots/dashboard-light.webp) | ![Dashboard in dark mode](screenshots/dashboard-dark.webp) |
 | ![A table of virtual hosts in light mode](screenshots/tables-light.webp) | ![The same table in dark mode](screenshots/tables-dark.webp) |
+| ![The Help panel beside a page in light mode](screenshots/help-light.webp) | ![The Help panel in dark mode](screenshots/help-dark.webp) |
+| ![The Help Center in light mode](screenshots/help-center-light.webp) | ![The Help Center in dark mode](screenshots/help-center-dark.webp) |
 | ![The AWStats report in light mode](screenshots/stats-light.webp) | ![The AWStats report in dark mode](screenshots/stats-dark.webp) |
 | ![The schedule planner in light mode](screenshots/schedule-light.webp) | ![The schedule planner in dark mode](screenshots/schedule-dark.webp) |
 | ![System Time in light mode](screenshots/time-light.webp) | ![System Time in dark mode](screenshots/time-dark.webp) |
@@ -26,6 +28,7 @@ Meridian is based on **[Authentic Theme](https://github.com/webmin/authentic-the
 * **Tiles with color and motion.** Color follows meaning: security is red, networking blue, storage amber, users violet.
 * **Working pages with color.** Tables get colored name letters, status labels and small meters. Details become cards, and simple choices become switches. Only the look changes: sorting, filtering and selecting work as before.
 * **Dashboard.** A header that shows the server's own time of day, with live meters for CPU, memory and disk.
+* **Help for every page.** The question mark in the top bar, or the `?` key, explains the page you are on and its fields. The Help Center holds step-by-step guides, a guide to every module and all of Webmin's own help, with one search. The guides are in English; Webmin's own help is in your language where it has been translated.
 * **App layout.** Top bar, breadcrumbs, and an icon for every module in the menu.
 * **Light and dark**, each in 12 colors. Switch with the button in the top bar, or let it follow your system.
 * **Dates and times that are easy to set.** Cron schedules become a planner that you click or drag across, with the result in plain words. Dates open a calendar, and *System Time* has a calendar and a clock. Webmin's own fields still hold the values, so saving works as before.

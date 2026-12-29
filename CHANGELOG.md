@@ -1,4 +1,8 @@
 ## Changelog
+#### Version 26.90-8 (December 29, 2026)
+* Add a _Help_ button to every page (or press `?`), which opens a panel with a guide to the page and help for its fields
+* Add a _Help Center_ with step-by-step guides, a guide to every module, and all of Webmin's own help, which can be searched together
+
 #### Version 26.90-7 (December 29, 2026)
 * Fix no way to bring the menu back with the mouse once it was folded away in a wide window
 * Fix a click on _Webmin_ or _Virtualmin_ being ignored while a page is still loading

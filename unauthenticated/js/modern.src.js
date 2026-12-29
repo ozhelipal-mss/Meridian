@@ -92,6 +92,7 @@
       h('button.m-jump', { type: 'button', 'aria-haspopup': 'dialog', onclick: openPalette },
         h('span', null, placeholder()), h('kbd', null, isMac ? '⌘K' : 'Ctrl K')),
       h('div.m-actions', null,
+        h('button.m-btn.m-i-help', { type: 'button', 'aria-label': 'Help for this page', title: 'Help for this page (?)', 'aria-expanded': 'false', onclick: (e) => { e.stopPropagation(); help((x) => x.toggle()); } }),
         barButton('terminal', 'Terminal'), barButton('favorites', 'Favorites'),
         barButton('dark', 'Light/dark')));
     document.body.prepend(bar);
@@ -114,6 +115,7 @@
       parts.push(text(active));
     } else if (document.body.classList.contains('dashboard')) parts.push(text($1('label[for=open_dashboard]')));
     else parts.push(text($1('#content [data-main_title]')));
+    if ($1('#m-help-center')) parts = [text($1('#content [data-main_title]'))];
     parts = parts.filter(Boolean);
     const next = parts.join('\u0000');
     if (crumbs.dataset.v !== next) {
@@ -149,6 +151,8 @@
     }
     const dash = $1('#open_dashboard');
     if (dash) out.unshift({ name: text($1('label[for=open_dashboard]')), group: '', run: () => dash.click(), icon: 'dash' });
+    out.push({ name: 'Help for this page', group: '', run: () => help((x) => x.toggle()), icon: 'help' },
+      { name: 'Help Center', group: '', run: () => window.get_pjax_content((root.dataset.webprefix || '') + '/help_center.cgi'), icon: 'help' });
     for (const name of ['dark', 'terminal', 'favorites', 'options', 'user', 'logout']) {
       const c = controls[name]();
       const holder = c && c.closest('.user-link');
@@ -347,7 +351,7 @@
 
   /* ---------- Pages: a colour and an icon from the module ---------- */
   function pageHead() {
-    const mod = document.body.dataset.module || '';
+    const mod = document.body.dataset.module || ($1('#m-help-center') ? 'help' : '');
     if (root.dataset.mMod !== mod) root.dataset.mMod = mod;
     const head = $1('#content #headln2c');
     if (head && !$1('.m-chip', head)) head.prepend(h('span.m-chip', { 'data-mod': mod, 'aria-hidden': 'true' }));
@@ -859,11 +863,36 @@
     if (window.MeridianStats) { el.dataset.m = '1'; window.MeridianStats(el, h, s); return; }
     if (statsAsked || !own) return;
     statsAsked = true;
-    const js = own.replace('/modern.', '/awstats.');
+    fetchPart('awstats', refresh, () => { statsAsked = false; });
+  }
+  function fetchPart(name, then, failed) {
+    const js = own.replace('/modern.', '/' + name + '.');
     document.head.append(
       h('link', { rel: 'stylesheet', href: js.replace('/js/', '/css/').replace('.js', '.css'), 'data-modern': '' }),
-      h('script', { src: js, onload: refresh, onerror: () => { statsAsked = false; } }));
+      h('script', { src: js, onload: then, onerror: failed }));
   }
+
+  /* ---------- Help ----------
+   * A panel about the page that is open, and the Help Center. Also fetched when first used. */
+  let helpAsked = false, helpNext = [];
+  function help(then) {
+    if (window.MeridianHelp) return then(window.MeridianHelp);
+    helpNext.push(then);
+    if (helpAsked || !own) return;
+    helpAsked = true;
+    fetchPart('help', () => { window.MeridianHelp.init(h); helpNext.splice(0).forEach((f) => f(window.MeridianHelp)); }, () => { helpAsked = false; helpNext = []; });
+  }
+  function helpCenter() {
+    const el = $1('#m-help-center:not([data-m])');
+    if (el) { el.dataset.m = '1'; help((x) => x.center(el)); }
+  }
+  /* The theme searches with "/", which is the same key on many keyboards, so "?" stops here */
+  for (const type of ['keydown', 'keypress', 'keyup']) window.addEventListener(type, (e) => {
+    if (e.key !== '?' || e.ctrlKey || e.metaKey || e.altKey || !bar || covered()) return;
+    if (e.target.closest && e.target.closest('input, textarea, select, [contenteditable], .xterm, #terminal, .CodeMirror')) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    if (type === 'keydown' && !e.repeat) help((x) => x.toggle());
+  }, true);
   /* The theme sends links to reports to a new tab, as the classic report cannot be shown in the page */
   document.addEventListener('click', (e) => {
     const a = e.target.closest && e.target.closest('a[href*="virtualmin-awstats/view.cgi?config="], .virtualmin-awstats a[href*="view.cgi?config="]');
@@ -917,13 +946,13 @@
   const seen = new MutationObserver(refresh);
   function refresh() {
     if (due) return;
-    due = requestAnimationFrame(() => { due = 0; try { pageHead(); tiles(); tables(); fitSoon(); stats(); schedules(); dates(); clocks(); forms(); syncBar(); dashboard(); } catch (e) { console.warn('Meridian:', e); } });
+    due = requestAnimationFrame(() => { due = 0; try { pageHead(); tiles(); tables(); fitSoon(); stats(); helpCenter(); schedules(); dates(); clocks(); forms(); syncBar(); dashboard(); } catch (e) { console.warn('Meridian:', e); } });
   }
   function start() {
     if (!$1('#sidebar') || !$1('#content')) return;
     buildBar();
     refresh();
-    if (window.jQuery) window.jQuery(document).on('pjax:send', () => { busy = true; }).on('pjax:popstate', () => { busy = true; back = places.get(location.href) || 0; }).on('pjax:end', placed);
+    if (window.jQuery) window.jQuery(document).on('pjax:send', () => { busy = true; }).on('pjax:popstate', () => { busy = true; back = places.get(location.href) || 0; }).on('pjax:end', placed).on('pjax:end', () => { if (window.MeridianHelp) setTimeout(window.MeridianHelp.moved, 60); });
     const o = seen;
     o.observe($1('#content'), { childList: true, subtree: true });
     o.observe($1('#sidebar'), { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
