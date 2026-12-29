@@ -44,6 +44,9 @@ The list above is taken from the Authentic Theme README. Its full history is in 
 * [Inter](https://rsms.me/inter/), by Rasmus Andersson and contributors (SIL Open Font License 1.1)
 * [Bricolage Grotesque](https://github.com/ateliertriay/bricolage), by Mathieu Triay and contributors (SIL Open Font License 1.1)
 * [Lucide](https://lucide.dev) icons, by the Lucide contributors, partly from Feather by Cole Bemis (ISC and MIT)
+* [Natural Earth](https://www.naturalearthdata.com), through [world-atlas](https://github.com/topojson/world-atlas) by Mike Bostock: the map in the AWStats report (public domain and ISC)
+
+The AWStats report shows data collected by [AWStats](https://www.awstats.org), by Laurent Destailleur, through Virtualmin's [AWStats plugin](https://github.com/virtualmin/virtualmin-awstats). Neither is included.
 
 ## Libraries that come with Authentic Theme
 

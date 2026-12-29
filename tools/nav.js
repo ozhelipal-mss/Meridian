@@ -13,6 +13,6 @@ for(const k in ctl)c+=`.m-i-${k}{--i:${g(ctl[k])}}\n`;c+='.m-i-search{--i:var(--
 // The icon beside a page's title, and the two colours the page takes from its module
 for(const i in by){const at=by[i].map(m=>`[data-mod="${m}"]`).join(',');c+=`.m-chip:is(${at}){--i:${g(i)}}\n`}
 const hs={};for(const k in map)(hs[hue(map[k])]??=[]).push(k);for(const h in hs)c+=`:is(${hs[h].map(m=>`[data-m-mod="${m}"]`).join(',')}){--pc1:var(--c-${h}-1);--pc2:var(--c-${h}-2)}\n`;
-c+=`html{--i-blocks:${g('blocks')};--i-lock:${g('lock')};--i-folder:${g('folder')};--i-date:${g('calendar-days')};--i-time:${g('clock')}}\n`;
+c+=`html{--i-blocks:${g('blocks')};--i-lock:${g('lock')};--i-folder:${g('folder')};--i-date:${g('calendar-days')};--i-time:${g('clock')};--i-users:${g('users-round')};--i-steps:${g('footprints')};--i-page:${g('file-text')};--i-hit:${g('mouse-pointer-click')};--i-down:${g('cloud-download')};--i-save:${g('download')};--i-table:${g('table-2')};--i-refresh:${g('refresh-cw')};--i-stats:${g('chart-spline')}}\n`;
 for(const x of ['server','cpu','memory-stick','hard-drive','terminal','shield-check','circuit-board','barcode','clock','user','globe','package','activity','folder','info'])c+=`.m-g-${x}{--i:${g(x)};--c1:var(--c-${hue(x)}-1);--c2:var(--c-${hue(x)}-2)}\n`;
 fs.appendFileSync(out,c);console.log(Object.keys(map).length,'modules')

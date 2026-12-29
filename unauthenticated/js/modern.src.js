@@ -776,6 +776,27 @@
     }
   }
 
+  /* ---------- AWStats report ----------
+   * Its own script and styles, fetched when a report is first opened. */
+  const own = document.currentScript ? document.currentScript.src : '';
+  let statsAsked = false;
+  function stats() {
+    const el = $1('#m-stats:not([data-m])');
+    if (!el) return;
+    if (window.MeridianStats) { el.dataset.m = '1'; window.MeridianStats(el, h, s); return; }
+    if (statsAsked || !own) return;
+    statsAsked = true;
+    const js = own.replace('/modern.', '/awstats.');
+    document.head.append(
+      h('link', { rel: 'stylesheet', href: js.replace('/js/', '/css/').replace('.js', '.css'), 'data-modern': '' }),
+      h('script', { src: js, onload: refresh, onerror: () => { statsAsked = false; } }));
+  }
+  /* The theme sends links to reports to a new tab, as the classic report cannot be shown in the page */
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest && e.target.closest('a[href*="virtualmin-awstats/view.cgi?config="], .virtualmin-awstats a[href*="view.cgi?config="]');
+    if (a && !/classic=1/.test(a.href)) { a.classList.remove('--to-new-tab'); if (a.target === '_blank') a.removeAttribute('target'); }
+  }, true);
+
   /* ---------- Facts and forms ---------- */
   const FACT = [
     ['cpu', /processor|cpu|core|architecture/i], ['memory-stick', /memory|swap/i], ['circuit-board', /board|bios|firmware|model/i],
@@ -823,7 +844,7 @@
   const seen = new MutationObserver(refresh);
   function refresh() {
     if (due) return;
-    due = requestAnimationFrame(() => { due = 0; try { pageHead(); tiles(); tables(); fitSoon(); schedules(); dates(); clocks(); forms(); syncBar(); dashboard(); } catch (e) { console.warn('Meridian:', e); } });
+    due = requestAnimationFrame(() => { due = 0; try { pageHead(); tiles(); tables(); fitSoon(); stats(); schedules(); dates(); clocks(); forms(); syncBar(); dashboard(); } catch (e) { console.warn('Meridian:', e); } });
   }
   function start() {
     if (!$1('#sidebar') || !$1('#content')) return;

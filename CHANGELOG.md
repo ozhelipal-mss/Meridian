@@ -1,4 +1,7 @@
 ## Changelog
+#### Version 26.90-4 (December 29, 2026)
+* Add a new report for the _AWStats Reporting_ plugin of Virtualmin, in place of the one AWStats draws: key numbers compared with the month before, charts to point at, a world map, searchable lists, CSV downloads, month and year views, and light and dark modes. It reads the same data, and the classic report is one click away
+
 #### Version 26.90-3 (December 29, 2026)
 * Add a schedule planner wherever Webmin asks for minutes, hours, days, months and weekdays: click or drag to choose, use quick choices like _Every 15_, and read the result in plain words
 * Add a single date field with a calendar, and a single time field with a clock button, in place of separate boxes

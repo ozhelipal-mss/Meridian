@@ -12,6 +12,7 @@ Meridian is based on **[Authentic Theme](https://github.com/webmin/authentic-the
 | --- | --- |
 | ![Dashboard in light mode](screenshots/dashboard-light.webp) | ![Dashboard in dark mode](screenshots/dashboard-dark.webp) |
 | ![A table of virtual hosts in light mode](screenshots/tables-light.webp) | ![The same table in dark mode](screenshots/tables-dark.webp) |
+| ![The AWStats report in light mode](screenshots/stats-light.webp) | ![The AWStats report in dark mode](screenshots/stats-dark.webp) |
 | ![The schedule planner in light mode](screenshots/schedule-light.webp) | ![The schedule planner in dark mode](screenshots/schedule-dark.webp) |
 | ![System Time in light mode](screenshots/time-light.webp) | ![System Time in dark mode](screenshots/time-dark.webp) |
 | ![Hardware details in light mode](screenshots/facts-light.webp) | ![Hardware details in dark mode](screenshots/facts-dark.webp) |
@@ -29,6 +30,7 @@ Meridian is based on **[Authentic Theme](https://github.com/webmin/authentic-the
 * **Light and dark**, each in 12 colors. Switch with the button in the top bar, or let it follow your system.
 * **Dates and times that are easy to set.** Cron schedules become a planner that you click or drag across, with the result in plain words. Dates open a calendar, and *System Time* has a calendar and a clock. Webmin's own fields still hold the values, so saving works as before.
 * **Tables that fit.** Wide tables tighten and wrap to the page instead of scrolling sideways, and become cards on phones.
+* **A new AWStats report.** If you use Virtualmin's *AWStats Reporting* plugin, its reports open in a modern page: key numbers against the month before, charts, a world map, pages, sources and problems, with search and CSV downloads. It comes with the theme, reads the data AWStats already has, and changes nothing in the plugin. The classic report is one click away.
 * **Two switches.** *Modern look* and *Animations* are in the theme options. With *Modern look* off you get the original Authentic Theme layout.
 
 Animations stop by themselves for people whose system asks for reduced motion, and the new look is not used in high contrast mode.
@@ -49,7 +51,7 @@ It does not update itself. To update, install the newer file the same way.
 
 ## Building
 
-The new look is in `unauthenticated/css/modern*.src.css` and `unauthenticated/js/modern.src.js`. After changing them:
+The new look is in `unauthenticated/css/modern*.src.css` and `unauthenticated/js/modern.src.js`. The AWStats report is in `awstats.src.css`, `awstats.src.js` and `extensions/awstats`. After changing them:
 
 ```bash
 cd tools
@@ -58,7 +60,7 @@ npm run build -- /path/to/webmin
 npm run pack
 ```
 
-The path is a Webmin source checkout, used to list its modules and icons.
+The path is a Webmin source checkout, used to list its modules and icons. `tools/world.js` makes the dots of the AWStats map, which are kept in `awstats.src.js`.
 
 ## Credits
 
