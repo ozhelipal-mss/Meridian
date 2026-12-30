@@ -1,0 +1,368 @@
+Meridian: what risky actions do, for the warnings before them. The format is in risk-lib.pl.
+
+@ virtual-server
+> delete_domain.cgi | gone | The whole domain is deleted from this server, and all that belongs to it.
+- (dir) The website, with all its files
+- (mail) The mailboxes, with all the email in them
+- (mysql postgres) The databases
+- (dns) The DNS records that are kept on this server
+- {subs}
++ The domain name itself. You still own it at the company you bought it from.
+~ Only from a backup.
+/ If you only want it off the internet for now, [switch it off instead](/virtual-server/disable_domain.cgi?dom={dom}). Nothing is lost then.
+: domain backup type-domain
+
+> disable_domain.cgi?confirm | back | The website shows a notice, email is no longer accepted, and nobody can sign in. No file is deleted.
++ All files, mailboxes and databases
+~ [Switch the domain on again](/virtual-server/enable_domain.cgi?dom={dom}), at any time. Email that is sent in the meantime can be lost.
+
+> delete_databases.cgi,save_database.cgi?delete | gone | The tables and everything in them are deleted. A website that uses the database stops working at once.
+- All tables and their contents
++ The files of the website
+~ Only from a backup.
+! If you are not sure what the database is for, look in the settings of the website first, such as `wp-config.php` for WordPress.
+: domain backup type-db
+
+> delete_users.cgi,save_user.cgi?delete | gone | The mailbox is deleted with all the email in it.
+- All email that is kept on the server
+- Files that the person has put on the server
++ Email that is also kept in a mail program on a computer. Take care with phones: they often delete it as well.
+~ Only from a backup.
+! If somebody has left, think about forwarding their email first. Who writes to them gets an error from now on.
+: domain backup
+
+> delete_backup.cgi | gone | The backup itself is deleted, and not only its entry in this list.
+- The saved copy of the domains in it
++ The domains themselves
+~ Not at all.
+! Check that there is a newer backup that worked.
+
+> restore.cgi?confirm | gone | What is in the backup takes the place of what is there now.
+- What was changed since the backup was made: files, email, orders, comments
++ Domains that are not in the backup
+~ Only if you make a backup of today first.
+! Make a [backup of today](/virtual-server/backup_form.cgi), even if something is broken. You can then go back to it.
+! If you need only the files or only one database, choose just that on the page before.
+
+> unscript_install.cgi,mass_uninstall.cgi | gone | The app is deleted with its files, and with its database tables if it has any.
+- Everything that was written or uploaded in the app
+~ Only from a backup.
+: domain backup
+
+> unsub.cgi | back | The domain below becomes a domain of its own, with its own account.
+~ It can be moved below another domain again.
+
+> unalias.cgi | back | The name no longer leads to the other website, and gets a website of its own that is empty at first.
+~ Delete the new website and add the name as an alias again.
+
+> save_domain.cgi?confirm | gone | Switching a feature off deletes what is in it, as listed on this page.
+- What belongs to the features that are switched off, such as databases, mailboxes or DNS records
+~ Only from a backup. Switching the feature on again starts with nothing in it.
+: domain backup
+
+> save_bucket.cgi?confirm | gone | The storage and all files in it are deleted at the provider.
+- Backups that are kept there
+~ Not at all.
+! Check that no backup is saved there any more.
+
+> delete_tmpls.cgi,save_tmpl.cgi?confirm | gone | The template is deleted. Domains that were made with it go on working.
+~ You would have to write it again.
+
+< reset_features.cgi | gone | The settings of the chosen features are set up again from the start. What you have changed in them yourself is lost.
+- Your own changes, such as added DNS records or lines for the web server
+~ Only from a backup.
+! If you choose the thorough way, which switches features off and on, their contents can be deleted too.
+
+< delete_records.cgi?delete | gone | The chosen DNS records are deleted. What they are for stops working within minutes or hours.
+- For **A** and **AAAA** the website, for **MX** the email, for **TXT** often the proof that your email is genuine
+~ Add the same record again. Write its value down first.
+
+< delete_scheds.cgi?delete | gone | The chosen backups no longer run.
++ Backups that were already made
+~ Set the schedule up again.
+
+< stop_feature.cgi | stop | The service stops for all domains, not only for one.
+~ Start it again on the same page.
+
+< remove_cert.cgi | gone | The website loses its certificate. Browsers then show a warning in place of the website.
+~ Ask for a new certificate on the same page.
+: domain
+
+< delete_aliases.cgi?delete | gone | Email to the chosen addresses is refused from now on.
+~ Add the address again. Email that is refused in the meantime does not come back.
+
+@ mysql postgresql
+> drop_dbase.cgi,delete_dbs.cgi,drop_dbases.cgi | gone | The tables and everything in them are deleted. A website or program that uses them stops working at once.
+- All tables and their contents
+~ Only from a backup.
+! If you are not sure what it is for, [make a copy](/{mod}/backup_form.cgi?db={db}) first. It takes a minute.
+: db backup type-db
+
+> drop_table.cgi,drop_tables.cgi | gone | The table is deleted with everything in it.
+- All rows of the table
+~ Only from a backup.
+! If you are not sure what it is for, [make a copy](/{mod}/backup_form.cgi?db={db}) of the database first.
+: db backup
+
+> delete_users.cgi | gone | The account can no longer sign in to the database server. Websites that use it stop working.
++ The databases themselves
+~ Make the account again, with the same name and password. The password is in the settings of the website.
+
+< delete_fields.cgi?delete | gone | The column is deleted with what is in it, in every row of the table.
+~ Only from a backup.
+: db backup
+
+< stop.cgi | stop | The database server stops. Every website and program that uses a database shows an error.
+~ Start it again on the same page. No data is lost.
+
+@ postgresql
+< delete_users.cgi | gone | The account can no longer sign in to the database server. Websites that use it stop working.
++ The databases themselves
+~ Make the account again, with the same name and password.
+
+< restore.cgi | gone | What is in the backup takes the place of what is in the database now.
+- What was changed since the backup was made
+~ Only if you make a [backup of today](/postgresql/backup_form.cgi?db={db}) first.
+
+@ sqlite
+> drop_table.cgi,drop_column.cgi,delete_rows.cgi | gone | What you chose is deleted from the database file.
+~ Only from a copy of the file.
+! Copy the database file first. It is a single file, so that is quickly done.
+
+@ useradmin
+> delete_user.cgi,mass_delete_user.cgi | gone | The account is deleted. The person can no longer sign in, and jobs that run in its name stop.
+- With the button that says so, also the home directory with all files in it
++ Files of the account in other places. They then belong to a number and not to a name.
+~ The account can be made again. Deleted files come back only from a backup.
+/ To keep somebody out for a while, open the account and choose **Login temporarily disabled**. Nothing is lost then.
+: user
+
+> delete_group.cgi,mass_delete_group.cgi | gone | The group is deleted. Its members lose what they could do only through it.
++ The accounts and their files
+~ Make it again with the same number (GID), so that files belong to it again.
+
+@ ldap-useradmin
+> mass_delete_user.cgi,save_user.cgi?delete | gone | The account is deleted from the directory, and so on every computer that uses it.
+~ The account can be made again. Deleted files come back only from a backup.
+
+> mass_delete_group.cgi,save_group.cgi?delete | gone | The group is deleted from the directory, and so on every computer that uses it.
+~ Make it again with the same number (GID).
+
+@ acl
+> delete_users.cgi,delete_group.cgi,delete_groups.cgi | gone | They can no longer sign in to this panel, and the rights that you set for them are lost.
++ Their account on the server, their website and their email
+~ Make the account and its rights again.
+
+@ bind8
+> delete_zone.cgi,mass_delete.cgi,delete_view.cgi | gone | This server no longer answers for the domain. If it is the one that the internet asks, the website and the email stop within hours.
+- All DNS records of the domain
+~ You would have to write every record again, or take them from a backup.
+! Look at the records first, or copy them as text under **Edit Records File**.
+: zone
+
+> delete_recs.cgi,save_record.cgi?delete | gone | What the record is for stops working within minutes or hours.
+~ Add the same record again. Write its value down first.
+
+< stop.cgi | stop | This server no longer answers questions about names. Domains that are looked after here can no longer be found.
+~ Start it again. Others remember the names for a while, so do not wait long.
+
+@ apache nginx
+< delete_vservs.cgi?delete,delete_servers.cgi?delete | gone | The chosen websites are no longer shown.
++ The files of the websites
+~ You would have to make the settings again.
+! If a website was made by Virtualmin, delete it there and not here. Otherwise Virtualmin still thinks that it exists.
+
+< stop.cgi | stop | The web server stops, and **all** websites on this server can no longer be reached.
+~ Start it again. Nothing is lost.
+/ After a change of the settings it is enough to **apply** them. That does not interrupt anybody.
+
+@ nginx
+> save_server.cgi?delete | gone | The website is no longer shown.
++ The files of the website
+~ You would have to make the settings again.
+
+@ postfix sendmail qmailadmin
+> delete_queues.cgi,del_mailqs.cgi | gone | The chosen messages are never delivered, and those who wrote them are not told.
+~ Not at all.
+! Messages often wait only because the other server was busy. They are tried again for some days.
+
+< stop.cgi | stop | No email is sent or received any more, for all domains on this server.
+~ Start it again. Others try for some days to deliver what they have for you, so a short stop loses nothing.
+
+@ dovecot
+< stop.cgi | stop | Nobody can open their mailbox any more, on the phone or on the computer.
+~ Start it again. New email still arrives and waits.
+
+@ proftpd minecraft samba
+< stop.cgi | stop | Everybody who is connected is cut off, and nobody can connect.
+~ Start it again on the same page.
+
+@ samba
+< delete_shares.cgi?delete,delete_share.cgi | gone | The chosen shares can no longer be seen in the network.
++ The files in them
+~ Make the share again for the same folder.
+
+@ sshd
+< stop.cgi | lock | Nobody can connect by SSH any more. If this panel fails too, only the console of your hosting company is left.
++ Connections that are open now
+~ Start it again on this page, as long as the panel works.
+! Keep this page open until SSH runs again.
+
+@ webmin
+< change_bind.cgi | lock | The panel moves to another address or port. If your firewall does not let the new one in, you can no longer open it.
+~ Only over SSH or the console of your hosting company.
+! Open the new port in the firewall first, also in the one of your hosting company if it has one.
+! Write the new address down. The page that you have open now stops working.
+? Move the panel to this address? | Save
+: bind
+
+< change_ssl.cgi?ssl=0 | lock | Without SSL your password and everything you do here crosses the internet for all to read.
+~ Switch it on again on the same page. The address of the panel changes from `https` to `http` meanwhile.
+? Switch SSL off? | Switch it off
+: ssloff
+
+> delete_mod.cgi | gone | The modules are deleted, and with them their settings if you choose so.
+~ Install them again. They come with Webmin, or from the place where you got them.
+! Other modules may need them.
+
+@ net
+< apply.cgi | lock | The network restarts with the settings that are saved. If one of them is wrong, the server can no longer be reached.
+~ Only over the console of your hosting company.
+! Check the address, the netmask and the default router once more.
+! Make sure that you can open the console of your hosting company before you go on.
+
+@ firewall firewall6
+< apply.cgi | lock | The saved rules count from now on. If none of them lets in this panel, you are locked out.
+~ Only over SSH or the console of your hosting company.
+! There must be a rule that lets in port {port} for this panel, and one for port 22 if you use SSH.
+
+< index.cgi?reset | lock | All rules are thrown away, and you start again with an empty firewall.
+- Every rule that you made
+~ You would have to write the rules again.
+
+> save_policy.cgi | lock | What no rule names is treated in another way from now on. With **Drop**, everything that you forgot is shut out.
+~ Change it back, as long as you can open the panel.
+! There must be a rule that lets in port {port} for this panel, and one for port 22 if you use SSH.
+
+@ firewalld nftables ipsec
+< stop.cgi | stop | What the service protects is open while it does not run.
+~ Start it again on the same page.
+
+@ firewalld
+> delete_zone.cgi | gone | The zone is deleted with its rules. Network cards in it go to the default zone, which may let in less.
+~ Make the zone and its rules again.
+! Check that the default zone lets in port {port} for this panel.
+
+@ nftables
+> delete_table.cgi,clear_table.cgi,clear_tables.cgi | lock | The rules are deleted. What they let in or kept out is no longer decided by them.
+- Every rule in what you chose
+~ You would have to write the rules again.
+
+@ init
+> reboot.cgi | stop | The server restarts. All websites, email and this panel cannot be reached for a few minutes.
++ All files and settings
+~ It comes back by itself. If it does not after ten minutes, use the console of your hosting company.
+! Programs that were started by hand do not come back by themselves.
+: running
+
+> shutdown.cgi | lock | The server is switched **off** and does not come back by itself.
++ All files and settings
+~ Only by switching it on at your hosting company, or with the button on the computer.
+/ If you want it to come back, choose [Reboot](/init/reboot.cgi) instead.
+: running
+
+< mass_systemd.cgi?stop,mass_systemd.cgi?delboot_stop,mass_start_stop.cgi?stop,mass_start_stop.cgi?delboot_stop | stop | The chosen services stop at once, and what depends on them stops too.
+~ Start them again on the same page.
+! Never stop the network, SSH or Webmin here. You would lock yourself out.
+
+@ fdisk lvm
+< mkfs.cgi | gone | The disk is emptied and prepared for new files.
+- **Everything** that is on it now
+~ Not at all.
+! Check the name of the disk twice. The numbers can change when a disk is added.
+? Empty this disk? | Empty and prepare it
+: device type-device
+
+@ bsdfdisk
+< newfs.cgi | gone | The disk is emptied and prepared for new files.
+- **Everything** that is on it now
+? Empty this disk? | Empty and prepare it
+~ Not at all.
+: device
+
+> delete_part.cgi,delete_slice.cgi | gone | The part is deleted from the disk, with everything on it.
+- **Everything** that is on it now
+~ Not at all.
+
+@ raid
+> save_raid.cgi?delete | gone | The array is taken apart. Its disks can then be used for something else.
+- **Everything** that is on it now
+~ Not at all.
+! Check that it is no longer mounted, and that its files are somewhere else.
+
+< mkfs.cgi | gone | The array is emptied and prepared for new files.
+- **Everything** that is on it now
+? Empty this array? | Empty and prepare it
+~ Not at all.
+
+@ lvm
+> save_lv.cgi,save_vg.cgi,save_pv.cgi | gone | What you chose is deleted or made smaller, as this page says.
+- What is on it now. When it is made smaller, what does not fit any more
+~ Only from a backup.
+! Check that nothing uses it any more.
+
+@ mount
+< unmount.cgi | stop | The files on it can no longer be opened from this server until it is mounted again.
++ The files themselves
+~ Mount it again on the same page.
+! Programs that use the files show errors meanwhile.
+? Unmount this disk? | Unmount
+
+@ cron
+< delete_jobs.cgi?delete | gone | The chosen jobs are deleted and never run again.
+~ You would have to write them again.
+/ With **Disable Selected Jobs** they stay in the list and only pause.
+
+< stop.cgi | stop | No planned job runs any more: no backup, no renewal of certificates, no updates.
+~ Start it again on the same page.
+
+@ package-updates
+> update.cgi | stop | The programs are replaced by newer ones. Those that are in use restart, so websites can pause for some seconds.
++ Your files and settings
+~ Going back to the old version is rarely easy.
+! Do not close the page or restart the server until it says that it is done.
+: running
+
+@ software
+> delete_pack.cgi,delete_packs.cgi | gone | The programs are removed, and other programs that need them can stop working.
+~ Install them again. Settings are often still there.
+! Read the names again. If you do not know one, look up what it is for.
+
+@ backup-config
+< restore.cgi | gone | The settings from the backup take the place of those of today.
+- What you have changed in these modules since then
+~ Only if you make a backup of today first, on the first tab of this page.
+
+@ webminlog
+> rollback.cgi | back | The files go back to how they were before that change.
+- Later changes in the same files
+~ The rollback is in this log too, and can be undone in the same way.
+
+@ cluster-webmin cluster-software cluster-useradmin
+> delete_group.cgi,delete_pack.cgi,delete_packs.cgi | gone | It is deleted on **every** server that you chose, and not only on this one.
+~ You would have to make it again on each of them.
+
+@ iscsi-server
+> delete_devices.cgi,delete_extents.cgi,delete_targets.cgi,save_device.cgi?delete,save_extent.cgi?delete,save_target.cgi?delete | gone | Computers that use it as their disk lose it at once.
++ What is stored on it
+~ Make it again in the same way.
+! Let go of the disk on the other computers first, or files can be damaged.
+
+@ nftables
+< delete_chains.cgi,delete_chain.cgi | lock | The rules in it are deleted. If one of them lets in this panel, you are locked out.
+~ You would have to write the rules again.
+
+@ proc
+< kill_proc.cgi?KILL,kill_proc_list.cgi?KILL | stop | The program is ended without a chance to save what it is doing.
+~ Most services can be started again under **Bootup and Shutdown**.
+/ **Terminate** asks it to end by itself. Try that first.

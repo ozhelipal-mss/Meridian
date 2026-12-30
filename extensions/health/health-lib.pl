@@ -773,15 +773,16 @@ return ( { 'state' => 'warn', 'title' => "The name of the address $ip does not p
 
 # ---------- Backup and settings ----------
 
-sub health_backup
+# health_last_backup(&domain)
+# When the newest good backup was made, when a later one failed, and the report of the good one
+sub health_last_backup
 {
-my $master = &virtual_server::master_admin();
-return ( ) if ($d->{'alias'} || !$master && !&virtual_server::can_backup_domain($d));
+my ($d) = @_;
 my $dir = $virtual_server::backups_log_dir;
 opendir(my $dh, $dir || '') || ($dir = undef);
 my @ids = $dir ? sort { ($b =~ /^(\d+)/)[0] <=> ($a =~ /^(\d+)/)[0] } grep { /^\d+-\d+(-\d+)?$/ } readdir($dh) : ( );
 closedir($dh) if ($dir);
-my ($last, $err);
+my ($last, $err, $log);
 foreach my $id (@ids[0..($#ids > 799 ? 799 : $#ids)]) {
 	my %l;
 	&read_file("$dir/$id", \%l) || next;
@@ -789,9 +790,17 @@ foreach my $id (@ids[0..($#ids > 799 ? 799 : $#ids)]) {
 	my $end = $l{'end'} || ($id =~ /^(\d+)/)[0];
 	my $missed = grep { $_ eq $d->{'dom'} } split(/\s+/, $l{'errdoms'} || '');
 	if ($missed || !$l{'ok'} && ($l{'errdoms'} || '') !~ /\S/) { $err ||= $end; next; }
-	$last = $end;
+	($last, $log) = ($end, \%l);
 	last;
 	}
+return ($last, $err, $log);
+}
+
+sub health_backup
+{
+my $master = &virtual_server::master_admin();
+return ( ) if ($d->{'alias'} || !$master && !&virtual_server::can_backup_domain($d));
+my ($last, $err) = &health_last_backup($d);
 my %go = $master || &virtual_server::can_backup_sched() ? ( 'url' => '/virtual-server/list_sched.cgi', 'button' => 'See the backups' ) : ( );
 my %help = ( 'help' => [ 'virtual-server', 'list_sched.cgi' ] );
 if (!$last) {

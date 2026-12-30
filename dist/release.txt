@@ -1,11 +1,17 @@
 Meridian release
 product=meridian
-version=26.90-17
+version=26.90-18
 date=December 30, 2026
 webmin=2.690
 file=meridian.wbt.gz
-size=5995089
-sha256=9d24e95fadf180b250e4079fa2c9b39a32242ea5a6428734a0bbcfed2967090d
+size=6025561
+sha256=dbfff1fb5ef2fc1f708c4ca4e3e3f7288bde58848fca5e3d3922f686b702cbe3
+# 26.90-18 | December 30, 2026
+* Add clear warnings before risky actions. On pages that ask "are you sure?", a card says what is lost, what stays, what to do first and how to get it back
+* Show whether there is a good backup before a domain or its database is deleted, and warn if the backup is old, gone, or would be deleted too
+* Ask before actions for which Webmin asks nothing, such as stopping the web server or SSH, formatting or unmounting a disk, or moving the panel to another port
+* Ask for the name to be typed before a domain or a database is deleted or a disk is formatted
+* Point out what depends on it, such as the domain that uses a database or belongs to an account
 # 26.90-17 | December 30, 2026
 * Add help right beside the fields. A small "?" after the name of a field opens a note that says only what that field is for and what to put there
 * Add about 1,500 explanations of single fields to the guides
@@ -49,18 +55,12 @@ sha256=9d24e95fadf180b250e4079fa2c9b39a32242ea5a6428734a0bbcfed2967090d
 * Fix no way to bring the menu back with the mouse once it was folded away in a wide window
 * Fix a click on _Webmin_ or _Virtualmin_ being ignored while a page is still loading
 * Fix the logo not leading to the dashboard when Virtualmin is installed
-# 26.90-6 | December 29, 2026
-* Fix the AWStats report not opening from Virtualmin's menu, where the page kept asking the server for it without end
-* Fix every link in Virtualmin's menu having the same icon, and the unreadable _Create Virtual Server_ button
-* Fix File Manager's tabs covering the head of the list
-* Improve speed: the browser needs less than half the time for pages of tiles, and about 15 to 35% less for others
-* Shorten the animations that play when a page opens
 -----BEGIN SIGNATURE-----
-I9aescsEXWd9g6vdNwlWkovyMJKlmUmARaBNllY2GctfeaybZClgnce0HA/Yr/tBb+fHMXDNd/ZM
-0FB2CusH535/mgMS+Tm/bb+GuBHALLoNXvR8YTCY7owTYilDJBPaJhsctOAZauW4kg9lbOSA6v9n
-cSIbXabkZB/Jb3C4pteAOKaKriLAeVy/zN6GoRTADZcu5tx8ZdCbpzaY6dyIvwSiO3NF8o7AB679
-NinmgdueCYYLUPPbAQYB17LfaMxD4rOQzJ/b3xRYwO7hNyOx+aNTQshRKC16u1ksPb7N1LT+1xfm
-TeM6cxEjzxkKBqz57561kg+pKSCk++wRFO2iTils5LmtCwfCnXeIvqeeUZhC+ceJRLLMWfztdQLj
-bYJZPiSHWmeXgX/MKf2aO6k13bz7Q9VFwjqd1gKKV3AtT5d/ErKvQSVzQcCfU6JPcj+UpRhVk6Bx
-SKuJ/2s/XU38P8kJYaclsoH5EJHwYFVxAkIXwVLvqQt/wEX+htEoSdCN
+oEVDDd8L4hR/YWisKShwn9hdGQ5Bv25InQzp/yIdBWTfWZq2b95qw0XFUgXdTGv6KY/mpTeuqmLO
+51jh9ePlejVuY4CgJyslAlwTtVzbG5kyZqpwMOkerrnGNczF9BpCr6dsC34kiD+XA2J29F6n84Gt
+5wjrAkY11fIQTBbVeGSYRIikP2tzVtAukFxplchjku1WpjOVcl7tJ4Df9rXAY7smZ6Dc+E9YXPGN
+3fOyjqMQ8B1iT/4fYC74qqkwMU5X+ZxcwaPF7sVyVd52N8dlPbV2YCU4AlPiaqcD2r8oe5rjbm/M
+O0Nz8WcJWQ7nSulzf7TAIIuyhCBcY64yJr1dtbAkJS4EB5XZZaycxB2ow7fmb0LVdwAvBkS5GZwA
+JjokBGpzhx4cW9Xf51c/YRzUy0Q5G/XeIgnuOZbZUODmlZMKXBFCfs5JljjxlKXpf+bBpUXxnjxR
+PwwxoPqlwv9w7sFFOzkWQcAM91SfB0X9pTxhRiR4ccfDlONo8NYF5cPB
 -----END SIGNATURE-----

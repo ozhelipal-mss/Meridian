@@ -8,6 +8,7 @@
 + The sun and moon in the top bar change between light and dark.
 + The question mark in the top bar, or the `?` key, opens the help for the page you are on.
 + A small **?** after the name of a field says what to put there.
++ Before something risky, a warning says what is lost, whether there is a backup and how to put it right.
 
 # attention | See what needs attention | triangle-alert
 = At the top of the dashboard, one list shows what is wrong on this server or soon will be. If all is well, it is a single line.

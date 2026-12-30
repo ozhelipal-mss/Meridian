@@ -13,6 +13,7 @@ Meridian is based on **[Authentic Theme](https://github.com/webmin/authentic-the
 | ![Dashboard in light mode](screenshots/dashboard-light.webp) | ![Dashboard in dark mode](screenshots/dashboard-dark.webp) |
 | ![A table of virtual hosts in light mode](screenshots/tables-light.webp) | ![The same table in dark mode](screenshots/tables-dark.webp) |
 | ![The Help panel beside a page in light mode](screenshots/help-light.webp) | ![The Help panel in dark mode](screenshots/help-dark.webp) |
+| ![Warning before a domain is deleted in light mode](screenshots/warning-light.webp) | ![Warning before a disk is formatted in dark mode](screenshots/warning-dark.webp) |
 | ![Help beside a field in light mode](screenshots/field-help-light.webp) | ![Help beside a field in dark mode](screenshots/field-help-dark.webp) |
 | ![The Help Center in light mode](screenshots/help-center-light.webp) | ![The Help Center in dark mode](screenshots/help-center-dark.webp) |
 | ![The AWStats report in light mode](screenshots/stats-light.webp) | ![The AWStats report in dark mode](screenshots/stats-dark.webp) |
@@ -31,6 +32,7 @@ Meridian is based on **[Authentic Theme](https://github.com/webmin/authentic-the
 * **Dashboard.** A header that shows the server's own time of day, with live meters for CPU, memory and disk.
 * **Needs attention.** One list on the dashboard of what is wrong or soon will be: a full disk, a server that is down, a certificate or domain name about to expire, a failed backup, security updates. Each comes with a plain explanation, a button to the right page and a guide.
 * **Domain Health.** Checks one domain, or all of them, as visitors and mail servers see it: the name, the website, the certificate, MX, SPF, DKIM, DMARC, reverse DNS and the backup. Each problem comes with the steps to put it right, and the DNS record to copy.
+* **Warnings before risky actions.** Before something is deleted, stopped or changed in a way that could lock you out, the panel says what is lost, what stays, whether there is a recent backup and how to put it right. The most serious ones ask you to type the name first.
 * **Help beside each field.** A small "?" after the name of a field says what it is for and what to put there, without leaving the form.
 * **Help for every page.** The question mark in the top bar, or the `?` key, explains the page you are on and its fields. The Help Center holds step-by-step guides and, for every module, common jobs in numbered steps, the words explained and what to do when something goes wrong, together with all of Webmin's own help and one search. The guides are in English; Webmin's own help is in your language where it has been translated.
 * **App layout.** Top bar, breadcrumbs, and an icon for every module in the menu.

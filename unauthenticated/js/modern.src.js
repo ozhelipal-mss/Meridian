@@ -999,6 +999,14 @@
     e.preventDefault(); e.stopImmediatePropagation();
     help((x) => x.field(a));
   }, true);
+  /* Warnings before risky actions. Fetched once, when the first page is shown */
+  let riskAsked = false;
+  function risks() {
+    if (window.MeridianRisk) return window.MeridianRisk.look();
+    if (riskAsked || !own) return;
+    riskAsked = true;
+    setTimeout(() => fetchPart('risk', () => { window.MeridianRisk.init(h); window.MeridianRisk.look(); }, () => { riskAsked = false; }), $1('#content form') ? 0 : 1200);
+  }
   /* The health check of the domains */
   function healthPage() {
     const el = $1('#m-health:not([data-m])');
@@ -1103,7 +1111,7 @@
   const seen = new MutationObserver(refresh);
   function refresh() {
     if (due) return;
-    due = requestAnimationFrame(() => { due = 0; try { pageHead(); tiles(); tables(); fitSoon(); stats(); helpCenter(); updatePage(); healthPage(); schedules(); dates(); clocks(); forms(); marks(); syncBar(); dashboard(); } catch (e) { console.warn('Meridian:', e); } });
+    due = requestAnimationFrame(() => { due = 0; try { pageHead(); tiles(); tables(); fitSoon(); stats(); helpCenter(); updatePage(); healthPage(); schedules(); dates(); clocks(); forms(); marks(); risks(); syncBar(); dashboard(); } catch (e) { console.warn('Meridian:', e); } });
   }
   function start() {
     if (!$1('#sidebar') || !$1('#content')) return;

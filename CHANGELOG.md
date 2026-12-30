@@ -1,4 +1,11 @@
 ## Changelog
+#### Version 26.90-18 (December 30, 2026)
+* Add clear warnings before risky actions. On pages that ask "are you sure?", a card says what is lost, what stays, what to do first and how to get it back
+* Show whether there is a good backup before a domain or its database is deleted, and warn if the backup is old, gone, or would be deleted too
+* Ask before actions for which Webmin asks nothing, such as stopping the web server or SSH, formatting or unmounting a disk, or moving the panel to another port
+* Ask for the name to be typed before a domain or a database is deleted or a disk is formatted
+* Point out what depends on it, such as the domain that uses a database or belongs to an account
+
 #### Version 26.90-17 (December 30, 2026)
 * Add help right beside the fields. A small "?" after the name of a field opens a note that says only what that field is for and what to put there
 * Add about 1,500 explanations of single fields to the guides
