@@ -2,6 +2,7 @@
 
 @ _
 > sysinfo.cgi | The dashboard shows how the server is doing: its load, memory and disk space, what is running, and any updates or warnings.
++ Start with **Needs attention** at the top: it lists what is wrong or soon will be, and each line has a button to the right page.
 + Click a panel's title to open or close it.
 + Use the refresh button to collect fresh figures. They are also collected in the background every few minutes.
 ! A disk that is more than about 90% full can stop email, databases and websites from working. Free some space before it fills up.

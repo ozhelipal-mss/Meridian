@@ -8,6 +8,15 @@
 + The sun and moon in the top bar change between light and dark.
 + The question mark in the top bar, or the `?` key, opens the help for the page you are on.
 
+# attention | See what needs attention | triangle-alert
+= At the top of the dashboard, one list shows what is wrong on this server or soon will be. If all is well, it is a single line.
++ A **red diamond** is urgent. An **amber dot** can wait a few days.
++ The button opens the page where you can put it right, and **Guide** explains that page.
++ **Hide** puts it away for a week. If it gets worse, it comes back at once. **Show … hidden**, below the list, brings everything back.
++ The list looks at disks, drives, servers, monitors, certificates, domain names, backups, security updates, waiting email and the space of each domain. You only see what you may open yourself.
++ Most of it is a few minutes old. After putting something right, use the round arrow beside **System Information** to look again.
+! It cannot see everything. It does not test whether a backup can be restored, or whether a website shows the right page.
+
 # favorites | Keep pages as favorites | star
 = Pages that you open often can be kept in a list of your own.
 + Open the page, and click the **star** beside its title. It turns gold.

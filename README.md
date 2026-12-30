@@ -28,6 +28,7 @@ Meridian is based on **[Authentic Theme](https://github.com/webmin/authentic-the
 * **Tiles with color and motion.** Color follows meaning: security is red, networking blue, storage amber, users violet.
 * **Working pages with color.** Tables get colored name letters, status labels and small meters. Details become cards, and simple choices become switches. Only the look changes: sorting, filtering and selecting work as before.
 * **Dashboard.** A header that shows the server's own time of day, with live meters for CPU, memory and disk.
+* **Needs attention.** One list on the dashboard of what is wrong or soon will be: a full disk, a server that is down, a certificate or domain name about to expire, a failed backup, security updates. Each comes with a plain explanation, a button to the right page and a guide.
 * **Help for every page.** The question mark in the top bar, or the `?` key, explains the page you are on and its fields. The Help Center holds step-by-step guides and, for every module, common jobs in numbered steps, the words explained and what to do when something goes wrong, together with all of Webmin's own help and one search. The guides are in English; Webmin's own help is in your language where it has been translated.
 * **App layout.** Top bar, breadcrumbs, and an icon for every module in the menu.
 * **Light and dark**, each in 12 colors. Switch with the button in the top bar, or let it follow your system.

@@ -1,4 +1,9 @@
 ## Changelog
+#### Version 26.90-14 (December 30, 2026)
+* Add **Needs attention** to the dashboard: one list of what is wrong on this server or soon will be, the worst first, each with what it means, a button to the page that puts it right and a link to its guide. It looks at disk space, failing drives, RAID, servers that are down, monitors, certificates, domain names, backups, security updates, a needed restart, waiting email and the space of each domain
+* People only see what concerns the modules and domains they may open. Something can be hidden for a week, and comes back sooner if it gets worse
+* Add a step-by-step guide to it
+
 #### Version 26.90-13 (December 30, 2026)
 * Add a guide of their own to the remaining pages of Webmin, so that every page now has one: Squid, Samba, Sendmail, Qmail, Bacula, DHCP, LDAP, NIS, iSCSI, IPsec, Shorewall, Minecraft, printers, the cluster modules, and the tools for Solaris and FreeBSD
 * Add guides to pages that are reached from other pages, such as a single DNS record, a mail alias, the points for spam or the result of a backup

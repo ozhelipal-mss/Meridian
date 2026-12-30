@@ -298,6 +298,7 @@
         h('div', null, now.clock,
           text(up) ? h('span', null, (upLabel ? upLabel + ': ' : '') + text(up)) : null)));
     panel.before(hero);
+    attention(hero);
   }
 
   function buildMeters(panel) {
@@ -319,6 +320,69 @@
   function loadText() {
     const td = $$('#system-status .table td').find((t) => /\(1 min\)|\(1 /.test(t.textContent) && t.previousElementSibling);
     return td ? text(td) : '';
+  }
+
+  /* What is wrong on this server, or soon will be. It is asked for after the page is
+     there, so the dashboard does not wait for it. What somebody hides stays away for a
+     week, unless it gets worse; that is remembered in this browser only */
+  const HIDDEN = 'meridian-attention-hidden';
+  const hiddenItems = () => {
+    try {
+      const all = JSON.parse(localStorage.getItem(HIDDEN)) || {}, now = Date.now();
+      return Object.fromEntries(Object.entries(all).filter(([, t]) => t > now));
+    } catch (e) { return {}; }
+  };
+  const keepHidden = (all) => { try { localStorage.setItem(HIDDEN, JSON.stringify(all)); } catch (e) { /* hidden until the page is opened again */ } };
+  const listed = (a) => (a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1] : a[0] || '');
+
+  function attention(hero) {
+    const base = root.dataset.webprefix || '';
+    const card = h('section.m-att', { 'aria-label': 'Needs attention', 'data-state': 'wait' }, h('p.m-att-line', { role: 'status' }, 'Checking what needs attention…'));
+    let all = false, off = hiddenItems();
+    const key = (x) => x.id + '|' + x.level;
+    const ask = async () => {
+      let r;
+      try {
+        const a = await fetch(base + '/attention.cgi', { headers: { 'X-Requested-With': 'XMLHttpRequest' }, credentials: 'same-origin' });
+        if (!a.ok || !/json/.test(a.headers.get('content-type') || '')) throw new Error('No answer');
+        r = await a.json();
+      } catch (e) {
+        card.dataset.state = 'unknown';
+        card.replaceChildren(h('p.m-att-line', { role: 'status' }, 'What needs attention could not be checked. '), h('button.m-att-text', { type: 'button', onclick: () => { card.dataset.state = 'wait'; card.firstChild.textContent = 'Checking what needs attention…'; card.lastChild.remove(); ask(); } }, 'Try again'));
+        return;
+      }
+      /* Nothing here that this person may look at */
+      if (!r.checked.length && !r.failed.length) { card.remove(); return; }
+      draw(r);
+    };
+    const draw = (r, to) => {
+      const show = r.items.filter((x) => !off[key(x)]), away = r.items.length - show.length;
+      const bad = show.some((x) => x.level === 'bad');
+      card.dataset.state = show.length ? (bad ? 'bad' : 'warn') : r.failed.length ? 'unknown' : 'ok';
+      const foot = [];
+      if (r.failed.length) foot.push(h('span', null, 'Could not check: ' + listed(r.failed) + '.'));
+      if (away) foot.push(h('button.m-att-text', { type: 'button', onclick: () => { for (const x of r.items) delete off[key(x)]; keepHidden(off); draw(r, 'h2'); } }, away === 1 ? 'Show 1 that is hidden' : 'Show ' + away + ' that are hidden'));
+      if (!show.length) {
+        card.replaceChildren(h('p.m-att-line', { role: 'status', tabindex: '-1' }, h('strong', null, away ? 'Nothing else needs attention.' : 'Nothing needs attention.'), r.checked.length ? ' Checked: ' + listed(r.checked) + '.' : ''), ...(foot.length ? [h('div.m-att-foot', null, ...foot)] : []));
+      } else {
+        const cut = !all && show.length > 5 ? show.slice(0, 4) : show;
+        const rows = cut.map((x) => {
+          const q = x.help && new URLSearchParams(x.help[1] ? { mod: x.help[0], page: x.help[1] } : { mod: x.help[0] });
+          return h('li', { 'data-level': x.level, 'data-check': x.check },
+            h('div.m-att-what', null, h('strong', null, h('span.m-att-sr', null, x.level === 'bad' ? 'Urgent: ' : 'Soon: '), x.title), h('p', null, x.text)),
+            h('div.m-att-do', null,
+              x.url ? h('a.m-att-go', { href: base + x.url }, x.button) : null,
+              q ? h('a.m-att-text', { href: base + '/help_center.cgi?' + q, 'aria-label': 'Guide: ' + x.title }, 'Guide') : null,
+              h('button.m-att-text', { type: 'button', title: 'Hide this for a week', 'aria-label': 'Hide for a week: ' + x.title, onclick: () => { off[key(x)] = Date.now() + 6048e5; keepHidden(off); draw(r, 'h2, p[tabindex]'); } }, 'Hide')));
+        });
+        if (cut.length < show.length) foot.unshift(h('button.m-att-text', { type: 'button', onclick: () => { all = true; draw(r, 'li:nth-child(5) a, li:nth-child(5) button'); } }, 'Show ' + (show.length - cut.length) + ' more'));
+        card.replaceChildren(h('header', null, h('h2', { tabindex: '-1' }, 'Needs attention'), h('span.m-att-n', { 'aria-hidden': 'true' }, String(show.length))), h('ul', null, ...rows), ...(foot.length ? [h('div.m-att-foot', null, ...foot)] : []));
+      }
+      const f = to && $1(to, card);
+      if (f) f.focus({ preventScroll: true });
+    };
+    hero.after(card);
+    ask();
   }
 
   function dashboard() {
