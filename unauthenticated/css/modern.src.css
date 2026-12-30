@@ -218,7 +218,7 @@ html:not(#_):not(#__) #content {
   & .panel-heading .header [data-main_title] { margin-left: -4px; transform: none; font-size: 19px; font-weight: 650; letter-spacing: -.017em; color: var(--text-color-stressed) }
   & .panel-heading .header :is([data-main_title_sub], [data-sub_title]) { color: var(--text-color-muted); font-size: 12.5px }
   & #headln2c:has(> button.favorites) { position: relative; padding-left: 40px }
-  & .panel-heading .header button.favorites { position: absolute; left: 10px; top: 4px; margin: 0; font-size: 17px; color: var(--border-color-darker) !important; &:hover, &.fa-star { color: #dc9322 !important } }
+  & .panel-heading .header button.favorites { position: absolute; left: 10px; top: 4px; margin: 0; font-size: 19px; color: var(--text-color-muted) !important; opacity: 1; &:hover, &.fa-star { color: #dc9322 !important } }
   & .panel-title .panel-title-text, & .panel-heading .panel-title > a { font-weight: 600; letter-spacing: -.01em; font-size: 14px }
   & .panel-heading .header a.btn:hover { background: var(--bg-table-header); border-color: var(--border-color-dark) !important }
   & hr { border-color: var(--border-color) }
@@ -350,3 +350,18 @@ html.session_login:not(#_):not(#__) body.session_login[style*=background] { back
 
 /* The terminal fills the window: allow for the taller page header and wider gaps */
 html:not([data-content-top-margin="0"], [data-content-top-margin="0.5"]):not(#_):not(#__) { --xterm-offset: 102px }
+
+/* The list of favorites: a card over the dimmed page, not loose words on top of it */
+html[data-m-shell]:not(#_):not(#__) .favorites-menu-outer {
+  background: rgb(4 18 20 / .55); backdrop-filter: blur(5px);
+  & .favorites-menu-content { left: 50%; right: auto; top: calc(var(--m-bar) + 22px); width: min(480px, calc(100vw - 32px)); max-height: calc(100vh - var(--m-bar) - 60px); overflow: auto; margin: 0; padding: 12px; transform: translateX(-50%); border-radius: 20px; text-align: left; background: var(--m-card); border: 1px solid var(--border-color); box-shadow: var(--m-float) }
+  & li { position: relative; margin: 0; padding: 0; height: auto; line-height: 1.4; text-align: left; opacity: 1; transform: none }
+  & li.favorites-title { padding: 8px 12px 12px; & h1 { margin: 0; font: 700 20px/1.3 var(--m-display); letter-spacing: -.02em; color: var(--text-color-stressed); & .fa-star-o { color: #dc9322 } & sup { position: static !important; margin: 0 !important; font-size: 15px; & a { color: var(--text-color-muted) !important } } } }
+  & li:not(.exclude) a { display: flex; align-items: center; gap: 12px; padding: 11px 44px 11px 12px; border-radius: 12px; font: 550 15px/1.4 var(--font-family); color: var(--text-color-stressed); text-decoration: none; white-space: normal;
+    &:hover, &:focus-visible { background: color-mix(in srgb, var(--m-accent) 12%, transparent); color: var(--text-color-stressed) }
+    &:focus-visible { outline: 2px solid var(--m-accent); outline-offset: -2px } }
+  & li a > i { flex: none; margin: 0; font-size: 18px; color: var(--m-accent) }
+  & li a .f__c { flex: 1; min-width: 0; font: inherit; letter-spacing: normal; color: inherit }
+  & li a small { display: block !important; visibility: visible !important; position: absolute !important; right: 8px; top: 50%; margin: 0 !important; transform: translateY(-50%); font-size: 14px !important; & i { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; color: var(--text-color-muted); &:hover { color: #fff; background: #b3261e } } }
+  & li.favorites-no-message { padding: 6px 12px 12px; & span { font: 400 15px/1.5 var(--font-family); letter-spacing: normal; color: var(--text-color) } }
+}

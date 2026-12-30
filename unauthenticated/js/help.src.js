@@ -52,7 +52,22 @@
     const out = [];
     if (g.what) { const p = rich('p', g.what); p.className = 'm-h-what'; out.push(p); }
     if (g.do.length) out.push(h(steps ? 'ol.m-h-steps' : 'ul.m-h-do', null, ...g.do.map((x) => rich('li', x))));
-    for (const c of g.care) out.push(h('div.m-h-care', null, h('span.m-h-sr', null, 'Take care: '), rich('span', c)));
+    return [...out, ...cares(g.care)];
+  }
+  const cares = (list) => list.map((c) => h('div.m-h-care', null, h('span.m-h-sr', null, 'Take care: '), rich('span', c)));
+
+  /* What is seen, how jobs are done, and what to do when something fails. In the
+     panel each job folds, because there is little room beside the page */
+  function depth(g, small) {
+    if (!g) return [];
+    const out = [], head = (t) => h(small ? 'h3' : 'h2', null, t);
+    const list = (rows) => h('dl.m-h-terms', null, ...rows.flatMap(([a, b]) => [rich('dt', a), rich('dd', b)]));
+    const fold = (t, ...inner) => h('details.m-h-topic', null, h('summary', null, t), h('div.m-h-body', null, ...inner));
+    const jobs = g.jobs || [], terms = g.terms || [], fixes = g.fixes || [];
+    const steps = (j) => [h('ol.m-h-steps', null, ...j.steps.map((x) => rich('li', x))), ...cares(j.care)];
+    if (jobs.length) out.push(head('How to'), h('div.m-h-topics', null, ...jobs.map((j, i) => (small ? fold(j.title, ...steps(j)) : h('section.m-h-job', { id: 'm-job-' + i }, h('h3', null, j.title), ...steps(j))))));
+    if (terms.length) out.push(...(small ? [h('div.m-h-topics', null, fold('What the words mean', list(terms)))] : [head('What the words mean'), h('div.m-h-box', null, list(terms))]));
+    if (fixes.length) out.push(head('If something goes wrong'), small ? h('div.m-h-topics', null, ...fixes.map(([a, b]) => fold(a, rich('p', b)))) : h('div.m-h-box', null, list(fixes)));
     return out;
   }
 
@@ -127,11 +142,11 @@
     if (g.failed) parts.push(h('p.m-h-dim', null, 'The help could not be loaded. Check your connection, then open this panel again.'));
     if (g.page) parts.push(...guide(g.page));
     if (about) {
-      const lines = guide(about);
+      const lines = [...guide(about), ...depth(about, true)];
       if (g.page && lines.length) parts.push(h('details.m-h-about', null, h('summary', null, 'About ' + (g.title || 'this module')), h('div.m-h-body', null, ...lines)));
       else parts.push(...lines);
     }
-    if (own.length) parts.push(h('h3', null, 'Fields on this page'), h('div.m-h-topics', null, ...own.map(([u, n]) => topic(u, n))));
+    if (own.length) parts.splice(g.page ? guide(g.page).length : guide(about).length, 0, h('h3', null, 'Fields on this page'), h('div.m-h-topics', null, ...own.map(([u, n]) => topic(u, n))));
     if (!parts.length) parts.push(h('p.m-h-dim', null, 'There is no help about this page yet. The Help Center may have something about its subject.'));
     const links = [];
     if (g.mod) links.push(link(centerUrl({ mod: g.mod }), g.topics ? 'All help about ' + g.title + ' (' + g.topics + ')' : 'More about ' + g.title, '.m-h-link'));
@@ -165,7 +180,7 @@
 
   /* ---------- The Help Center ---------- */
   let last = '';
-  const KIND = { task: 'Step by step', mod: 'Module', page: 'Page', topic: 'Field or option' };
+  const KIND = { task: 'Step by step', mod: 'Module', job: 'How to', page: 'Page', topic: 'Field or option' };
 
   function card(m) {
     return h('a.m-h-card', { href: centerUrl({ mod: m.mod }), 'data-m-mod': m.mod, onclick: jump }, h('span.m-chip', { 'data-mod': m.mod, 'aria-hidden': 'true' }),
@@ -179,7 +194,7 @@
   const task = (t) => h('a.m-h-card.m-h-task.m-g-' + t.icon, { href: centerUrl({ task: t.id }), onclick: jump }, h('span.m-h-ic', { 'aria-hidden': 'true' }), h('span', null, h('strong', null, t.title), h('small', null, plain(t.what))));
 
   function hit(x) {
-    const q = x.kind === 'task' ? { task: x.id } : x.kind === 'topic' ? { mod: x.mod, topic: x.id } : x.kind === 'page' ? { mod: x.mod, page: x.id } : { mod: x.mod };
+    const q = x.kind === 'task' ? { task: x.id } : x.kind === 'topic' ? { mod: x.mod, topic: x.id } : x.kind === 'page' ? { mod: x.mod, page: x.id } : x.kind === 'job' ? { mod: x.mod, job: x.id } : { mod: x.mod };
     return h('a.m-h-hit', { href: centerUrl(q), onclick: jump },
       h('span', null, h('strong', null, x.title), h('em', null, KIND[x.kind] + (x.of && x.of !== x.title ? ' in ' + x.of : ''))), h('small', null, x.text));
   }
@@ -232,8 +247,9 @@
     const m = await ask({ mod: q.get('mod') });
     if (m.error) { out.replaceChildren(back(), h('p.m-h-dim', null, 'This module is not installed, or you cannot open it.')); return; }
     const parts = [back(), h('article.m-h-article', { 'data-m-mod': m.mod },
-      h('header', null, h('span.m-chip', { 'data-mod': m.mod, 'aria-hidden': 'true' }), h('h2', null, m.title), link(prefix() + '/' + m.mod + '/', 'Open this module', '.m-h-open')), ...guide(m.about))];
+      h('header', null, h('span.m-chip', { 'data-mod': m.mod, 'aria-hidden': 'true' }), h('h2', null, m.title), link(prefix() + '/' + m.mod + '/', 'Open this module', '.m-h-open')), ...guide(m.about)), ...depth(m.about)];
     let target = null;
+    const job = q.get('job');
     const want = q.get('page'), topicWanted = q.get('topic');
     const pages = m.pages.filter((p) => p.title || p.file === want);
     if (pages.length) parts.push(h('h2', null, 'Its pages'), h('div.m-h-topics', null, ...pages.map((p) => {
@@ -257,7 +273,8 @@
       parts.push(list);
     }
     out.replaceChildren(...parts);
-    if (target) setTimeout(() => target.scrollIntoView({ block: 'center' }), 60);
+    if (job && /^\d+$/.test(job)) target = $1('#m-job-' + job, out);
+    if (target) setTimeout(() => { target.scrollIntoView({ block: job ? 'start' : 'center' }); if (job) target.classList.add('is-wanted'); }, 60);
   }
 
   window.MeridianHelp = {

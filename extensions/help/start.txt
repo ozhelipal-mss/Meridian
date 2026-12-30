@@ -8,6 +8,14 @@
 + The sun and moon in the top bar change between light and dark.
 + The question mark in the top bar, or the `?` key, opens the help for the page you are on.
 
+# favorites | Keep pages as favorites | star
+= Pages that you open often can be kept in a list of your own.
++ Open the page, and click the **star** beside its title. It turns gold.
++ To go to a favorite, click the star in the **top bar** and choose the page.
++ To change the order, drag a page up or down in that list.
++ To take one out, click the cross beside it in the list, or click the gold star on the page again.
+! Favorites belong to your own sign-in. Other people have their own.
+
 # website | Put a website online | globe | virtual-server
 = From a domain name to a working site.
 + Register the domain name with a registrar, and point it to this server's address.

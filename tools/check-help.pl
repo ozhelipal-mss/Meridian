@@ -4,7 +4,7 @@ use strict; use warnings; use FindBin;
 my $W = shift || die "Usage: check-help.pl /path/to/webmin\n"; my $T = "$FindBin::Bin/.."; $ENV{'THEME_ROOT'} = $T;
 require "$T/extensions/help/help-lib.pl"; my $bad = 0; my (%has, $pages);
 my $is = sub { my ($m, $f) = @_; return -r "$W/$m/$f" || $m eq '_' && (-r "$W/$f" || -r "$T/$f") };
-foreach my $n ('webmin', 'virtualmin', 'start') {
+foreach my $n ('webmin', 'virtualmin', 'start', 'more-servers', 'more-system', 'more-network') {
 	my $g = &help_guides($n);
 	foreach my $m (sort keys %{$g->{'mods'}}) {
 		$has{$m} = 1; my $x = $g->{'mods'}->{$m};
@@ -13,6 +13,15 @@ foreach my $n ('webmin', 'virtualmin', 'start') {
 		}
 	open(my $fh, "<", "$T/extensions/help/$n.txt"); my $i = 0;
 	while(<$fh>) { $i++; while(/\]\(([^)]+)\)/g) { my $u = $1; $u =~ s/\?.*//; $u =~ s/\/$/\/index.cgi/; if (!-r "$W$u" && !-r "$T$u") { print "NO LINK $n:$i $u\n"; $bad++; } } }
+	}
+# Every module needs help of substance: words explained, jobs in steps, and what can go wrong
+my ($all) = &help_all_guides();
+foreach my $m (sort keys %$all) {
+	next if ($m eq '_'); my $g = $all->{$m}; my $w = 0;
+	foreach my $t ($g->{'what'}, @{$g->{'do'}}, @{$g->{'care'}}, (map { @$_ } @{$g->{'terms'}}, @{$g->{'fixes'}}), map { ($_->{'title'}, @{$_->{'steps'}}) } @{$g->{'jobs'}}) { my @w = split(' ', $t || ''); $w += @w; }
+	foreach my $r (@{$g->{'terms'}}, @{$g->{'fixes'}}) { if (@$r != 2) { print "HALF A LINE $m: $r->[0]\n"; $bad++; } }
+	foreach my $j (@{$g->{'jobs'}}) { if (!@{$j->{'steps'}}) { print "NO STEPS $m: $j->{'title'}\n"; $bad++; } }
+	if ($w < 60 || !@{$g->{'terms'}} || !@{$g->{'jobs'}}) { print "THIN $m ($w words)\n"; $bad++; }
 	}
 foreach my $i (glob("$W/*/module.info")) { my ($m) = $i =~ /([^\/]+)\/module\.info$/; if (!$has{$m}) { print "NO GUIDE $m\n"; $bad++; } }
 print "$pages pages, ", scalar(keys %has), " modules, $bad problems\n"; exit($bad ? 1 : 0);

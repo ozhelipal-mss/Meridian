@@ -1,0 +1,555 @@
+# In depth: sharing, networks, directories, clusters, older systems and Virtualmin. Format: see help-lib.pl
+
+@ samba
+* Share | A folder that other computers can open, as `\\server\name`.
+* All Home Directories | Gives each person their own folder without any further work.
+* Samba users | A list of its own, with its own passwords. A user of the server cannot connect until they are in it.
+* Browseable | Whether the share is seen in the list. One that is hidden can still be opened by name.
+* Workgroup | The name of the network group. On most networks it is WORKGROUP.
+% Share a folder
+- Create the folder, and give it to the group of people who should use it.
+- Choose **Create a new file share**, with a name and the folder.
+- Save, click the share again, and open its security settings. Say who may write.
+- Add each person to Samba's list with a password. **Convert Users** can do that for many.
+- Restart Samba, and open `\\server\name` from Windows or `smb://server/name` from a Mac.
+? Windows keeps asking for the password | The person is not in Samba's own list, or Windows sends another user name. Enter it as `server\name`.
+? A person can open the share but not save | Two things must allow it: the share, and the permissions of the folder itself.
+? The server is not seen in the network list | Open it by address, `\\192.168.1.10`. New versions of Windows find it only with the service `wsdd`.
+? Ports | 445 is enough for modern computers. Open it for your own network only.
+
+@ exports
+* Export | A folder and the computers that may use it.
+* Read-only | Others can look but not change.
+* Trust remote users | Root on the other computer is normally treated as nobody. Leave it so, unless a backup needs more.
+* NFSv4 | The modern version. It needs only port 2049.
+% Share a folder with another Linux computer
+- Choose **Add a new export**, and enter the folder.
+- Under **Export to**, enter the other computer's address, or your network.
+- Choose read-only or not, save, and press **Apply Changes**.
+- On the other computer, add it in its own [Disk and Network Filesystems](/mount/) with this server's name and the folder.
+? "access denied by server" | The other computer's address does not fit the export, or the changes were not applied.
+? Files belong to the wrong person | NFS passes numbers and not names. The same person must have the same user ID on both computers.
+? The other computer hangs when this one is off | Mount it there with the options `nofail` and `soft`, or on demand.
+
+@ bsdexports hpuxexports dfsadmin sgiexports
+* Export or share | A folder and the computers that may use it.
+* Root access | Whether an administrator elsewhere is an administrator in this folder too. Seldom a good idea.
+% Share a folder
+- Add a new one, enter the folder and list the computers by name or address.
+- Choose read-only where that is enough.
+- Press the button that applies the changes, and mount it on the other computer.
+? "Permission denied" when mounting | The name that the other computer has in DNS differs from the one in the list. Use its address.
+
+@ idmapd
+* Domain | Must be the same on the server and on every computer that uses its NFS version 4 shares.
+* Nobody user | Who owns a file when its real owner is not known here.
+% Correct files that all belong to "nobody"
+- Enter the same domain here and on the other computers, such as `example.com`.
+- Restart the service on both sides, and mount the folder again.
+? Names are still wrong | The person has to exist on both computers, with the same name.
+
+@ iscsi-client
+* Target | A disk that another machine offers, with a long name that begins with `iqn.`
+* Interface | The network card that is used for it.
+* Authentication | A name and password that the other side may ask for.
+% Use a remote disk
+- Choose **Add iSCSI Connection**, enter the other machine's address, and select the target.
+- Set **Start at boot?**, so that it comes back after a restart.
+- It now appears like a disk of this server. Divide it in [Partition Manager](/fdisk/) and mount it.
+- Mount it with the option `_netdev`, because it can only be there once the network is.
+? The target is not found | Check port 3260 in the firewall there, and that this machine's own name is on its list.
+
+@ iscsi-server iscsi-target iscsi-tgtd
+* Target | What you offer: a name and one or more disks or files.
+* Allowed users and addresses | Who may connect. Always limit it.
+* Sharing a file | A large file can serve as a disk, which is the simplest way to begin.
+% Offer a disk
+- Add the disk, partition or file that you want to share. It must not be mounted here.
+- Create a target with it. Set a name and password, and the address of the one computer that may use it.
+- Restart the service, and open port 3260 for that address only.
+! The computer that connects treats it as its own disk. If this server or a second computer writes to it too, the data is lost.
+? It connects but no disk appears | The target has no disk in it, or it is in use here.
+
+@ dhcpd
+* Subnet | A network and the range of addresses that is given out.
+* Host | One device that always gets the same address, known by its hardware address (MAC).
+* Lease | An address lent for a time. The list shows who has which.
+* Client options | What devices are told too: the router, the DNS servers and the domain.
+% Set it up for a network
+- Make sure that no other device does it. A router usually does, so turn it off there.
+- Choose **Add a new subnet**, with the network, the netmask and a range such as `192.168.1.100` to `192.168.1.200`.
+- In **Edit Client Options**, enter the router and the DNS servers.
+- Save and press **Start Server**.
+% Give a device a fixed address
+- Find its hardware address under **List Active Leases**.
+- Choose **Add a new host**, with that address and an IP address outside of the range.
+- Press **Apply Changes** and restart the device.
+? Devices get an address that begins with 169.254 | They got no answer. The server is not running, or listens on another network card.
+? The server does not start | None of its own addresses is in any of the subnets. Look in the system log for `dhcpd`.
+
+@ kea-dhcp
+* Kea | The successor of the older DHCP server. Settings are kept in JSON files.
+* Subnet and pool | A network, and the range of addresses that is given out in it.
+* Reservation | A device that always gets the same address.
+* Control agent and DHCP-DDNS | Extra services, for control from a distance and for telling DNS about new devices.
+% Set it up for a network
+- Turn off DHCP in the router.
+- Open the DHCPv4 settings and choose the network card.
+- Choose **Add subnet**, with the network, the pool, the router and the DNS servers.
+- Save, restart the service, and watch **Runtime Status** while a device connects.
+? The service stops after a change | The file has a mistake. Look in the system log for `kea`, which gives the line and the column.
+? You came from the older server | Its settings are not read. Both must never run together.
+
+@ openslp
+* SLP | A way for devices to find services on a local network, such as printers. It is old, and few systems need it.
+* Directory agent (DA) | A computer that keeps the list for large networks.
+* Scope | A name that groups services.
+% Use it
+- Leave the settings as they are, press **Start OpenSLP**, and test with `slptool findsrvtypes`.
+! Never open its port, 427, to the internet. It has been misused for attacks.
+? Nothing is found | Devices of today use mDNS (Avahi or Bonjour) instead.
+
+@ inetd xinetd
+* Internet service | A name, a port and the program that starts when somebody connects.
+* RPC program | An older kind of service that is found by a number.
+* Edit Defaults | What holds for every service, such as how many may run at once.
+% See what is open and close it
+- Look through the list for services that are active. Old ones such as `telnet`, `rsh`, `finger` and `chargen` should not be.
+- Click each one that you do not need, and disable it.
+- Press **Apply Changes**.
+% Add a service
+- Create a new internet service with a name, the port, the program with its whole path, and the user it runs as.
+- Avoid `root` as the user. Apply, and test with a connection from this server first.
+? The port is taken | The program already runs by itself. It cannot do both.
+
+@ ipsec
+* Connection | A tunnel between this side and the other, called left and right.
+* Host key and shared secret | How the two sides recognize each other.
+* Subnet | The network behind each side that the tunnel joins.
+% Join two networks
+- Agree the values with the other side: both public addresses, both networks, and the secret or keys. They must match exactly.
+- Choose **Add a new IPsec VPN connection** and fill in both sides.
+- Open UDP ports 500 and 4500 in both firewalls.
+- Press **Apply Configuration** and start the connection.
+- Test with `ping` from a computer in one network to one in the other.
+? The tunnel is up but nothing gets through | Something is missing in the firewall or the routes. The computers behind it need this server as their way to the other network.
+? "no proposal chosen" | The two sides do not share an encryption method. Choose the same on both.
+
+@ pptp-client pptp-server
+* Tunnel | A connection to another network through the internet.
+* PPP account | The name and password that it uses.
+! Everything sent through PPTP can be read by somebody who records it. Many providers and phones no longer support it.
+% If you must keep it for a while
+- Client: add a tunnel with the server, the login and the routes behind it, and press the button to connect.
+- Server: set the range of addresses in the server options, add an account for each person, and apply.
+- Open TCP port 1723 and the protocol GRE in the firewall.
+% Replace it
+- Install the package `wireguard`. It is quicker to set up and safe.
+- Move people over one by one, and then turn this off.
+? It connects and drops at once | GRE is blocked on the way. Many routers do that.
+
+@ shorewall shorewall6
+* Zone | A part of the world: `net` is the internet, `loc` your network and `$FW` this server.
+* Default Policies | What happens between two zones when no rule fits.
+* Firewall Rules | The exceptions to the policies, such as "from net to this server, port 443".
+* Masquerading | Lets a whole network use one address towards the internet.
+% Open a port
+- Open **Firewall Rules** and add one: action ACCEPT, from `net`, to `$FW`, TCP and the port.
+- Press **Check Firewall** and correct what it finds.
+- Press **Apply Configuration**.
+% Set it up for the first time
+- Define the zones, then the network card for each, then the policies, and the rules last.
+- Allow SSH and port 10000 before the first start.
+? "Startup is disabled" | Set `STARTUP_ENABLED=Yes` in its main file, once the rules are ready.
+? Traffic is blocked and you do not know why | The system log names the two zones and the policy that did it.
+
+@ ipfilter ipfw
+* Rule | An action, a direction and a condition. In ipfw the first that fits decides, and in IPFilter the last, unless it says `quick`.
+* NAT | Lets a network share one address.
+* Activated at boot | Without it, the rules are gone after a restart.
+% Begin with a safe set
+- On the first visit, choose the set that blocks incoming connections except SSH.
+- Add a rule for port 10000 before you apply it.
+- Press **Apply Configuration**, test a new connection, and only then activate it at boot.
+? You are locked out | Use the machine's own screen. Nothing else reaches it now.
+
+@ adsl-client
+* PPPoE | Signing in to the internet provider through a modem.
+* Connect on demand | Only when something needs the internet. Leave it off for a server.
+* Firewall to activate | Simple protection for one computer or for a network behind it.
+% Connect
+- Enter the network card with the modem, and the name and password from your provider.
+- Take the DNS servers from the provider, unless you have your own.
+- Save, press **Start up ADSL**, and set it to start at boot.
+? It never gets an address | The modem dials by itself. Set it to bridge mode, or do not use this module.
+? Some websites do not open | Packets are too large for the line. Limit the packet size to 1412 bytes.
+
+@ ppp-client
+* Dialer | The settings for one provider: phone number, name and password.
+* Modem | The device and its speed. Mobile USB sticks count too.
+% Connect
+- Press **Refresh Configuration**, so that the modem is found.
+- Choose **Add a new ISP dialer configuration**, with the number, name and password. Mobile networks usually use `*99#`.
+- Choose it beside **Connect with** and press the button.
+? No modem is found | See whether it is in the USB list of [Hardware Information](/hardware-info/). Many sticks appear first as a disk and need `usb-modeswitch`.
+
+@ pap
+* PPP account | A name and password for people who dial in.
+* Serial Port Configuration | The modem that answers the calls.
+* Caller ID Access | The phone numbers that are allowed.
+% Let somebody dial in
+- Set up the serial port with the modem.
+- Choose **Create new PPP account** with a name and a password.
+- Set the addresses for both ends in **PPP Options**.
+? Hardly anybody uses this today | Use a VPN, such as WireGuard, for access from outside.
+
+@ nis
+* NIS server | Keeps the lists of users, groups and computers.
+* NIS client | Takes them from there.
+* Domain | A name both sides must share. It is not an internet domain.
+% Connect this computer to a NIS server
+- Open **NIS Client**, enter the domain and the server.
+- Open **Client Services** and put `nis` after `files` for users and groups.
+- Test with `ypcat passwd`.
+! Everyone on the network can read the scrambled passwords. Use LDAP for anything new.
+? Users are not found | The service `ypbind` is not running, or the domain differs by one letter.
+
+@ ldap-server
+* DN | The full name of an entry, such as `uid=anna,ou=people,dc=example,dc=com`.
+* Root DN | The administrator of the directory.
+* Schema | Which kinds of entries and fields are allowed.
+* Object | One entry: a person, a group or a branch of the tree.
+% Start a directory
+- Open **OpenLDAP Server Configuration**, set the root DN for your domain, and the administrator's name and password.
+- Press **Apply Configuration**, then **Create Root DN** if the page offers it.
+- Create a tree for people and one for groups with **Create Tree**.
+- Make a certificate with the SSL page before other computers connect.
+? "Invalid credentials" | The whole DN is needed as the name, and not only `admin`.
+? The server does not start after an update | Files in its data folder belong to the wrong user. The first page offers **Fix Ownership**.
+? "no global superior knowledge" | The entry is outside of the tree that this server keeps. Compare its end with the root DN.
+
+@ ldap-client
+* Search base | The part of the tree where users and groups are, such as `ou=people,dc=example,dc=com`.
+* Services Using LDAP | For each list, such as users, whether this server looks in its own files, in LDAP or in both.
+* LDAP Browser | Shows the directory as this server sees it.
+% Let people of the directory sign in here
+- Enter the server and the login in **LDAP Server Configuration**, with TLS.
+- Set **LDAP Search Bases**.
+- Look with **LDAP Browser** whether the people are there.
+- In **Services Using LDAP**, add LDAP after files for users, groups and passwords.
+- Press the button that validates the configuration. Test with `getent passwd` and a name.
+? Everything becomes slow | The directory does not answer, and each look-up waits. Set a short timeout, and keep files first.
+? The user is found but cannot sign in | Authentication goes through PAM. The PAM module for LDAP must be installed too.
+
+@ ldap-useradmin
+* LDAP Users and LDAP Groups | Accounts in the directory. They work on every computer that uses it.
+* LDAP Attributes | Extra fields that you want to see and fill in here.
+* Samba and IMAP | Further abilities that an account can have.
+% Add somebody
+- In the module's settings, check where users and groups are kept. This is needed only once.
+- Choose **Add a new LDAP user**. It is the same form as for ordinary users.
+- Sign in on another computer to test it.
+? "Object class violation" | A field that the schema demands is empty, or an object class is missing in the module's settings.
+? The user appears here and not on the other computers | They keep a copy for a while. Restart `sssd` or `nscd` there.
+
+@ krb5
+* Realm | The name of the Kerberos area, written in capitals, such as `EXAMPLE.COM`.
+* KDC | The server that hands out tickets.
+* Ticket | Proof that somebody has signed in. It lasts for some hours.
+% Connect this computer
+- Enter the realm in capitals, and the names of the KDC and the admin server.
+- Save, and test with `kinit name` and then `klist` in the [Terminal](/xterm/).
+? "Clock skew too great" | The clocks differ by more than five minutes. Set up a time server in [System Time](/time/).
+? "Cannot find KDC for realm" | The name is wrong or cannot be found in DNS.
+
+@ lpadmin
+* Printer | A name with a device or an address behind it.
+* Driver | Turns pages into what the printer understands. Many new printers need none (IPP Everywhere).
+* Accepting requests? | Whether new jobs are taken. A printer can take jobs and still be stopped.
+% Add a network printer
+- Give the printer a fixed address in your router.
+- Choose **Add a new printer**, with a short name and a description.
+- As destination, choose the type for a remote server, with the address. Port 9100 or IPP suits most.
+- Choose the driver and save, then print a test page.
+% Clear a job that is stuck
+- Click **List** beside the printer, and cancel the first job.
+- If it stays, press **Restart Scheduler**.
+? It prints pages of strange signs | The driver is the wrong one. Choose the PostScript or PCL one for the model.
+? Jobs wait for ever | The printer was stopped after an error. Set it to accept and print again.
+
+@ minecraft
+* World | The place where people play, a folder on the disk.
+* Operators | Players with the right to give commands.
+* Whitelist | If it is on, only listed players may join.
+* server.properties | The file behind **Server Configuration**.
+% Start a server
+- Install Java if the page says that it is missing.
+- Enter a folder and a user other than root, and press **Download and Install**.
+- Accept the licence that Mojang asks for, and press **Start Minecraft Server**.
+- Open port 25565 in the firewall, and connect with this server's address.
+% Keep it well
+- Turn on the whitelist if it is only for friends.
+- Have the world backed up on a schedule, and before each new version.
+- Give it enough memory: 2 GB for a few players, more with mods.
+? Players see "Outdated client" or "Outdated server" | The versions differ. Update the side that is older.
+? "Connection timed out" | The firewall or the router blocks the port.
+? It is slow or stops | Look at its memory, and at how far players can see. A smaller view distance helps most.
+
+@ heartbeat
+* Node | One of the two servers.
+* Resource | What moves over when one fails: an address and a service.
+* Authentication Keys | A secret that both must share.
+% Set up a pair
+- Install the same services on both, and enter both names exactly as `uname -n` gives them.
+- Give each the same keys and the same resources, with the preferred server first.
+- Start it on both, then stop one and see whether the other takes over.
+! Heartbeat is no longer developed. For something new use Pacemaker with Corosync, or keepalived for an address alone.
+? Both servers think that they are in charge | They cannot hear each other. Use two separate connections between them.
+
+@ cluster-copy
+* Files to copy | Files or folders on this server.
+* Copy to servers | One, several or a group from the [Webmin Servers Index](/servers/).
+* Command before and after | For example to reload a service that reads the file.
+% Keep a file the same everywhere
+- Register the servers first, each with a login.
+- Choose **Create a new scheduled file copy**, with the file, the folder there and the servers.
+- Enter a command to run afterwards, such as `systemctl reload apache2`.
+- Set the time, save, and press **Run now** once.
+? It copies to some servers only | The answer for each server is in the result. "Login rejected" means that the saved password is old.
+
+@ cluster-cron
+* Run on servers | Where the command runs, in the same minute.
+* Cluster job | It is started from here. If this server is off, it runs nowhere.
+% Run something everywhere
+- Choose **Create a new cluster cron job**, with the user, the command and the times.
+- Select the servers, save, and press **Run now** to see each one's answer.
+? One server never answers | Open it from the [Webmin Servers Index](/servers/) and see whether the login still works.
+
+@ cluster-passwd
+* Servers | Those that are registered in Cluster Users and Groups. Others are not touched.
+% Change a password everywhere
+- Add the servers in [Cluster Users and Groups](/cluster-useradmin/) first.
+- Choose the user, enter the new password twice, and read the result for each server.
+? It worked on some servers only | The user does not exist on the others. Synchronize the users first.
+
+@ cluster-shell
+* Command | Run at the same time on each selected server.
+* Group | Several servers under one name, made in the [Webmin Servers Index](/servers/).
+% Ask all servers something
+- Enter a command that only looks, such as `uptime` or `df -h /`.
+- Select the servers and press **Run Command Now**.
+- Read each answer. For commands that change something, try one server first.
+? A command never ends | It waits for an answer. Add the option that says yes, such as `-y`.
+
+@ cluster-software
+* Managed Servers | Those whose packages you handle from here.
+* Compare Servers | Shows which packages differ.
+* Refresh package lists | Reads again what is installed there. Do it after changes were made elsewhere.
+% Install a package on all servers
+- Choose **Add server** for each, or add a group.
+- Under **Install a New Package**, choose the system's own source and the name.
+- Select the servers, and read the result for each.
+% Find differences
+- Press **Compare Servers** and select two or more.
+? A package fails on one server | It has another system or version, so the same package has another name there.
+
+@ cluster-useradmin
+* Managed Servers | Those that get the same users.
+* Synchronize | Creates what is missing, with the same number and password.
+% Have the same people on several servers
+- Add the servers.
+- Press **Synchronize**, choose which users and groups, and first let it only show what it would do.
+- From then on, add and change people here, and not on the single servers.
+! A user with the same name and another number on one server loses access to their files there. Look at the list before you confirm.
+? A change made elsewhere is not seen | Press the button that refreshes the lists.
+
+@ cluster-usermin
+* Managed Servers | Those whose Usermin you handle from here.
+* Synchronize | Copies what users may do from one server to the others.
+% Update Usermin everywhere
+- Add the servers.
+- Choose the source under **Upgrade Usermin**, and one server for the first try.
+- If it works, do the rest.
+? A module is missing on one server | Its version there is older, or its access was never given.
+
+@ cluster-webmin
+* Managed Servers | Those whose Webmin you handle from here.
+* Webmin Users and Groups | Accounts of the panel on all of them.
+% Update Webmin everywhere
+- Add the servers.
+- Choose the source under **Upgrade Webmin**, and one server for the first try.
+- Open its panel, and then do the rest.
+% Install a module or theme on all
+- Choose the file or address, and who may use it, and press **Install Now**.
+! An error in an update can take away every panel at once. Always keep one server back.
+? "Login rejected" | The saved login in the [Webmin Servers Index](/servers/) is out of date.
+
+@ bsdfdisk format
+* Slice | A main part of a disk on BSD and Solaris.
+* Partition | A part inside a slice, named by a letter such as `ada0s1a`.
+* Filesystem | What makes a partition able to hold files, such as UFS or ZFS.
+% Start using a new disk
+- Click the disk, and make sure by its size and model that it is the new one.
+- Create a slice, and a partition in it.
+- Create a filesystem on it, and add it in [Disk and Network Filesystems](/mount/).
+? "Device busy" | It is mounted or part of a pool. Unmount it first.
+
+@ inittab
+* Run level | A state of the system: 1 for repair, 3 or 5 for normal use, 0 for off and 6 for a restart.
+* Respawn | The program is started again whenever it ends.
+% Change an entry
+- Click it, and change its run levels or its command.
+- Save, and apply it with `init q`.
+! A wrong default level, 0 or 6, makes the machine switch off at every start.
+? The file is missing or empty | Your system uses systemd. Use [Bootup and Shutdown](/init/).
+
+@ rbac
+* Role | An account that people switch to for certain work.
+* Profile | A set of commands with extra rights.
+* Authorization | Permission for one action inside a program.
+% Let somebody manage printers
+- Choose the user under user attributes, and give them the profile **Printer Management**.
+- They sign in again, and run the commands with `pfexec`.
+? The command still says "not authorized" | They ran it without `pfexec`, or in a shell that is not a profile shell.
+
+@ smf
+* FMRI | The full name of a service, such as `svc:/network/ssh:default`.
+* State | online, offline, disabled or maintenance.
+* Maintenance | It failed and was stopped. Somebody has to look at it.
+% Repair a service in maintenance
+- Click it and read its state information. `svcs -xv` in a terminal gives the reason and the log.
+- Correct the cause, then clear the state with `svcadm clear` and the service's name.
+? A service stays offline | One that it depends on is not running. The page shows its dependencies.
+
+@ zones
+* Global zone | The system that everything else runs in.
+* Zone | A separate system inside it, with its own users, address and services.
+* Brand | The kind of system in the zone.
+% Make a zone
+- Choose **Add a new zone**, with a name, a folder with mode 700, and an address.
+- Press **Install System** and wait, then **Bootup**.
+- Finish the first set-up in its console, with `zlogin -C` and the zone's name.
+? It does not boot | Its folder can be read by others. It must belong to root, with mode 700.
+
+@ csf
+* Allow and deny | Lists of addresses that are always let in or never.
+* Ignore | Addresses that are not blocked after failed sign-ins.
+* lfd | The part that watches the logs and blocks addresses.
+* Testing mode | The firewall switches itself off again every few minutes, so that you cannot lock yourself out for good.
+% Set it up safely
+- Add your own address to the allowed list and to the ignored one.
+- Check the open ports: 22, 80, 443, 10000 and the ones for mail.
+- Restart it, and open a new connection. If that works, turn off testing mode.
+% Release somebody
+- Search for their address in the page. It says which rule blocks it.
+- Remove it there.
+! Use it without FirewallD and Fail2Ban, because all three do the same work.
+? "Blocked" again and again for one person | A phone or program has an old password. Correct that, and the blocks stop.
+
+@ virtual-server
+* Virtual server | A domain with its own user, home folder, website, mail and databases.
+* Sub-server | Another domain that belongs to the same owner.
+* Alias | A second name for the same website.
+* Account plan | The limits: space, mailboxes, databases and domains.
+* Server template | How new domains are set up.
+* Feature | One part of a domain, such as DNS or mail, that can be on or off.
+* Home folder | `/home/` and the domain's user. Its website is in `public_html`, its logs in `logs` and its mail in `Maildir` or `homes`.
+% Put a new domain online
+- Choose **Create Virtual Server**, enter the name without `www`, a description and a password.
+- Leave the features as they are, and press **Create Server**.
+- At your registrar, point the domain's **A** record, or its name servers, to this server.
+- When the name reaches this server, open **Setup SSL Certificate** and request one from Let's Encrypt.
+- Upload the site to `public_html`, or install a web app.
+% Give somebody a mailbox
+- Choose the domain, then **Edit Users**, then **Add user**.
+- Enter the first part of the address, a name, a password and a limit for the space.
+- After saving, open the user list and choose **Show Email Client Settings**. It gives what their phone asks for.
+% Keep backups that you can trust
+- Open **Backup and Restore**, then the page for scheduled backups, and add one for all domains.
+- Choose another server or a cloud service as the place. A copy on this disk does not help when the disk fails.
+- Have old ones deleted after some weeks, and enter your address for messages about failures.
+- Restore one domain to see that it works. Do that twice a year.
+% See why a domain does not work
+- Choose it, and open the page that validates virtual servers. It checks every feature and names what is missing.
+- Run **Re-Check Configuration** under **System Settings** too. It checks the server as a whole.
+- Then look at the end of the domain's error log.
+? The website shows another domain | The name points here, but the site is disabled, or has no https of its own yet, so the first site answers.
+? "The administration user does not exist" | The domain's user was deleted outside of Virtualmin. Create it again with the same name and number, or restore the domain from a backup.
+? Mail to the domain is refused | See that **Mail for domain** is switched on, and that its MX record points here.
+? A certificate is not renewed | One of its names no longer points here. Remove that name from the request and ask again.
+? The space of a domain is used up | Open **Disk Usage** to see where it went, then raise the limit or tidy up. Mail and uploads stop at the limit.
+
+@ virtualmin-awstats
+* Unique visitors | Different addresses in the month. One person with a phone and a computer counts twice.
+* Number of visits | Stays. After an hour without a click, the next one begins a new visit.
+* Pages and hits | Pages that were opened, and all files, pictures included.
+* Bandwidth | How much was sent.
+* Robots | Search engines and other programs. They are kept apart from people.
+% Read a report
+- Look at visitors and pages for the month, and compare them with the month before.
+- See where people came from: a search, a link or directly.
+- Look at the errors near the end. Many 404s for one address mean a broken link.
+% Get fresh figures
+- Use the button that updates the report, or wait for the next scheduled run.
+? The report is empty | It was never made, or the site had no visitors since. Check that the schedule is on.
+? The figures differ from Google Analytics | That is normal. AWStats counts requests to the server, also from people who block scripts. The other counts browsers that allow it.
+
+@ virtualmin-htpasswd
+* Protected directory | A folder of this website that asks for a name and a password.
+* Webserver user | A person who may open it. It can be one of the domain's users.
+% Protect a folder
+- Choose to add protection, and enter the folder below `public_html`.
+- Give the box a title, and save.
+- On the domain's **Edit Users** page, add a website user, or let an existing one open the folder.
+- Try the address in a private window.
+? The password box returns again and again | The person has no access to this folder. Open their entry and select it.
+
+@ virtualmin-dav
+* WebDAV | Opens a folder of the server in Windows, macOS or Linux as if it were a local one.
+* Address | Usually the domain with `/dav` at its end.
+% Connect from a computer
+- Switch on the feature for the domain in **Edit Virtual Server**.
+- Give the person access on the domain's **Edit Users** page.
+- On a Mac, choose Go, then Connect to Server. On Windows, map a network drive. Enter the `https` address.
+? Windows refuses | It only accepts https with a proper certificate.
+? Files cannot be saved | The person may read the folder but not write there.
+
+@ virtualmin-git
+* Repository | A project with its whole history.
+* Read and write access | Who may fetch, and who may also send changes.
+% Make one and use it
+- Switch on the feature for the domain, then create a repository with a short name.
+- Choose the users who may read and write.
+- On your computer, run `git clone` with the address that the page shows.
+? "Authentication failed" | The user has no access to this repository, or their password changed.
+? A push is refused as "non-fast-forward" | Somebody else sent changes first. Run `git pull`, and push again.
+
+@ virtualmin-nginx virtualmin-nginx-ssl
+* nginx website | The domain's site when nginx serves it in place of Apache.
+* .htaccess | A file of Apache. nginx does not read it, so rules in it have no effect.
+% Use nginx for new domains
+- Apache and nginx cannot both have ports 80 and 443. Decide on one for the whole server, best before there are any domains.
+- Stop Apache, and start nginx in [Bootup and Shutdown](/init/).
+- In Virtualmin's features, turn off the Apache website and turn on the nginx ones, and save.
+? A web app shows 404 for every page except the first | It relied on `.htaccess`. Add the app's rule for nginx, for WordPress `try_files $uri $uri/ /index.php?$args;`.
+
+@ virtualmin-mailman
+* List | An address that passes each message on to all of its members.
+* Owner | The person who manages it.
+* Moderation | Messages wait until the owner lets them through.
+% Start a mailing list
+- Switch on the feature for the domain, then add a list with a name, the owner's address and a password.
+- Open the list's own page to set who may write, and whether new members need approval.
+- Add the members, or send them the address where they can join.
+! Only add people who agreed. Otherwise your server is soon treated as a sender of spam.
+? Messages do not arrive | See whether they wait for the owner, and look in the [Mail Queue](/postfix/mailq.cgi).
+
+@ virtualmin-registrar
+* Registrar account | Your login at the company that registers the names.
+* Renewal | Domains are paid for by the year. One that is not renewed is lost.
+% Connect an account
+- Ask your registrar for access to its API, and allow this server's address there.
+- Add the account here and test it.
+- Switch on automatic renewal for the domains that you want to keep.
+! This spends real money on your account there. Give the module to few people.
+? "Access denied" | The registrar has not allowed this server's address yet.

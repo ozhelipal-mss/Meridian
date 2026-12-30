@@ -1,4 +1,9 @@
 ## Changelog
+#### Version 26.90-9 (December 30, 2026)
+* Add real depth to the help: for every module, common jobs in numbered steps, the words on the page explained, and what to do when something goes wrong
+* Add each of those jobs to the search of the _Help Center_
+* Fix the star for favorites, which was hard to see and could go out when another page was removed, and show the list of favorites as a card
+
 #### Version 26.90-8 (December 29, 2026)
 * Add a _Help_ button to every page (or press `?`), which opens a panel with a guide to the page and help for its fields
 * Add a _Help Center_ with step-by-step guides, a guide to every module, and all of Webmin's own help, which can be searched together

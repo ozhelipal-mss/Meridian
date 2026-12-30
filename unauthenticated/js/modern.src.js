@@ -952,6 +952,10 @@
     if (!$1('#sidebar') || !$1('#content')) return;
     buildBar();
     refresh();
+    /* The cross in the list of favorites empties the star of the open page, whichever page was removed */
+    document.addEventListener('click', (e) => {
+      if (e.target.closest && e.target.closest('.favorites-menu li small')) setTimeout(() => { try { plugins.favorites.detect(); } catch (x) { /* No favorites here */ } }, 350);
+    }, true);
     if (window.jQuery) window.jQuery(document).on('pjax:send', () => { busy = true; }).on('pjax:popstate', () => { busy = true; back = places.get(location.href) || 0; }).on('pjax:end', placed).on('pjax:end', () => { if (window.MeridianHelp) setTimeout(window.MeridianHelp.moved, 60); });
     const o = seen;
     o.observe($1('#content'), { childList: true, subtree: true });

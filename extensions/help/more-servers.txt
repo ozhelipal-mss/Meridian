@@ -1,0 +1,486 @@
+# In depth: websites, databases, email, names and remote access. Format: see help-lib.pl
+
+@ apache
+* Default Server | What every site inherits unless it says otherwise. Change something here only if it should hold for all of them.
+* Virtual host | One website. **Address** and **Port** say where it listens, **Server Name** which name it answers to, and the document root which folder it shows.
+* Port 80 and port 443 | The same site usually appears twice: 80 is ordinary http and 443 is https with a certificate.
+* Global configuration | Modules that are switched on, limits on visitors at one time, file types and the configuration files themselves.
+% Find out why a site shows an error
+- Note the exact error in the browser. 404 means that the file was not found, 403 that Apache may not read it, and 500 that a script failed.
+- Open [System Logs](/logviewer/) and choose the site's error log. In Virtualmin it is under the domain's **Logs and Reports**.
+- Load the page again and read the newest line. It names the file or the setting that is at fault.
+- For 403, look at the owner and the permissions of the folder in [File Manager](/filemin/). Apache must be able to enter every folder on the way to the file.
+% Change a setting of one site safely
+- Click the virtual host, and make a note of the present value before you change it.
+- Save, then look for a link that tests the configuration, or run `apachectl configtest` in the [Terminal](/xterm/). It should say `Syntax OK`.
+- Press **Apply Changes** and load the site in a private window, so that you do not see an old copy.
+% Switch an Apache module on
+- Open **Global configuration** and then **Configure Apache Modules**.
+- Tick the module, such as `rewrite` or `headers`, and save.
+- Apply the changes. Modules only start to work after that.
+? Apache does not start after a change | Run `apachectl configtest`. It gives the file and the line with the mistake. Put back what you changed there and start again.
+? The wrong site appears for a name | No virtual host has that name, so Apache shows the first one on that address. Check **Server Name** and its aliases, and that the DNS name points to this server.
+? "Address already in use" | Another program has port 80 or 443, often nginx or a second Apache. Find it in [Running Processes](/proc/) and stop one of the two.
+? Changes have no effect | They were saved but not applied, or a file named `.htaccess` in the site's folder says something else.
+
+@ nginx
+* Server block | One website: the names it answers to, its address and port, and its folder. Apache calls this a virtual host.
+* Proxy Target | The program or server that nginx passes requests on to, such as an app on `http://127.0.0.1:3000`.
+* Location | A part of the site's address, such as `/images`, with settings of its own.
+* State | A server block that is disabled stays in the configuration but is not served.
+% Add a website
+- Choose **Add a new Nginx server block**, and fill in the name, the address and the folder with its files.
+- Save, then press **Apply Changes**.
+- Open the name in a browser. It has to point to this server in DNS first.
+% Put nginx in front of an app
+- Start the app on a port of its own, listening on `127.0.0.1` only.
+- Open the server block, then **Proxy Settings**, and enter the app's address, such as `http://127.0.0.1:3000`.
+- Apply the changes. Visitors now use the ordinary address and never see the app's port.
+? 502 Bad Gateway | nginx works, but the program behind it does not answer. Check that the app or PHP-FPM is running, and that the address and port are the same on both sides.
+? 413 Request Entity Too Large | An upload is larger than nginx allows. Raise the largest request size in the server block, and the matching limits in [PHP Configuration](/phpini/).
+? nginx does not start | Run `nginx -t` in the [Terminal](/xterm/). It names the file and the line with the mistake.
+
+@ phpini
+* Configuration file | Each PHP version has its own, and there is often one for websites (`fpm` or `apache2`) and one for commands (`cli`). Changing the wrong one is why a new setting seems to do nothing.
+* Resource Limits | Memory, running time and sizes of uploads. This is the page people need most.
+* PHP Extensions | Extra parts of PHP, such as support for a database or for pictures.
+* Disabled Features | Functions that scripts may not use, for safety.
+% Allow larger uploads
+- Find out which file the site uses: with Virtualmin, choose the one of that domain and PHP version.
+- Choose **Manage**, then **Resource Limits**.
+- Raise the largest upload, and set the largest POST request a little higher still.
+- Raise the memory limit if it is smaller than that.
+- Save. If PHP runs as FPM, restart its service in [Bootup and Shutdown](/init/).
+% Find out what PHP really uses
+- Make a file in the site's folder with the line `<?php phpinfo();`.
+- Open it in the browser. **Loaded Configuration File** is the one that counts.
+- Delete the file straight away, because it tells strangers a lot about your server.
+% Add a missing extension
+- Read the name in the error message, such as `mbstring`, `intl` or `gd`.
+- Choose **Manage** for the version the site uses, then **PHP Extensions**, and switch it on or install its package.
+- Restart PHP-FPM or Apache and try the site again.
+? "Allowed memory size exhausted" | The script needs more than the memory limit. Raise it step by step, to 256M and then 512M. If that is not enough, a plugin is probably at fault.
+? A white page and nothing else | An error happened but is hidden. Look in the site's error log, not at the screen.
+? "Maximum execution time exceeded" | Raise the running time for a single long job. If ordinary pages do this, look at the database first.
+
+@ mysql
+* Database | One app's data. A website usually has one of its own.
+* Table | One kind of thing in it, such as posts or orders. **Rows** are the single items.
+* User Permissions | Who may sign in to MySQL, from which computer, and what they may do everywhere.
+* Database Permissions | What a user may do in one database. Apps should only have rights here.
+* Global Options | Permissions, settings, open connections and the administrator's password.
+% Make a database for an app
+- With Virtualmin, use the domain's **Edit Databases** page and stop here. It creates everything for you.
+- Otherwise choose **Create a new database** and give it a name.
+- In **User Permissions**, choose **Create new user**, with `localhost` as the host and a long password. Give no rights on this page.
+- In **Database Permissions**, give that user all rights in the new database only.
+- Enter the four values in the app: database name, user, password, and `localhost` as the server.
+% Back up and restore one database
+- Click the database and choose **Backup Database**. Choose a file outside of any website folder, because backups there can be downloaded by strangers.
+- To restore, click the database, choose **Execute SQL**, then **Run SQL from file**, and select the file.
+- A restore replaces tables of the same name. Make a fresh backup before it.
+% Find out why the database is slow
+- Open [Database Connections](/mysql/list_procs.cgi) while it is slow. Look for the same query many times, or one with a high time.
+- See which database it belongs to. That is the website to look at, often because of a plugin.
+- Look at memory and disk space on the dashboard. A full disk or swapping makes every query slow.
+? "Error establishing a database connection" on a website | Either MySQL has stopped or the name, user or password in the site's settings is wrong. If this page shows the databases, MySQL is fine and it is the settings.
+? MySQL stops by itself | The server usually ran out of memory. Look in [System Logs](/logviewer/) for `Out of memory`, then give MySQL less, or the server more.
+? "Too many connections" | Something opens connections and does not close them, or the site is very busy. See who holds them in the connections list before you raise the limit.
+? Webmin asks for a login | It does not know the administrator's password. Enter it once. On many systems the user is `root` and the password is separate from the server's own.
+
+@ postgresql
+* Database | One app's data, with its tables.
+* User, Groups and Permissions | Accounts, called roles, and what they may do.
+* Allowed Hosts | Which users may connect, from where, and how they prove who they are. PostgreSQL reads it from the top and uses the first line that fits.
+% Make a database for an app
+- Choose **Create a new database**, and give it a name and an owner.
+- Create the user first if it does not exist, with a long password.
+- Give the app the database name, the user, the password, the server `localhost` and port 5432.
+% Let another computer connect
+- Add a line in **Allowed Hosts** with that computer's address only, its user and its database, and a password method such as `scram-sha-256`.
+- Set PostgreSQL to listen on the network too, in its main configuration file, and restart it.
+- Open port 5432 in the firewall for that address only.
+% Back up a database
+- Click the database and choose to back it up, or save all of them with **Backup Databases**.
+- Choose a folder that no website shows, and copy the files to another machine.
+? "Peer authentication failed" | The rule expects the server's user to have the same name as the database user. Connect with a password over `localhost`, or change the rule.
+? "password authentication failed" | Set the user's password again here and in the app. Upper and lower case count.
+? A new version was installed and the data is gone | It is not. Each version keeps its data in a folder of its own, and it has to be moved over with `pg_upgradecluster` or a backup.
+
+@ sqlite
+* SQLite | A whole database in one file, with no server. Phones, browsers and many small programs use it.
+* Path on server | Where the file is, such as `/home/someone/app/data.db`.
+* NULL | No value at all, which is not the same as an empty text or zero.
+% Look inside a database
+- Copy the file first, so that a mistake costs nothing.
+- Type its path and the user who may read it, then press **Open Database**.
+- Choose a table to browse its rows. The structure shows which fields exist.
+% Change a value
+- Stop the program that uses the file, or make sure that it is not writing.
+- Open the row, change the field and save.
+- Start the program again and check that it is content.
+? "database is locked" | Another program is writing to it. Wait or stop that program.
+? "unable to open database file" | The path is wrong, or the chosen user may not read the file or enter its folder.
+? The Perl driver is missing | Press **Install Now**, or install the package that provides `DBD::SQLite`.
+
+@ postfix
+* Queue | Messages that are waiting to go out. A few are normal, because some receiving servers ask to try again later.
+* Alias | One name that passes its mail on, for names without a domain, such as `root`.
+* Virtual Alias Maps | The same for whole addresses in your domains.
+* Relay | Sending mail for somebody else. Only people who signed in, and this server itself, should be allowed to.
+* SMTP Authentication And Encryption | Signing in and TLS, for the mail programs of your users.
+% Find out why a message was not delivered
+- Open the [Mail Queue](/postfix/mailq.cgi). If the message is there, **Status** says what the other side answered.
+- If it is not there, open [System Logs](/logviewer/), choose the mail log and look for the receiver's address.
+- `status=sent` means that the other server took it. If the person has not got it, it is in their spam folder.
+- `status=bounced` or `deferred` is followed by the reason in the other server's own words.
+% Stop spam that leaves your server
+- Open the queue and look at the senders. Many messages from one address mean that its password is known to somebody else.
+- Change that password at once. If the sender is a website's user, look at that site's plugins and files instead.
+- Then select those messages and choose **Delete Selected Messages**. Do not clear the whole queue, because it may hold real mail.
+- Watch the queue for an hour. If it fills again, you have not found the source.
+% Send through another mail server
+- Many providers block port 25, or your address has a bad name. A relay solves both.
+- In **General Options**, enter the relay under the setting for sending outgoing mail through a host, such as `[smtp.example.com]:587`.
+- Enter the user name and password it asks for in **SMTP Authentication And Encryption**.
+- Send yourself a message at an outside address and look in the mail log.
+? "Relay access denied" | The sender did not sign in, or the domain is not in the list that this server receives mail for. Switch on authentication in the mail program.
+? "Connection timed out" to every server | Your provider blocks outgoing port 25. Ask them to open it, or use a relay.
+? Your mail lands in spam | See the guide in the [Help Center](/help_center.cgi?task=spam). It is nearly always SPF, DKIM or the reverse name of your address.
+? Postfix does not start | The first lines of the mail log after the attempt name the setting that is wrong.
+
+@ dovecot
+* IMAP | Mail stays on the server, so that phone and computer show the same. This is what nearly everybody wants.
+* POP3 | The mail program collects the messages and often deletes them here.
+* Ports | 993 is IMAP and 995 is POP3, both protected. 143 and 110 begin unprotected.
+* Mail Files | Where each person's mail is kept. It must be the same place where Postfix delivers.
+% Help somebody who cannot sign in to their mail
+- Check the user name. With Virtualmin it is the one in the domain's **Edit Users** list, which may not be the whole address.
+- Set a new password for them and try it in the browser first, through Usermin.
+- Look in the mail log for their name. It says whether the password was wrong or the user is not known.
+- See whether [Fail2Ban](/fail2ban/) has blocked their address after too many tries.
+% Use a proper certificate
+- Get a certificate for the name that people enter as their mail server, such as `mail.example.com`.
+- In **SSL Configuration**, enter the certificate and its key. Virtualmin can copy a domain's certificate here for you, on its certificate page.
+- Press **Apply Configuration** and open the mail program again.
+? The mail program warns about the certificate | The name it connects to is not in the certificate, or the certificate has run out.
+? The mailbox is empty although mail arrives | Dovecot reads one place and the mail is delivered to another. Compare **Mail Files** with the delivery settings of the mail server.
+? "Maximum number of connections exceeded" | One person has many devices, or one program opens many connections. Raise the number for each user a little.
+
+@ sendmail
+* Mail Aliases | Names on this server that pass their mail on to somebody else.
+* Local Domains | The domains that this server receives mail for.
+* Address Mappings | Single addresses in those domains and the mailbox each goes to.
+* Relay Domains | The computers and domains that may send through this server. Keep it as short as you can.
+* Spam Control | Senders and addresses to refuse or to let through.
+% Receive mail for a new domain
+- Point the domain's **MX** record to this server first.
+- Add the domain to **Local Domains**.
+- Add its addresses under **Address Mappings**, unless the names are the same as users here.
+- Send a message from outside and look for it in the mail log.
+% Look into mail that does not go out
+- Open **Mail Queue**. Each message shows why it is waiting.
+- Correct the cause, and then choose **Flush Queue** to try them all again.
+? "Relaying denied" | The sender is not allowed to send through here. Use sign-in for people, and **Relay Domains** only for your own computers.
+? Changes to the options do nothing | They are made in the M4 configuration, which has to be rebuilt, and Sendmail restarted.
+
+@ qmailadmin
+* Local Domains | The domains whose mail is delivered to users of this server.
+* Virtual Mappings | Domains and addresses that go to a chosen user.
+* Mail User Assignments | Which mailbox belongs to which address.
+* Domain Routing | Sends the mail for a domain through a server that you name.
+% Receive mail for a new domain
+- Add it to the accepted domains, and to **Local Domains** or **Virtual Mappings**.
+- Point its **MX** record here, and send a test message from outside.
+% See what is waiting
+- Open **Mail Queue** and click a message to read it and see its state.
+? Nothing is sent or received | Check that the background processes are running. The first page has a button to start them.
+
+@ exim
+* Router | Decides where a message goes.
+* Transport | Does the delivery, to a mailbox or to another server.
+* ACL | The checks on incoming mail, for example on who may send through here.
+% See what is waiting
+- Run `exim -bp` in the [Terminal](/xterm/), or use the queue page of this module where there is one.
+- `exim -Mvl` with a message's number shows what happened to it so far.
+% Test where an address goes
+- Run `exim -bt someone@example.com`. It names the router and the mailbox or server, and sends nothing.
+? "relay not permitted" | The sender did not sign in, or the domain is not one of this server's own.
+
+@ spam
+* Score | Every sign of spam adds points, and signs of a real message take points off. The sum decides.
+* Allowed and Denied Addresses | Senders who are always let through, or always marked.
+* Spam Classification | The limit, and the checks that ask services on the internet.
+* Header and Body Tests | Rules of your own, for words that return in the spam you get.
+* Setup Procmail For SpamAssassin | Without this, or something like it, SpamAssassin is installed but sees no mail.
+% Rescue a sender whose mail is marked as spam
+- Open one of the messages and look at its headers. `X-Spam-Status` gives the score and the names of the tests.
+- Add the address to the allowed list, such as `*@example.com` for a whole company.
+- Press **Apply Changes** if the page shows that button.
+% Catch more spam
+- First see what score the missed messages have. If there is none at all, mail does not go through SpamAssassin.
+- Lower the limit by half a point, and watch the spam folder for real mail for a week.
+- Teach it: messages that you mark as spam in the mail module improve its judgement. It needs about 200 of each kind before it starts to count.
+? No message has a spam header | SpamAssassin is not connected to the mail server. With Virtualmin, switch on spam filtering for the domain.
+? Mail takes minutes to arrive | The checks that ask the internet are waiting. See whether this server can reach its DNS servers, and turn off the tests that time out.
+
+@ procmail
+* Action | What happens to a message: put it in a folder, forward it, give it to a program or throw it away.
+* Condition | A text to look for in the headers, or a size. An action without conditions applies to every message.
+* Order | Actions are tried from the top. The first that delivers a message ends the search.
+% Put certain mail in a folder
+- Choose **Add a new filter action**.
+- Choose to write to a maildir or a file, such as `$HOME/Maildir/.Invoices/`.
+- Add a condition with the text to look for, such as `^Subject:.*invoice`.
+- Save, move the action above the general ones with the arrows, and send yourself a test.
+! These rules hold for everyone on the server. With Virtualmin it manages this file itself, so do not remove its lines.
+? A rule never fits | Conditions are regular expressions: `.` fits any sign and `^` means the start of a line. Try a shorter text.
+? Mail disappears | Look for an action that writes to `/dev/null`, and for a folder name that does not exist.
+
+@ fetchmail
+* Server to poll | The provider where the mail is now.
+* Protocol | Usually IMAP or POP3, as the provider tells you.
+* Remote and local users | The name and password there, and the user here who gets the mail.
+% Collect mail from another provider
+- Choose **Add a new server** for the user who should get the mail.
+- Enter the provider's mail server, the protocol, and the name and password there. Switch on SSL.
+- Decide whether messages stay at the provider. Leave them there until you trust the set-up.
+- Choose to check the server, and read what it says.
+- Set **Scheduled Checking** to every five or ten minutes.
+? "Authorization failure" | The password is wrong, or the provider wants a special app password because two-factor is on.
+? Messages arrive twice | They are left at the provider and collected again. Switch off the option to fetch messages that were already seen.
+
+@ mailboxes
+* User | Everyone with a mailbox on this server, and its size.
+* Folder | The inbox and the person's other folders, as they see them in their own mail program.
+% See whether a message arrived
+- Click the user, and look at the newest messages, or search by sender or subject.
+- If it is not in the inbox, choose the spam folder.
+- If it is nowhere, look in the mail log. The message may have been refused before it reached the mailbox.
+% Tidy a mailbox that has grown too large
+- Tell the person first, because deleted mail does not come back.
+- Search for old or large messages, or use the button that deletes all mail in a folder.
+- Look at the size again. With quotas, a full mailbox refuses new mail.
+? A mailbox opens slowly | It is probably one very large file. The Maildir format, with one file for each message, does not have this problem.
+? No users have mail | The module looks in the wrong place. Check the mail location in its settings.
+
+@ filter
+* Filter | A condition and what to do with a message that meets it.
+* Automatic reply | An answer that is sent to everyone who writes to you, for example during a holiday.
+% Answer automatically while you are away
+- Choose **Quick automatic reply setup**.
+- Write the text, and set the first and last day if the form offers them.
+- Set a minimum time between answers to the same person, such as a day.
+- Save, and test it from another address.
+% Sort mail into a folder
+- Choose **Add a new email filter**.
+- Choose the header, such as From or Subject, and the text to look for.
+- Choose the folder. Save, and move the filter up if another one catches the mail first.
+? A filter does nothing | One higher in the list already dealt with the message, or the administrator has not switched on filters for users.
+
+@ mailcap
+* MIME type | The formal name for a kind of file, such as `application/pdf` or `image/png`.
+* Handler program | The command that shows it. `%s` stands for the file.
+% Add a program for a file type
+- Choose **Add a new MIME type program**, enter the type and the command, such as `less %s`.
+- Say whether it needs a terminal, and save.
+? It has no effect in your browser | It cannot: only programs on this server read this list, such as mail readers in a terminal.
+
+@ bind8
+* Zone | All records of one domain. A **master zone** is the original, and a **slave zone** is a copy that is fetched from another server.
+* A and AAAA | The address of a name: A for IPv4 and AAAA for IPv6.
+* CNAME | A name that follows another name. The bare domain itself cannot be one.
+* MX | Where the domain's mail goes. The lowest number is tried first.
+* TXT | Texts for other services: SPF, DKIM, DMARC and proofs that you own the domain.
+* NS | The name servers that are responsible for the domain.
+* Reverse zone | Turns an address back into a name. Mail servers check it. Your provider usually manages it, not you.
+* Serial number | Goes up with each change, so that the copies know there is something new.
+% Add a record
+- Click the zone, then the kind of record, such as **Address**.
+- Enter only the first part of the name, such as `shop` for `shop.example.com`, and the address.
+- Save, and press **Apply Zone**.
+- Test it here with `dig @127.0.0.1 shop.example.com` in the [Terminal](/xterm/). If the answer is right here, the rest is only waiting.
+% Move a website or its mail without a gap
+- A day before, lower the TTL of the records to 300 seconds and apply.
+- After that day, change the records. Now everyone follows within minutes.
+- When all is well, raise the TTL again.
+% Find out why a domain does not work
+- Run `dig NS example.com`. It must name your own name servers. If not, the domain is managed elsewhere and changes here have no effect.
+- Run `dig @127.0.0.1 example.com`. No answer means that the zone was not loaded.
+- Open the zone and press **Check Records**, and look in [System Logs](/logviewer/) for `named`.
+? The change is visible here but not elsewhere | Others remember the old answer until its TTL ends. Or the firewall blocks port 53, which must be open for both UDP and TCP.
+? The slave servers still have the old records | The serial number did not go up, or the master does not allow them to copy the zone.
+? SERVFAIL | The zone has a mistake or its DNSSEC signature has run out. **Check Records** usually names it.
+
+@ proftpd
+* Virtual server | An FTP service on an address of its own. Most systems only use **Default server**.
+* Anonymous FTP | Anyone may sign in without an account. Leave it off unless you mean to publish files.
+* Denied FTP Users | Accounts that may not use FTP, such as `root`.
+* Passive mode | The way nearly all programs move files: over extra ports, which the firewall has to let through.
+% Set up safe access for somebody
+- Think of SFTP first. It comes with the [SSH Server](/sshd/), needs only port 22 and is protected.
+- For FTP, switch on TLS and tell the person to choose "FTP over TLS" in their program.
+- Keep users inside their own folder, with the option for a limited root directory set to `~`.
+- Press **Apply Changes** and test with a real account.
+? Signing in works but the list of files never comes | Passive ports are blocked. Give ProFTPD a range, such as 49152 to 65534, and open the same range in the firewall.
+? "530 Login incorrect" | The password is wrong, the account is in **Denied FTP Users**, or its shell is not in `/etc/shells`.
+? Connecting takes half a minute | ProFTPD looks up the visitor's name first. Turn off reverse DNS and ident look-ups.
+
+@ sshd
+* Key | A pair of files. The private one stays on your computer and the public one goes to the server. Nobody can guess it as they can a password.
+* authorized_keys | The file in a user's `.ssh` folder with the public keys that may sign in as them.
+* Host SSH Keys | The server's own identity, which your computer remembers.
+* Access Control | Who may sign in at all.
+* User SSH Key Setup | Makes a key for each new user automatically.
+% Move from passwords to a key
+- On your own computer run `ssh-keygen -t ed25519`, and accept the suggestions.
+- Copy the key over with `ssh-copy-id you@server`. On Windows, add the text of the `.pub` file to `.ssh/authorized_keys` in your home folder on the server.
+- Open a second connection. It must not ask for the server's password.
+- Only then open [Authentication](/sshd/edit_users.cgi) and set **Allow authentication by password?** to No.
+- Press **Apply Changes**, keep the present window open, and try once more from a new one.
+% Keep root from signing in directly
+- Make sure that another account can sign in and use `sudo`.
+- Under **Authentication**, set **Allow login by root?** to key only, or to no.
+- Apply, and test before you close anything.
+? "Permission denied (publickey)" | The key is not in `authorized_keys` of that user, or others can write to the `.ssh` folder. It should be mode 700 and the file 600.
+? "Connection refused" | The service is not running or uses another port.
+? "Connection timed out" | A firewall is in the way, or Fail2Ban has blocked your address.
+? "REMOTE HOST IDENTIFICATION HAS CHANGED" | The server was installed again, or somebody is in between. If you know that it was reinstalled, remove the old line with `ssh-keygen -R server`.
+
+@ stunnel
+* Service name and port | Where the protected connection comes in.
+* Tunnel destination | The program or address that gets the traffic after it has been unpacked.
+* Tunnel mode | Whether stunnel accepts protected connections or makes them.
+% Protect a service that has no encryption
+- Leave the service on `127.0.0.1`, so that it cannot be reached directly.
+- Choose **Add new SSL tunnel**, with a new port and a certificate.
+- As destination, enter the host `localhost` and the service's port.
+- Press **Apply Changes** and open the new port in the firewall.
+? The connection closes at once | The certificate file is missing its key, or cannot be read. Look in the system log for `stunnel`.
+? For websites | You do not need this. Apache and nginx have https of their own.
+
+@ acme
+* Certbot | The program that asks for certificates and renews them. This page shows its version and its timer.
+* Timer | Looks twice a day for certificates that will soon run out. Webmin and Virtualmin have a schedule of their own, so it can stay off unless you also made certificates with Certbot yourself.
+* Validation | The certificate service opens an address on your site, or reads a DNS record, to see that the name is yours.
+* Requests | The latest attempts, newest first, with the answer to each.
+% Get a certificate for a website
+- With Virtualmin, open the domain, then its **Setup SSL Certificate** page and the tab for SSL providers. That is the right place, because it also installs and renews it.
+- For the panel itself, use [SSL Encryption](/webmin/edit_ssl.cgi).
+- Come here to see what was asked for and why it failed.
+% Find out why a request failed
+- Look at the newest request and read the answer.
+- Check that every name in it points to this server, `www` included.
+- Check that port 80 is open in the firewall and that the site answers there.
+? "Too many failed authorizations" | The service allows only a few failures an hour. Wait, correct the cause, and try once.
+? "DNS problem: NXDOMAIN" | The name does not exist. Create its record, or leave the name out of the request.
+? "unauthorized" or 404 | The service reached another server or was sent elsewhere. Look for a wrong address, an AAAA record that points somewhere else, or a redirect.
+
+@ htaccess-htpasswd
+* Protected directory | A folder that asks for a name and a password. A file named `.htaccess` in it does the work.
+* Users | The people who may enter. They have nothing to do with the server's own users.
+* Digest realm | The title of the box in which the visitor types the password.
+% Protect a folder
+- Choose **Add protection for a new directory**, and select the folder and a title.
+- Choose **Add a new user** beside it, with a name and a password, for each person.
+- Open the address in a private window. The browser should ask for the password.
+? The browser asks nothing | The site does not allow `.htaccess` files for this, so `AllowOverride` needs `AuthConfig`. Or it runs on nginx, which does not read them.
+? "Internal Server Error" afterwards | Apache cannot read the password file. Check its path and permissions.
+
+@ htpasswd-file
+* Password file | A list of names and scrambled passwords. A website reads it to decide who may enter.
+* Unix User Synchronization | Adds, changes and removes people here when the same is done with the server's users.
+% Add somebody
+- Choose **Add a new user to the password file**, and enter a name and a password.
+- Try the protected page in a private window.
+% Take away somebody's access
+- Click the name and delete it. It holds from the next page they open.
+? The new password is not accepted | The site reads another password file than this one. Compare the path in the site's settings with the one in this module's settings.
+
+@ squid
+* Proxy | A go-between for the web. Browsers ask it, and it fetches the pages.
+* Access Control | Rules about who may use it and which sites are allowed. They are read from the top.
+* ACL | A named group in a rule, such as a network, a list of sites or a time of day.
+* Cache | Copies of what was fetched, so that it need not be fetched again. With https there is little to keep.
+% Let your network use it
+- In **Access Control**, create an ACL of the type for client addresses, such as `192.168.1.0/24`.
+- Add a proxy restriction that allows it, and move it above the line that denies everyone.
+- Press **Apply Configuration**.
+- In the browser, enter this server's address and port 3128 as the proxy.
+% Block some sites
+- Create an ACL for web server names with the domains, such as `.example.com`.
+- Add a restriction that denies it, and move it above the one that allows your network.
+? "Access Denied" on every page | No rule allows the computer. The order matters: the first that fits is used.
+? Squid does not start for the first time | Its cache folders do not exist yet. Press **Initialize Cache** on the first page.
+
+@ sarg
+* Report | Who visited which sites through Squid, how much and when.
+* Report Style | Its colours, title and language.
+* Scheduled Report Generation | Makes a new one by itself, for example every night.
+% Make a report
+- In **Report Options**, check that the log file is Squid's own, often `/var/log/squid/access.log`.
+- Press **Generate Report Now**, then **View Generated Report**.
+! It shows what people read. Tell them that you keep it, and look up what the law asks for.
+? The report is empty | The log was started afresh last night, or nobody used the proxy in the chosen dates.
+
+@ webalizer
+* Log file | What a web server writes about each visit. Webalizer counts these lines.
+* Visits, pages and hits | A visit is one person's stay, a page is one they opened, and a hit is every single file, pictures included.
+% Make a report
+- Click the website's log, and choose a folder for the report that visitors cannot open.
+- Press **Generate Report**, then **View Report**.
+- Switch on the schedule, or old lines are lost when the log starts afresh.
+? The figures are much higher than you expect | Robots and pictures are counted too. AWStats, which Virtualmin also offers, keeps robots apart.
+
+@ webmin
+* IP Access Control | The addresses from which the panel can be opened at all.
+* Ports and Addresses | Where it listens. The usual port is 10000.
+* Authentication | How long a person stays signed in, and when wrong passwords lead to a block.
+* SSL Encryption | The panel's own certificate, which is separate from those of your websites.
+* Webmin Modules | Adding and removing parts of the panel.
+% Make the panel safe
+- Get a proper certificate in **SSL Encryption**, so that nobody can listen in.
+- Switch on **Two-Factor Authentication**, then enroll your own account in [Webmin Users](/acl/twofactor_form.cgi).
+- In **Authentication**, turn on blocking after failed sign-ins and signing out after idle time.
+- If you always connect from the same places, list them in **IP Access Control**.
+- Keep Webmin up to date in **Upgrade Webmin** or in [Software Package Updates](/package-updates/).
+% Get back in when you are locked out
+- Sign in with SSH, or at the console that your provider offers.
+- To remove an address limit, take the `allow=` line out of `/etc/webmin/miniserv.conf`.
+- To set a new password, run Webmin's own `changepass.pl` with `/etc/webmin`, the user and the new password. On Debian and Ubuntu it is in `/usr/share/webmin`, and on Red Hat systems in `/usr/libexec/webmin`.
+- Restart with `systemctl restart webmin`.
+? The browser warns about the certificate | It was made by the server itself. The connection is protected, but the browser cannot tell who is at the other end. A certificate for the server's name solves it.
+? "Error - Document follows" or "This web server is running in SSL mode" | Use `https://` in front of the address in place of `http://`.
+? The page after an update looks wrong | The browser still has old files. Reload with Ctrl+F5.
+
+@ usermin
+* Usermin | A small panel for the people on this server: their mail, files and password. It does not need, or give, any rights of an administrator.
+* Usermin Modules | The parts people see.
+* Allowed Users and Groups | Who may sign in.
+* Module Restrictions | Gives some people or groups fewer or more modules than others.
+% Let people read their mail in the browser
+- Check that Usermin is running, and start it with the button if it is not. Set it to start at boot.
+- Under **Available Modules**, leave the mail module on and turn off what people do not need, such as the terminal.
+- Open port 20000 in the firewall.
+- Tell people the address, such as `https://mail.example.com:20000`, and to use their mail user name and password.
+? "Login failed" for one person | Try the same name and password in a mail program. With Virtualmin the user name can be longer than the first part of the address.
+? The mailbox is empty | The mail module looks in another place than the mail server delivers to. Check **Usermin Module Configuration**.
+
+@ acl
+* User | An account of this panel. A **Unix** password means that it uses the one the server has for the same name.
+* Privileged user | May do everything, as root does.
+* Safe user | Can only do what an ordinary user of the server could.
+* Group | A set of modules and rights that several users share.
+* Module access | Beside each module, what the person may do inside it. This is where you take rights away.
+% Give somebody limited access
+- Choose **Create a new safe user**, or a privileged one from which you then remove modules.
+- Set a long password, and tick only the modules they need.
+- Save, click the user again, and open each module's own access page to narrow it, for example to one database.
+- Sign in as them in a private window and see what they see.
+! These modules give full control unless they are narrowed: Command Shell, Terminal, File Manager, Scheduled Cron Jobs, Custom Commands, Users and Groups, Upload and Download, and Webmin Users itself.
+% Use two-factor on your own account
+- Switch it on for the panel first, in [Webmin Configuration](/webmin/edit_twofactor.cgi).
+- Here, choose **Two-Factor Authentication**, enroll, and scan the picture with an authenticator app.
+- Sign in from a private window with the code before you sign out here.
+? Somebody lost the phone with the codes | Another administrator can open their account and take two-factor off.
+? A person sees a module but gets "not allowed" | The module is ticked but its access page forbids the action.

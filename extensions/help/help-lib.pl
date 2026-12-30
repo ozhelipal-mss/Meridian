@@ -15,6 +15,11 @@
 #   = text                     what it is
 #   + text                     how to do something
 #   ! text                     what to be careful with
+#   * term | meaning           what is seen on the page
+#   % title                    a job, followed by its steps:
+#   - text                     one step of it
+#   ? problem | answer         what to do when something goes wrong
+# The files more-*.txt add to modules that the other files describe.
 # Text may hold **bold**, `code` and [links](/module/page.cgi).
 #
 use strict;
@@ -27,15 +32,17 @@ sub help_guides
 {
 my ($name) = @_;
 my %rv = ( 'mods' => { }, 'tasks' => [ ] );
-my ($mod, $cur);
+my ($mod, $cur, $job);
 open(my $fh, "<", "$ENV{'THEME_ROOT'}/extensions/help/$name.txt") || return \%rv;
-my $fresh = sub { return { 'what' => '', 'do' => [ ], 'care' => [ ], 'pages' => [ ] } };
+my $fresh = sub { return { 'what' => '', 'do' => [ ], 'care' => [ ], 'pages' => [ ],
+				   'terms' => [ ], 'jobs' => [ ], 'fixes' => [ ] } };
 my $first = 1;
 while(my $l = <$fh>) {
 	$l =~ s/\s+$//;
 	if ($first) { $first = 0; next; }
-	next if ($l !~ /^([\@>#=+!])\s*(.+)$/);
+	next if ($l !~ /^([\@>#=+!*%?-])\s*(.+)$/);
 	my ($k, $v) = ($1, $2);
+	$job = undef if ($k !~ /[-!]/);
 	if ($k eq '@') {
 		$mod = $cur = &$fresh();
 		$rv{'mods'}->{$_} = $mod foreach (split(/\s+/, $v));
@@ -59,6 +66,14 @@ while(my $l = <$fh>) {
 	elsif ($cur) {
 		if ($k eq '=') { $cur->{'what'} = $v; }
 		elsif ($k eq '+') { push(@{$cur->{'do'}}, $v); }
+		elsif ($k eq '*') { push(@{$cur->{'terms'}}, [ split(/\s+\|\s+/, $v, 2) ]); }
+		elsif ($k eq '?') { push(@{$cur->{'fixes'}}, [ split(/\s+\|\s+/, $v, 2) ]); }
+		elsif ($k eq '%') {
+			$job = { 'title' => $v, 'steps' => [ ], 'care' => [ ] };
+			push(@{$cur->{'jobs'}}, $job);
+			}
+		elsif ($k eq '-') { push(@{$job->{'steps'}}, $v) if ($job); }
+		elsif ($job) { push(@{$job->{'care'}}, $v); }
 		else { push(@{$cur->{'care'}}, $v); }
 		}
 	}
@@ -74,6 +89,17 @@ sub help_all_guides
 if (!$mods) {
 	$mods = { %{&help_guides('webmin')->{'mods'}},
 		  %{&help_guides('virtualmin')->{'mods'}} };
+	foreach my $f ('servers', 'system', 'network') {
+		my $more = &help_guides("more-$f")->{'mods'};
+		foreach my $m (keys %$more) {
+			# Several modules can share a guide, so each gets its own copy
+			my %g = %{$mods->{$m} || $more->{$m}};
+			foreach my $k ('terms', 'jobs', 'fixes', 'care') {
+				$g{$k} = [ $mods->{$m} ? @{$g{$k}} : ( ), @{$more->{$m}->{$k}} ];
+				}
+			$mods->{$m} = \%g;
+			}
+		}
 	$tasks = &help_guides('start')->{'tasks'};
 	}
 return ($mods, $tasks);
@@ -106,6 +132,12 @@ return undef if (!$g);
 return { 'what' => &help_line($g->{'what'}),
 	 'do' => [ map { &help_line($_) } @{$g->{'do'}} ],
 	 'care' => [ map { &help_line($_) } @{$g->{'care'}} ],
+	 'terms' => [ map { [ map { &help_line($_) } @$_ ] } @{$g->{'terms'}} ],
+	 'fixes' => [ map { [ map { &help_line($_) } @$_ ] } @{$g->{'fixes'}} ],
+	 'jobs' => [ map { { 'title' => $_->{'title'},
+			     'steps' => [ map { &help_line($_) } @{$_->{'steps'}} ],
+			     'care' => [ map { &help_line($_) } @{$_->{'care'}} ] } }
+		     @{$g->{'jobs'}} ],
 	 $g->{'id'} ? ( 'id' => $g->{'id'}, 'title' => $g->{'title'},
 			'icon' => $g->{'icon'} ) : ( ) };
 }
@@ -304,7 +336,9 @@ my $rank = sub {
 	};
 my $words = sub {
 	my ($g) = @_;
-	my $s = join(" ", $g->{'what'}, @{$g->{'do'}}, @{$g->{'care'}});
+	my $s = join(" ", $g->{'what'} || '', @{$g->{'do'} || [ ]}, @{$g->{'steps'} || [ ]},
+			  @{$g->{'care'}}, map { join(": ", @$_) } @{$g->{'terms'} || [ ]},
+			  @{$g->{'fixes'} || [ ]});
 	$s =~ s/\[([^\]]+)\]\([^)]*\)/$1/g;
 	$s =~ s/[`*]//g;
 	return $s;
@@ -321,6 +355,13 @@ foreach my $i (&help_modules()) {
 	my ($n, $cut) = &$rank($i->{'title'}, $g ? &$words($g) : $i->{'what'}, 4);
 	push(@rv, { 'kind' => 'mod', 'mod' => $m, 'title' => $i->{'title'},
 		    'text' => $cut, 'n' => $n }) if ($n);
+	my $j = 0;
+	foreach my $p ($g ? @{$g->{'jobs'}} : ( )) {
+		($n, $cut) = &$rank($p->{'title'}, &$words($p), 4, $i->{'title'});
+		push(@rv, { 'kind' => 'job', 'mod' => $m, 'id' => $j, 'title' => $p->{'title'},
+			    'of' => $i->{'title'}, 'text' => $cut, 'n' => $n }) if ($n);
+		$j++;
+		}
 	foreach my $p ($g ? @{$g->{'pages'}} : ( )) {
 		my $f = $p->{'files'}->[0];
 		my $body = &$words($p);

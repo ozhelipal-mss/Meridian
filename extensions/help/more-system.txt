@@ -1,0 +1,763 @@
+# In depth: the system, its hardware, its disks and its safety. Format: see help-lib.pl
+
+@ hardware-info
+* System Report | The server's name, operating system, kernel, make, serial numbers and firmware. This is what a supplier or support desk asks for.
+* Processors | The model, and how many **cores** and **logical processors** there are. A load average above that number means that work is waiting.
+* Usable memory | What the system can use. It is a little less than what is fitted.
+* Storage Devices | Each disk with its size and kind. An SSD or NVMe disk is many times faster than a turning one.
+* Network Interfaces | Each network card, whether a cable is connected, and its speed.
+* PCI Devices and USB Devices | The cards and devices, and the **driver** that Linux uses for each. No driver means that the device does not work yet.
+* Sensors | Temperatures, fans and voltages, where the machine reports them.
+* Secure Boot and Trusted Platform Module | Safety features of the machine. "Not detected" is normal on a virtual server.
+% Find out whether this is a real machine or a virtual one
+- Look at **System** in the system report. Names such as KVM, QEMU, VMware, Xen or Amazon EC2 mean that it is virtual.
+- On a virtual server, the disks, sensors and serial numbers are made up or missing. That is not a fault.
+% See what you can add to the server
+- Note the exact names under **System** and **Mainboard**.
+- Look them up at the maker's site for the largest memory and the kinds of disk it takes.
+- Compare with what is fitted now, here and on the dashboard.
+% Find out why a device does not work
+- Look for it in the PCI or USB list. If it is not there, the machine does not see it: check the cable, the slot or the settings in the firmware.
+- If it is there without a driver, search for its name together with the name of your system.
+- Look in [System Logs](/logviewer/) for messages about it from the time of the last start.
+? A processor is much hotter than usual | Above about 85 °C it slows itself down. Look for dust, a fan that stands still, or a program that keeps it busy in [Running Processes](/proc/).
+? The network card shows a low speed | 100 Mb/s in place of 1000 is nearly always a poor cable or an old switch.
+? No sensors are listed | Virtual servers have none. On a real machine, install the package `lm-sensors` and run `sensors-detect`.
+? To check whether a disk is healthy | This page only names the disks. Use [SMART Drive Status](/smart-status/) for their health.
+
+@ smart-status
+* SMART | The disk's own record of its health: errors, wear and temperature.
+* Passed drive check? | The disk's own verdict. "No" means that it expects to fail soon. "Yes" is no promise.
+* Reallocated and pending sectors | Places on the disk that no longer work. Zero is good, a number that grows is a warning.
+* Wear or percentage used | How much of an SSD's life is behind it.
+* Self test | The disk tests itself. The short one takes minutes and the extended one hours. The server can go on working.
+% Check a disk
+- Choose the drive and press **Show**.
+- Read **Passed drive check?** first, then look for reallocated, pending and uncorrectable sectors.
+- Run **Short Self Test**, wait a few minutes and open the page again for the result.
+% Be warned in time
+- In [System and Server Status](/status/), add a monitor of the type for SMART drive status.
+- Choose the drive and fill in your email address in **Scheduled Monitoring**.
+? A disk has pending or reallocated sectors | Make a backup today, then run the extended test. If the numbers grow, replace the disk.
+? "SMART not supported" | Virtual disks have none, and some RAID cards hide the disks behind them. The module's settings can name the type of card.
+
+@ raid
+* Level 1 | A mirror: two disks with the same content. One may fail.
+* Level 5 and 6 | Three or more disks. One may fail with 5, and two with 6.
+* Level 10 | Mirrors joined together: fast, and at least four disks.
+* Level 0 | Fast and large, but if one disk fails everything is lost.
+* Active or degraded | Degraded means that a disk is missing. It still works, without any safety left.
+* Spare | A disk that takes over by itself when another one fails.
+% Be told when a disk fails
+- On the first page, fill in **Send notifications to** with your address.
+- Set **Monitoring enabled?** to Yes and save.
+- Check that this server can send email at all, or the warning will never arrive.
+% Replace a broken disk
+- Make a backup first. The other disks have to work hard during the repair.
+- Find the broken one here and note its serial number in [SMART Drive Status](/smart-status/), so that you take out the right one.
+- Remove it from the RAID device, and replace it. Divide the new disk exactly like the remaining one.
+- Add its partition to the RAID device. Rebuilding starts by itself and can take many hours.
+- If the server starts from this RAID, install the boot loader on the new disk too.
+? The status shows a check or a resync | That is routine, often once a month. It slows the disks a little and does no harm.
+? A device is not active after a restart | Fewer disks were found than it needs. Look at the cables and the system log before you change anything here.
+
+@ lvm
+* Physical volume | A disk or partition that has been given to LVM.
+* Volume group | One or more of them as one pool of space.
+* Logical volume | A part of the pool with a filesystem on it, such as `root` or `home`.
+* Snapshot | A volume frozen at a moment, useful during a backup. It is not a backup, because it is on the same disks.
+* Thin pool | Space that is only taken when it is really used. If the pool fills up, everything on it stops.
+% Make a volume larger
+- See on the **Volume Groups** tab whether the group has free space. If not, add a disk first, as below.
+- Click the logical volume, enter the new size or choose all free space, and save.
+- Check the new size in [Disk and Network Filesystems](/mount/). The filesystem is enlarged too, with no restart.
+% Add a new disk to the pool
+- Make sure that the disk is empty in [Partition Manager](/fdisk/).
+- In the volume group, choose to add a physical volume and select the disk.
+- The free space of the group goes up at once, and you can enlarge a volume.
+% Take a snapshot before a risky change
+- Choose **Create a new snapshot** of the volume, with room for what will change, such as 10 to 20% of its size.
+- Make the change and test it.
+- Delete the snapshot afterwards. While it exists it slows the disk, and it stops working when it is full.
+? The disk was enlarged but the space does not appear | The partition and the physical volume have to grow first. `growpart` and `pvresize` do that, and then the volume can be enlarged.
+? A volume cannot be made smaller | XFS filesystems cannot shrink at all. Others can only shrink when they are not mounted.
+
+@ fdisk
+* Disk | One physical or virtual disk, such as `/dev/sda` or `/dev/nvme0n1`.
+* Partition | A part of it with a use of its own. **Use** says whether it is mounted, part of RAID or LVM, or free.
+* Partition table | The list of partitions at the start of the disk. **GPT** is the modern kind, and needed above 2 TB.
+% Start using a new disk
+- Click it and check its size and that it has no partitions, so that you have the right one.
+- If it is new, choose **Create Partition Table** and GPT.
+- Choose **Add primary partition**, and give it the whole disk.
+- Click the new partition and create a filesystem on it: ext4 or XFS are good choices.
+- Add it in [Disk and Network Filesystems](/mount/), with the folder where it should appear.
+! **Wipe Partitions** and creating a partition table destroy everything on the disk at once.
+? The disk is not listed | A virtual disk may need a restart of the server. For a real one check the cable, and look in [Hardware Information](/hardware-info/).
+? A partition cannot be changed | It is in use. Unmount it first. The partition that the system runs from cannot be changed while it runs.
+
+@ mount
+* Mounted as | The folder where the disk appears. `/` is the root filesystem, which holds everything that has no disk of its own.
+* In use? and Saved? | In use means mounted now. Saved means that it will be mounted again after a restart.
+* Virtual Memory | Swap: disk space that helps out when memory is full.
+* UUID | A disk's own number. It stays the same when `/dev/sdb` becomes `/dev/sdc`, so it is the safer way to name a disk.
+% Add a disk or a network folder
+- Create an empty folder for it first, such as `/data`.
+- Choose the type at the top, such as ext4, XFS or Network Filesystem, and press **Add mount**.
+- Enter the folder and choose the disk, by UUID if you can.
+- Choose **Save and mount at boot**, and to mount it now.
+- For anything that may be absent at the start, such as a network folder, add the option `nofail`, so that the server starts without it.
+% Free space on a full disk
+- See which filesystem is full, here or on the dashboard.
+- Run `du -xh --max-depth=1 / | sort -h | tail` in the [Terminal](/xterm/), then the same for the largest folder, until you find the cause.
+- The usual ones are old backups, logs in `/var/log`, mail and package caches.
+- Move or delete them in [File Manager](/filemin/), and set up what will stop it from happening again.
+% Add swap space
+- Choose the type for virtual memory and press **Add mount**.
+- Enter a file name such as `/swapfile`, and a size. 2 GB is enough for most small servers.
+- Save and mount it at boot.
+? "device is busy" | A program has a file open there, or a terminal is in that folder. The module can list who is using it.
+? The disk is full but the files are small | There may be too many of them, so that the inodes have run out. `df -i` shows it. Or a deleted log is still open: restart the service that writes it.
+? The server does not start after a change here | Use your provider's console, sign in to the emergency mode, and correct or remove the line in `/etc/fstab`.
+
+@ quota
+* Soft limit | A warning line. It may be passed for some days, the **grace** time.
+* Hard limit | Nothing more can be written once it is reached.
+* Blocks and files | Space, and the number of files. Usually only space is limited.
+% Limit a user's space
+- Press **Enable quotas** beside the filesystem that holds `/home`. If that is not possible, first change its mount options in [Disk and Network Filesystems](/mount/) and restart.
+- Click the filesystem, then the user.
+- Set the soft limit, and the hard one a little higher. Save.
+% See who uses the most
+- Click the filesystem. The list shows what each user has and their limits.
+? "Disk quota exceeded" although the disk has room | That user has reached the hard limit. Raise it or have them tidy up. Mail to a full user is refused.
+? The figures look wrong | Turn quotas off and on again, or have them checked, so that everything is counted afresh.
+
+@ fsdump
+* Full backup | Everything on the filesystem, called level 0.
+* Incremental backup | Only what has changed since the backup of a lower level.
+* Destination | A file, a tape, or another server through SSH.
+% Set up a nightly backup
+- Enter the folder and choose **Add a new backup of directory**.
+- Choose a file on another disk or another server. `%d` in the name can stand for the day, if that is switched on in the module's settings.
+- Choose the time, and an email address for the result.
+- Press **Save and Backup Now** and see that it works.
+% Get files back
+- Choose the restore button, and the file to restore from.
+- Restore to an empty folder, not over the files that are there now.
+- Compare, and copy back what you need.
+? The backup is as large as the disk has room for | Old ones are not deleted by themselves unless the name repeats, for example with the day of the week.
+? For websites and databases | Use Virtualmin's own backups. A copy of a database's files while it runs may be unusable.
+
+@ backup-config
+* What it saves | The settings: Apache, Postfix, users, cron jobs, the firewall and so on, as each module knows them.
+* What it leaves out | Websites, mail, databases and home folders. Use Virtualmin's backups for those.
+* Destination | A file here, or another server through FTP or SSH, or your browser.
+% Keep a copy every week
+- On **Scheduled backups**, choose **Add a new scheduled backup**.
+- Select all modules in the list with Ctrl+A.
+- Choose a destination on another server.
+- Fill in **Email result to address**, choose to be told when something fails, and set the time.
+- Press **Save and Backup Now** and look at the result.
+% Undo a change that went wrong
+- Open **Restore now** and choose the file from before the change.
+- Select only the module concerned, not all of them.
+- First set **Just show what will be restored?** to Yes and read the list. Then do it for real.
+? Restoring on another server broke it | Settings contain addresses, disk names and paths of the old machine. Move one module at a time and check it.
+
+@ bacula-backup
+* Director | The part that decides what is backed up and when.
+* Storage daemon | Writes the backups to disk or tape.
+* File daemon | Runs on every computer that is backed up.
+* File Set, Schedule and Job | What to save, when, and the two joined together for one computer.
+* Volume and Pool | A tape or file with backups, and a group of them.
+% Add a computer
+- Install the file daemon there, and give it a password.
+- Add it under **Backup Clients** with that password.
+- Add a **Backup Job** with the client, a file set and a schedule.
+- Press **Apply Configuration**, then **Run Backup Job** once, and read the result.
+% Get files back
+- Choose to restore, select the job or the client, and the files.
+- Restore to another folder first and compare.
+? The director cannot be reached | Its password differs between two files. The first page offers a button that corrects it.
+? "Waiting for media" | No volume can take more. Label a new one or allow old ones to be used again.
+
+@ init
+* Start at boot? | Whether the service starts together with the server.
+* Running now? | Whether it runs at this moment. The two are independent: a service can run now and still be missing after the next restart.
+* Masked | Switched off so firmly that nothing can start it.
+* systemd | The part of Linux that starts everything. **Systemd Services and Units** shows more detail.
+% Restart a service that has stopped or hangs
+- Find it with the search of your browser (Ctrl+F). Websites are `apache2`, `httpd` or `nginx`, and databases `mariadb`, `mysql` or `postgresql`.
+- Select it and press **Restart**.
+- Read the answer. If it fails, click the service and read its status, which has the last lines of its log.
+% Have your own program start with the server
+- Choose to create a new action.
+- Give it a short name, a description, and the command with its whole path.
+- Set it to start at boot, save it, and start it now to test it.
+? A service starts and stops again at once | Its settings have a mistake or its port is taken. The status or [System Logs](/logviewer/) names the reason.
+? It runs, but not after a restart | **Start On Boot** was never chosen for it.
+? After a restart of the server something is missing | Compare this list with one from before: look for services that start at boot but are not running.
+
+@ systemd
+* Service | A program that runs in the background.
+* Timer | Starts a service at set times, much as cron does.
+* Socket and Path | Start a service when somebody connects, or when a file changes.
+* Target | A group of units, such as "everything needed for normal use".
+* Enabled, disabled and masked | Starts with the server, does not, or cannot be started at all.
+* Drop-in | A small file with your own changes, kept apart so that updates do not overwrite it.
+% Find out why a service failed
+- Click it and look at its state. The exit code and the last lines of the log are there.
+- Open **Logs** for more, and read from the moment when it failed.
+- Correct the cause, then press **Start**.
+% Change how a service runs
+- Do not edit the file that came with the package. Create a drop-in with only the lines you want to change.
+- Press **Reload Daemon**, so that systemd reads it.
+- Restart the service and check its properties.
+% Run something on a timer
+- Create a service unit with the command, and test it by starting it.
+- Create a timer unit of the same name with the times, such as `OnCalendar=daily`.
+- Enable and start the timer, not the service.
+? "Unit not found" after you made one | Systemd has not read it yet. Press **Reload Daemon**.
+? "Start request repeated too quickly" | It failed several times in a row, so systemd gave up. Correct the cause and start it by hand.
+
+@ grub2
+* Menu | The list of systems and kernels that appears when the server starts.
+* Default entry | The one that starts when nobody chooses.
+* Kernel options | Extra words for Linux at the start, often asked for in instructions about hardware.
+* Regenerating | The menu file is made by a command. Changes only count after it has run.
+* UEFI and Legacy BIOS | The two ways in which machines start. The boot loader is installed differently for each.
+% Add a kernel option
+- Open the default settings, and add the word to the list of kernel options, separated by a space.
+- Save, and regenerate the menu.
+- Restart when you can reach the server's console, and check with `cat /proc/cmdline`.
+% Start an older kernel after an update
+- In the generated menu, find the entry with the older version number.
+- Choose to start it once at the next restart, so that a failure does not repeat itself.
+- Restart. If all is well, make it the default until a corrected kernel arrives.
+? The server does not come back | Open the console of your provider, choose another entry in the menu, and undo the change once it runs.
+? Your entry does not appear | The menu was not regenerated after the change.
+
+@ software
+* Package | A program with all its files, its version and what it depends on.
+* Dependency | Another package that it needs. It is installed along with it.
+* Repository | The source on the internet that packages come from. Use those of your system before any others.
+% Install a program
+- Find its exact name. Search with the button beside the APT, YUM or DNF choice.
+- Choose it and press **Install**.
+- Read the list of what else will be installed, and confirm.
+- Services usually start by themselves. Check in [Bootup and Shutdown](/init/).
+% Find out which package a file belongs to
+- Enter the whole path, such as `/usr/sbin/nginx`, under **Identify a File**, and search.
+- The result names the package and shows whether the file was changed since.
+% Remove a program
+- Find it with **Search For Package**, open it and choose **Uninstall**.
+- Read which other packages would go too. If the list surprises you, stop.
+? "Unable to locate package" | The name is wrong, or the list is old. Refresh it in [Software Package Updates](/package-updates/).
+? "Could not get lock" | Another installation is running, often the automatic updates. Wait for some minutes. Do not delete the lock file.
+? "unmet dependencies" | Packages from different sources are mixed. Take out the foreign source and try again.
+
+@ package-updates
+* Only updates | The packages for which there is a newer version.
+* Only security updates | Those that close a known hole. Install these soon.
+* Held | A package that is kept at its version on purpose.
+* Source | Where the update comes from: your system, Virtualmin or another repository.
+% Update the server
+- Make sure that there is a recent backup.
+- Choose **Only updates**, select all, and press **Update Selected Packages**.
+- Read the list, confirm, and leave the page open until it has finished.
+- If the kernel, `libc` or `openssl` was among them, restart the server at a quiet time.
+- Open your websites and send a test message.
+% Have it done for you
+- Open the schedule part of the page and choose how often to look.
+- Choose **Install security updates**. That is a sensible middle way for most servers.
+- Fill in your email address, so that you know what was done.
+? An update stops half-way | Do not restart. Run `dpkg --configure -a` on Debian and Ubuntu, or `dnf history` elsewhere to see what is missing.
+? It asks which configuration file to keep | Keep your own unless you know better. The new one is saved beside it.
+? The list is empty although updates exist | Press **Refresh Available Packages**.
+
+@ cpan
+* Module | A piece of ready-made Perl, such as `DBD::mysql`. It has nothing to do with Webmin's modules.
+* CPAN | The public library where they all come from.
+* Suggested modules | What Webmin itself would like to have, and for which of its parts.
+% Install a module that Webmin asks for
+- Open the tab with suggested modules, and select what is offered.
+- Prefer the package of your system when the page gives the choice. It is quicker and is updated with the rest.
+- Restart Webmin if the message does not go away.
+? The build fails | Building needs a compiler and the program's header files. Install the packages `gcc`, `make` and the one ending in `-dev` or `-devel` that the message names.
+? A module worked until the last system update | Perl got a new version, and modules that you built yourself have to be built again.
+
+@ proc
+* PID | The number of a process. It is new each time a program starts.
+* Load average | How many programs wanted to work at once in the last 1, 5 and 15 minutes. Compare it with the number of cores: 4 is busy for 2 cores and quiet for 16.
+* Memory | **Cached** memory is not lost. Linux uses it while nobody else needs it.
+* Swap | Memory that was moved to the disk. A little is normal, but constant movement makes everything slow.
+* Zombie | A process that has ended but is still in the list. It uses nothing.
+% Find out what slows the server
+- Click **CPU** and see what is at the top. Reload a few times, because one moment says little.
+- If nothing uses much, click **Memory** and look at free memory and swap.
+- If both look fine and the load is high, the disk is the brake. Look for backups or a busy database.
+- Click the process to see its user and command. With Virtualmin the user tells you which domain it is.
+% Stop a program that hangs
+- Click its number. Make sure that it is the right one, by its command and user.
+- If it is a service, restart it in [Bootup and Shutdown](/init/) instead.
+- Otherwise press **Terminate** and wait for some seconds. Use **Kill** only when that has no effect.
+? A process comes back at once | Something watches over it and starts it again, usually systemd. Stop the service, not the process.
+? A program that you do not know uses all of the CPU | Look at its whole path and user. If it runs from `/tmp` or a website's folder, the site has probably been broken into.
+
+@ cron
+* Minute, hour, day, month and weekday | The five parts of a time. `30 3 * * *` is half past three every night.
+* User | Whose rights the job has, and who owns the files that it creates.
+* Next run | When it will run next. Check it here after every change.
+% Schedule a script
+- Test the command in the [Terminal](/xterm/) as the same user first.
+- Choose **Create a new scheduled cron job**, enter the user, and the command with whole paths, such as `/usr/bin/php /home/example/cron.php`.
+- Choose the times. Pick an odd minute, such as 17, because many jobs start on the hour.
+- Save, open it again and press **Run Now**.
+% Keep a record of what a job does
+- Add this to the end of the command: `>> /var/log/myjob.log 2>&1`.
+- The log then holds both the answers and the errors.
+- Add it to [Log File Rotation](/logrotate/), so that it does not grow for ever.
+? It works by hand but not here | The job has fewer settings than your terminal. Write whole paths for every program, and `cd` to the right folder first.
+? It does not run at all | See that it is active, that the times are what you meant, and that the cron service runs. The buttons for it are at the end of the page.
+? It runs twice at once | One run takes longer than the time between two. Put `flock -n /tmp/myjob.lock` in front of the command.
+? Mail arrives at every run | The job prints something. Send its output to a log, or to `/dev/null` if you do not need it.
+
+@ at
+* Run on date and at time | When it happens, once. The current time is shown beside it.
+* Run in directory | The folder where the command starts.
+* Allowed scheduled command users | Who may use this.
+% Run something tonight
+- Choose the user, the date and the time.
+- Enter the folder and the commands, one per line, with whole paths.
+- Choose to get an email when it has finished, and create it.
+- It stays in the list until it has run. Click it to cancel it or run it now.
+? Nothing happened at that time | The scheduler service was not running. The page has a button that starts it, and one that starts it with the server.
+
+@ logrotate
+* Rotation period | When a new file is started: each day, week or month, or at a size.
+* Number of old logs to keep | How far back you can look. Multiply it by the period.
+* Post-rotation command | Tells the program to use the new file. Without it many go on writing to the old one.
+* Global Options | What holds for every log that does not say otherwise.
+% Keep a log of your own under control
+- Choose **Add a new log file to rotate** and enter its path. `*` can stand for several files in a folder.
+- Choose weekly, keep 4 to 8, and compress the old ones.
+- Choose to ignore it when it is missing, and save.
+- Press **Force Log Rotation** and see that a new file appears.
+% Tame a log that fills the disk
+- Set a maximum size, so that it is rotated before its time.
+- Find out why it grows. The same error a thousand times is a fault to correct, not a log to shorten.
+? A log is not rotated | The daily run failed on another file. Run `logrotate -d /etc/logrotate.conf`, which changes nothing and shows the error.
+? A program writes to the old file | It needs a post-rotation command, or the option to truncate the log in place.
+
+@ logviewer
+* Journal | The log of systemd, where most programs of a modern system write.
+* auth.log or secure | Sign-ins, right and wrong.
+* mail.log or maillog | Every message that came in or went out.
+* syslog or messages | The system in general.
+* error.log of a website | What went wrong in its pages, in the domain's own `logs` folder.
+% Find the cause of a problem
+- Note the time when it happened, as exactly as you can.
+- Choose the log of the service concerned and press **View**.
+- Type a word in the filter, such as `error`, `failed` or the domain's name.
+- Read from the first message at that time. Later ones are often only results of it.
+- Search the web for the exact text of the message, without your own names and addresses.
+% Watch it live
+- Open the log and leave it at the end.
+- Do what fails in another tab, and see which lines appear.
+? A log is empty | It was started afresh last night. The older one is beside it, with `.1` or a date in its name.
+? Many failed sign-ins from strangers | That is normal on the internet. Use keys for SSH and let [Fail2Ban](/fail2ban/) block them.
+
+@ syslog
+* Facility | The kind of program a message is about, such as `mail`, `auth` or `cron`.
+* Priority | How serious it is, from `debug` and `info` to `err` and `emerg`.
+* Log destination | A file, another server, or people who are signed in.
+% Put the messages of one kind in a file of their own
+- Choose **Add a new system log**, and enter a file such as `/var/log/myapp.log`.
+- Select the facility and the priorities.
+- Save and press **Apply Changes**. Test it with `logger -p local0.info hello`.
+- Add the new file to [Log File Rotation](/logrotate/).
+% Send logs to another server
+- Choose the option for a syslog server and enter its name.
+- That server has to accept them, and its firewall must allow port 514 from here.
+? The file stays empty | The service was not restarted, or the messages have another facility than you selected.
+? The logs are not here at all | Many new systems keep them only in the journal. Read them in [System Logs](/logviewer/).
+
+@ syslog-ng
+* Source | Where messages come from: this system, or the network.
+* Filter | Which of them are meant, by facility, priority or text.
+* Destination | Where they go: a file, a program or another server.
+* Log target | Joins a source, a filter and a destination. Nothing is kept without one.
+% Keep some messages in a file of their own
+- Create the destination and the filter first.
+- Create a target that joins your source, the filter and the destination.
+- Press **Apply Configuration** and test with `logger`.
+? Messages appear twice | Two targets fit them. Mark the first as final, so that the search ends there.
+
+@ firewalld
+* Zone | A set of rules for a network card. **public** is the usual one.
+* Service | A named set of ports, such as `https` for 443.
+* Permanent and now | Rules can hold until the next restart or for good. **Apply Configuration** makes what you saved active.
+* Rich rule | A detailed one, such as "block this address". Fail2Ban makes them.
+% Open a port for a program
+- Choose the zone at the top. If you are not sure, it is the default one.
+- Choose **Add allowed service** if it is in the list, or else **Add allowed port** with the number and TCP.
+- Press **Apply Configuration**.
+- Test from outside, for example with your phone on mobile data.
+% Block an address
+- Enter it beside **Block IP/CIDR** and choose a permanent block.
+- See it again under **List FirewallD Rules**, where you can also remove it.
+% The ports a Virtualmin server needs
+- 80 and 443 for websites, 22 for SSH, 10000 for this panel and 20000 for Usermin.
+- 25, 465 and 587 to receive and send mail, 993 and 995 to read it.
+- 53 for UDP and TCP if this server does DNS.
+- Leave databases (3306 and 5432) closed.
+? The port is open here but cannot be reached | The provider may have a firewall of its own, in its control panel. Or the program listens only on `127.0.0.1`.
+? A rule is gone after a restart | It was only active and not saved as permanent.
+? You are locked out | Use the provider's console and run `firewall-cmd --permanent --add-port=10000/tcp`, then `firewall-cmd --reload`.
+
+@ firewall firewall6
+* Table | A group of rules by purpose. **Packet filtering** is the one that allows and blocks.
+* INPUT, OUTPUT and FORWARD | Traffic to this server, from it, and through it to others.
+* Default action | What happens to traffic that no rule fits.
+* Accept, Drop and Reject | Let through, ignore silently, or refuse with an answer.
+* IPv4 and IPv6 | Two separate firewalls. A port that is closed in one can still be open in the other.
+% Allow a service
+- In the chain for incoming packets, choose **Add Rule**.
+- Set the action to Accept, the protocol to TCP and the destination port, such as 443.
+- Save, and move the rule above any that drops or rejects everything.
+- Press **Apply Configuration**.
+% Close everything else safely
+- First add rules that accept established connections, the local interface `lo`, SSH and port 10000.
+- Then set the default action for incoming packets to Drop.
+- Apply, and open a new connection before you close this one.
+? A rule has no effect | One above it already decided. The first that fits counts.
+? The rules are gone after a restart | They are not set to be activated at boot. The switch is at the end of the page.
+? Websites cannot be opened from this server itself | Rules for `lo` or for established connections are missing.
+
+@ nftables
+* Table | Holds chains, and belongs to a kind of traffic, such as `inet` for IPv4 and IPv6 together.
+* Chain | A list of rules. One with a **hook**, such as `input`, sees real traffic.
+* Policy | What happens to traffic that no rule in the chain fits.
+* Set | A named list of addresses or ports that one rule can use.
+* Active ruleset | What the kernel uses now. It can differ from what is saved.
+% Open a port
+- Choose the table and the chain for incoming traffic.
+- Press **Add allowed port**, and enter the port and the protocol.
+- Press **Apply Changes** and test from outside.
+% Block an address
+- Press **Block IP/CIDR** and enter the address, or a network such as `203.0.113.0/24`.
+- Apply. The rule has to be above the ones that accept.
+? A warning says that other firewall modules were found | Decide for one of them. Two sets of rules make it hard to know why something is blocked.
+? After a mistake | **Revert Configuration** brings back what is active now, as long as you have not applied the change.
+
+@ fail2ban
+* Log filter | The pattern of a failed sign-in in one kind of log.
+* Match action | What happens to the address, usually a block in the firewall.
+* Jail | One service with its filter, its log and its limits.
+* Matches before applying action | How many failures lead to a block.
+* Max delay between matches | Within how many seconds they have to happen.
+* Time to ban IP for | How long the block lasts, in seconds. 3600 is an hour.
+% Release somebody who is blocked
+- Ask them for their address. They can find it by searching the web for "my IP".
+- Open **Jails Status**, find the jail with that address, and select it.
+- Release it. Then find out why it happened: usually an old password in a phone.
+% Protect a service
+- Open **Filter Action Jails** and click the one for it, such as `sshd`, `postfix`, `dovecot` or `webmin-auth`.
+- Set **Currently enabled?** to Yes. The other values can stay.
+- Press **Restart Fail2Ban Server** on the first page.
+% Never block yourself
+- Open [Default Jail Options](/fail2ban/edit_jaildef.cgi).
+- Add your address to **IP addresses to never ban**, separated by a space. Leave `127.0.0.1` in the list.
+- Save and restart.
+? Fail2Ban does not start | A jail names a log file that does not exist. The system log says which. Turn that jail off.
+? Addresses are banned but still get in | The action does not fit your firewall. With FirewallD use one of the `firewallcmd` actions.
+
+@ net
+* Active Now and Activated at Boot | What is in use, and what will be after a restart. A lasting change needs both.
+* Netmask | How large your own network is. `255.255.255.0` is the same as `/24`.
+* Gateway | The way out to the internet.
+* Hostname and DNS Client | This server's name, and the servers it asks about other names.
+* Host Addresses | Names that this server knows by itself. They win over DNS.
+% Give the server a fixed address
+- Get the address, netmask and gateway from your provider or your router.
+- Make sure that you can reach the console, in case you make a mistake.
+- Open **Network Interfaces**, then **Activated at Boot**, and click the card.
+- Choose a static address, fill in the values and save.
+- Apply it, or restart the server, and connect at the new address.
+% Change the server's name
+- Open **Hostname and DNS Client** and enter a full name, such as `server.example.com`.
+- Create an **A** record for that name that points to this server.
+- Ask your provider to set the reverse name of your address to the same. Mail depends on it.
+? The server cannot reach the internet | In the [Terminal](/xterm/), try `ping 1.1.1.1`. If that works but names do not, the DNS servers are wrong. If it fails, look at the gateway.
+? The change is gone after a restart | It was only made under **Active Now**, or your provider sets the address by itself at each start.
+
+@ time
+* Time zone | Where the server believes it is. Log files, cron jobs and backups use it.
+* Time server | A computer on the internet that knows the exact time.
+* Hardware time | The clock in the machine that goes on when it is off.
+% Set it once and for good
+- Open **Change timezone**, choose yours and save.
+- Open **Time server sync**, enter a server such as `pool.ntp.org`, and set a schedule. If the page says that the system already does this by itself, leave it on.
+- Restart services such as cron and the web server, so that they notice a new time zone.
+? The clock is some hours wrong | It is the time zone, not the time. Do not correct the time by hand.
+? It drifts by minutes | Synchronization does not work. The firewall may block outgoing UDP on port 123.
+? Codes from an authenticator app are refused | They depend on the exact time. A minute's difference is enough.
+
+@ useradmin
+* User ID | The number by which the system knows a user. People begin at 1000, and lower numbers belong to the system.
+* Primary and secondary group | The group that new files get, and the others the user belongs to.
+* Shell | What starts when they sign in. `/bin/bash` gives a command line and `/usr/sbin/nologin` gives none.
+* Home folder | Their own files, usually `/home/name`.
+% Add somebody
+- With Virtualmin, use the domain's **Edit Users** page for mail and website users, and stop here.
+- Otherwise choose **Create a new user**, and enter the name and the real name.
+- Choose a shell, and set a long password under **Normal password**.
+- Let it create the home folder and copy the template files, and press **Create**.
+% Let somebody act as administrator
+- Open the user, and under **Secondary groups** add `sudo` on Debian and Ubuntu, or `wheel` on Red Hat systems.
+- They have to sign in again. Then `sudo` works with their own password.
+% When somebody leaves
+- Tick **Login temporarily disabled** first. That is quick and can be undone.
+- Look for cron jobs that run as them, and for keys in their `.ssh` folder. A key can still work when the password does not.
+- Copy what you need, and only then delete the user.
+? "Permission denied" although they are in the group | A new group counts from the next sign-in.
+? They cannot sign in with SSH | See the shell, whether the account is disabled, and the list of allowed users in the [SSH Server](/sshd/).
+
+@ passwd
+* User | An account of this server. Its password is also used for SSH, FTP and often mail.
+* Change in other modules | Changes the same person's password in services such as Samba or MySQL too, where that is set up.
+% Set a new password
+- Choose the user, and type the new password twice.
+- Make it long: four or more unusual words are better than one short word with signs.
+- Tell the person in a safe way, and not by ordinary email.
+? They forgot it again | Nobody can read the old one, not even you. You can only set a new one.
+? The mail program stops working | It still has the old password. Repeated attempts can also lead to a block by [Fail2Ban](/fail2ban/).
+
+@ pam
+* Service | A program that checks passwords through PAM, such as `sshd`, `sudo` or `dovecot`.
+* Step | One check in the list. The order counts.
+* Required, sufficient and optional | It must succeed, it is enough by itself, or it does not matter.
+* Included service | A list that several services share, such as `common-auth`.
+% Change something without locking yourself out
+- Open a root terminal and leave it open until the end.
+- Make a copy of the file in `/etc/pam.d`.
+- Change one step, save, and sign in from a second window.
+- If it fails, put the copy back from the open terminal.
+? Nobody can sign in after a change | Put the old file back from the open terminal, or from the rescue mode of your provider.
+? You only want to demand better passwords | Look for the step with `pam_pwquality`, and set `minlen` there. Nothing else needs a change.
+
+@ tcpwrappers
+* Allowed hosts and Denied hosts | Two lists. The first is read first, and what is in neither is allowed.
+* Daemon | The service's name, or `ALL`.
+% Limit a service to your network
+- Under **Allowed hosts**, add the service with your network, such as `192.168.1.`.
+- Under **Denied hosts**, add the same service with `ALL`.
+! Many new programs, SSH on most systems among them, no longer read these lists. Use the firewall instead, and test from outside.
+? A rule has no effect | The program was not built with this feature.
+
+@ status
+* Monitor | One thing to check: a service, a website, free space, a certificate's date, a disk.
+* Scheduled Monitoring | The clock and the email address for all of them. Without it the monitors only work while you look at this page.
+* Notification | Email, or a webhook for a chat service.
+* Don't check if monitor is down | Avoids ten messages when one network failure explains them all.
+% Be told when a website is down
+- Choose the type for a remote HTTP service and press the button to add it.
+- Enter the site's address and a description, and choose **Report when going down**.
+- Save. Then open **Scheduled Monitoring**, switch it on, choose every five minutes and enter your address.
+- Test it: enter a wrong address in the monitor, wait for the message, and correct it again.
+% The monitors that help most
+- Disk space, with a warning at 10% free, because a full disk stops everything.
+- Each important website, and the date when its certificate runs out.
+- MySQL, the mail server and the mail queue.
+- SMART status, if this is a real machine.
+% Restart a service by itself when it fails
+- Open the monitor and find **If monitor goes down, run command**.
+- Enter for example `systemctl restart mariadb`.
+- Still find out why it fails. A restart only hides it.
+! If the whole server is down, it cannot send you anything. Have an outside service watch the server as well.
+? No messages arrive | Send a test from the mail settings in [Webmin Configuration](/webmin/edit_sendmail.cgi), and look in your spam folder.
+? A monitor says down but the site works | The check looks for something that has changed, such as a text on the page or a redirect.
+
+@ bandwidth
+* Interface | The network card that is counted, usually the one to the internet.
+* Internal and external port | The port here, and the one on the other side. 443 here is your websites.
+* Traffic by | Hour, day, host, protocol or port.
+% Set it up
+- Choose the card and press **Setup Now**. It adds rules to the firewall and a line to the system log's settings.
+- Wait for some hours. It can only show what happened after that.
+% Find out where the traffic goes
+- Show traffic by **port** first, to see which service it is.
+- Set a filter on that port, and show it by **host**, to see who.
+! It writes a line for every packet. On a busy server that costs a lot of disk and speed, so turn it off when you know enough.
+? No traffic has been summarized | The firewall rules were removed by another tool, or the log goes elsewhere. Turn it off and set it up again.
+? For the traffic of each domain | Virtualmin counts that by itself, without this module.
+
+@ filemin
+* Mode | Who may read, write and run a file. 644 is right for most files and 755 for folders.
+* Owner and group | Whose file it is. A website's files should belong to the domain's user.
+* Extract and compress | Unpack or make `.zip` and `.tar.gz` archives on the server, which is much faster than many single uploads.
+% Put a website's files on the server
+- Compress them into one `.zip` on your own computer.
+- Open the site's folder. With Virtualmin it is `public_html` in the domain's home folder.
+- Drag the archive into the list, or use the menu to upload it.
+- Extract it, then delete the archive.
+- Check the owner. If it is `root`, change it to the domain's user, with everything inside.
+% Correct permissions of a website
+- Select the folder and choose to change permissions.
+- Give folders 755 and files 644. Apply them to folders and files separately.
+- Never use 777. It lets every program on the server change the file.
+% Edit a settings file safely
+- Copy it first, in the same folder, with a name such as `config.php.old`.
+- Open it for editing, change it and save.
+- Test. If it fails, put the copy back.
+? "Permission denied" for a visitor or a script | Every folder on the way must be open too, not only the file.
+? Files that begin with a dot are missing | They are hidden, such as `.htaccess`. The settings of the file manager can show them.
+? A large upload stops | Upload it with SFTP instead, or fetch it from an address with **Get from URL**.
+
+@ updown
+* Download from web | The server fetches a file itself. For something large that is much faster than through your own connection.
+* Upload to server | From your computer to a folder here.
+* Download from server | From here to your computer.
+* Background | It goes on when you close the page, now or at a time you choose.
+% Fetch a large file at night
+- On **Download from web**, enter the addresses, one per line, and the folder.
+- Choose the background, with a date and a time.
+- Enter the user who should own the files, and an email address if you want to hear about it.
+% Upload several files
+- On **Upload to server**, choose the files and the folder.
+- Let archives be extracted, and set the owner to the user of the website.
+? The page a file came from was saved, and not the file | The address leads to a page with a button. Copy the address of the button itself.
+
+@ shell
+* Command | What you type. It runs with the rights of the user shown.
+* Command history | What you ran before, to use again.
+% Some safe commands to start with
+- `df -h` shows how full the disks are, and `free -h` the memory.
+- `uptime` shows how long the server has been running, and its load.
+- `systemctl --failed` lists services that have failed.
+- `tail -n 50 /var/log/syslog` shows the last lines of a log.
+- `ls -la /home` shows a folder with its hidden files.
+! `rm -r` deletes a folder with everything in it, at once and for good. Look twice at the path, above all at spaces and at `/`.
+? A command never ends | It waits for an answer that you cannot give here. Use the [Terminal](/xterm/), or add its option for "yes to all".
+? "command not found" | It is not installed, or needs its whole path, such as `/usr/sbin/ip`.
+
+@ xterm
+* Prompt | The line that waits for you. `#` at its end means that you are root, and `$` that you are an ordinary user.
+* Tab | Completes a file or command that you have begun to type.
+* Ctrl+C and Ctrl+D | Stop the running program, and sign out.
+* Ctrl+Shift+C and Ctrl+Shift+V | Copy and paste, in most browsers.
+% Find your way
+- `pwd` says where you are, `ls -la` what is there, and `cd /etc` goes somewhere else.
+- `less file` reads a file: space goes on, `/word` searches and `q` leaves.
+- `nano file` edits one: Ctrl+O saves and Ctrl+X leaves.
+- `man command` explains any command.
+% Keep long work alive
+- Run `tmux` or `screen` first, and start the work inside.
+- If the connection breaks, come back and run `tmux attach`. The work has gone on.
+? The screen stays black or closes | The connection for the terminal is blocked, often by a proxy in front of the panel that does not pass on WebSockets. Open the panel at its own address.
+? A Perl module is missing | The page offers to install it. It needs the package for `IO::Pty`.
+? Strange signs after you showed a file | It was not a text. Type `reset` and press Enter.
+
+@ custom
+* Command | A button that runs something you wrote.
+* Parameter | A field that the person fills in. In the command it is `$name`.
+* Quote? | Puts the value between quotes, so that it stays one word and cannot start a second command. Leave it on.
+* File editor | A button that opens one file for editing, and can run a command after it is saved.
+* SQL command | The same for a query in a database.
+% Make a button that restarts a service
+- Choose **Create a new custom command**. Enter "Restart the website server" as the description.
+- As command, enter `systemctl restart apache2`, and `root` as the user.
+- Save. The button is on the first page.
+% Let a colleague use only this
+- In [Webmin Users](/acl/), create a safe user with this module only.
+- Open its access page beside the module, and tick the commands they may run.
+- They sign in and see the button and nothing else.
+? Nothing is shown after it ran | The command says nothing when it works. Add `&& echo Done` to the end.
+? It works in the terminal but not here | Write whole paths, and set the folder to run in.
+
+@ servers
+* Registered server | Another machine with Webmin, with its address, port and a login.
+* Link type | Whether you sign in there yourself, or Webmin does it for you with a saved name and password.
+* Server group | Several of them under one name, for the cluster modules.
+% Add a server
+- Choose **Register a new server**, with its full name, port 10000 and SSL switched on.
+- Enter a login for it, if the cluster modules should work with it. Make an account there for this purpose only.
+- Save and click it.
+% Find servers on your network
+- Press **Scan for servers** or **Broadcast for servers**.
+- Add a login to each that was found.
+! A saved login lets everyone who can open this module act on that server. Limit who can open it.
+? "Login rejected" | The name or password is wrong, or that server asks for a second factor.
+? "User cannot do RPC" | The account there needs the right to accept calls, in its global access settings in Webmin Users.
+
+@ webminlog
+* Action | One change made in the panel, by whom and from which address.
+* Files changed | The difference before and after, if recording that is switched on.
+* Rollback | Puts the files back as they were before that action.
+% Find out who changed something
+- Choose the module and a time, and press **Search**.
+- Click an action to see its details.
+% Record more
+- In [Webmin's logging settings](/webmin/edit_log.cgi), switch on recording of file changes. Rolling back is only possible for changes made after that.
+- Choose how long records are kept.
+% Be told about actions
+- On the tab for email notification, choose the modules and users that matter, and your address.
+? An action is missing | Changes made with SSH or by other programs are not recorded here. Look in the system's own logs.
+
+@ webmincron
+* Background task | Something that Webmin does by itself, such as collecting figures or looking for updates.
+* Module | Which part of the panel asked for it.
+% See whether a task works
+- Open [Webmin's scheduled functions](/webmin/edit_webmincron.cgi) and select it.
+- Press **Run Now** and read the answer.
+! Do not delete tasks. To stop one, change the setting in the module that made it, or it comes back.
+? Nothing scheduled runs | Webmin itself has to be running. It does not use the system's cron for these.
+
+@ man
+* Manual page | The full description of a command, written by its makers.
+* Search in | Manuals, package notes, Perl and Webmin's own help.
+% Read about a command
+- Enter its name, such as `rsync`, choose **Name only**, and search.
+- Go to the examples near the end. They are often the most useful part.
+- To find a command that you do not know, choose **Name and contents** and describe what it does in one or two words.
+? Nothing is found | Small systems leave the manuals out. Install the packages `man-db` and `manpages`.
+
+@ change-user
+* Language | The words on Webmin's pages. A few parts, such as these guides, exist only in English.
+* Theme | How the panel looks to you.
+* Password | Your password for this panel. For an account that uses the server's own password it is changed elsewhere.
+% Change the look or the language for yourself
+- Choose **Personal choice** and select what you want.
+- Press **Make Changes**. The panel loads again.
+? There is no field for the password | Your account uses the server's password. Change it in [Change Passwords](/passwd/) or with `passwd`.
+? You chose another theme and cannot find your way back | Open this page again and choose Meridian, or the global theme.
+
+@ help
+* Search | Looks through the help files of Webmin's modules.
+% Find help
+- The [Help Center](/help_center.cgi) searches the same files together with these guides.
+- On any page, press `?` for help about that page.
+? A search finds nothing | Try one word in place of several, and the plain one: "certificate" finds more than "SSL error".
+
+@ system-status
+* Collected figures | Load, memory, disk space, temperatures and updates, for the dashboard.
+* History | The small charts on the dashboard are drawn from these.
+% Change how often they are collected
+- Open [Background Status Collection](/webmin/edit_status.cgi).
+- Five minutes is a good choice. Fewer is kinder to a small server.
+? The dashboard shows old figures | Press its refresh button. If that helps, the background task is not running.
+
+@ tunnel
+* URL | The address of a page that only this server can reach, such as a router or an internal tool.
+% Open an internal page
+- Enter its address, such as `http://192.168.1.1/`, and press **Open**.
+- Enter a name and password if the page asks for them.
+! Everyone who may use this module can reach what the server can reach. Give it to few people.
+? The page looks broken | Modern pages load a lot by script, which does not pass through here. Use an SSH tunnel: `ssh -L 8080:192.168.1.1:80 you@server`, then open `http://localhost:8080`.
+
+@ ui-demo
+* Purpose | Shows every kind of field, table and button that a Webmin page can have, with the code for it.
+% Use it
+- If you write a module, find the part you need and copy its code.
+- If you only use the panel, you can ignore this. Nothing you enter here is saved.
