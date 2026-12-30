@@ -13,15 +13,18 @@ html[data-m-shell]:not(#_):not(#__) .m-help {
     & > div { flex: 1; min-width: 0 }
     & small { font-size: 12.5px; color: var(--text-color-muted) }
     & h2 { margin: 1px 0 0; font: 700 20px/1.25 var(--m-display); letter-spacing: -.02em; color: var(--text-color-stressed); overflow-wrap: anywhere; outline: 0 } }
-  & .m-h-close { flex: none; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 10px; background: none; color: var(--text-color); cursor: pointer; position: relative;
-    &::before, &::after { content: ''; position: absolute; left: 10px; top: 17px; width: 16px; height: 2px; border-radius: 1px; background: currentColor; transform: rotate(45deg) }
-    &::after { transform: rotate(-45deg) }
-    &:hover { background: color-mix(in srgb, var(--m-accent) 12%, transparent) } }
   & .m-h-scroll { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 16px 20px 22px; outline-offset: -3px }
   & h3 { margin: 22px 0 8px; font: 650 15px/1.4 var(--m-display); color: var(--text-color-stressed) }
 }
 
-html[data-m-shell]:not(#_):not(#__) :is(.m-help, #m-help-center) {
+html[data-m-shell]:not(#_):not(#__) :is(.m-help, .m-q-note) {
+  & .m-h-close { flex: none; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 10px; background: none; color: var(--text-color); cursor: pointer; position: relative;
+    &::before, &::after { content: ''; position: absolute; left: 10px; top: 17px; width: 16px; height: 2px; border-radius: 1px; background: currentColor; transform: rotate(45deg) }
+    &::after { transform: rotate(-45deg) }
+    &:hover { background: color-mix(in srgb, var(--m-accent) 12%, transparent) } }
+}
+
+html[data-m-shell]:not(#_):not(#__) :is(.m-help, #m-help-center, .m-q-note) {
   font-size: 14.5px; line-height: 1.55;
   & p { margin: 0 0 12px }
   & a:not(.m-h-card, .m-h-hit) { color: var(--m-accent); text-decoration: underline; text-underline-offset: 2px }
@@ -99,3 +102,32 @@ html[data-m-shell]:not(#_):not(#__) #m-help-center {
   @keyframes m-help-in { from { opacity: 0; transform: translateX(28px) } }
   html[data-m-shell]:not(#_):not(#__) #m-help-center .m-h-card { transition: transform .2s ease, border-color .2s ease; &:hover { transform: translateY(-2px) } }
 }
+
+/* ---------- Help beside a field ---------- */
+/* The mark takes no room of its own, so that nothing moves when it appears */
+html[data-m-shell]:not(#_):not(#__) .m-q, html[data-m-shell]:not(#_):not(#__) .m-q-link::after {
+  display: inline-block; box-sizing: border-box; width: 17px; height: 17px; margin: -2px -23px -2px 6px; padding: 0; vertical-align: middle; position: relative;
+  border: 1.5px solid currentColor; border-radius: 50%; background: none; color: var(--text-color-muted); opacity: .8;
+  font: 700 11px/14px var(--font-family); text-align: center; text-decoration: none; letter-spacing: 0; cursor: pointer; box-shadow: none; transition: color .15s, background .15s, opacity .15s;
+}
+html[data-m-shell]:not(#_):not(#__) {
+  & .m-q-link { text-decoration: none; cursor: help; &::after { content: '?' / '' } }
+  & .m-q { &::before { content: '?' / '' } &::after { content: ''; position: absolute; inset: -9px } }
+  & .m-q:is(:hover, [aria-expanded=true]), & .m-q-link:is(:hover, [aria-expanded=true])::after { opacity: 1; color: var(--m-card) !important; background: var(--m-accent) !important; border-color: var(--m-accent) !important }
+  & .m-q:focus-visible { outline: 2px solid var(--m-accent); outline-offset: 2px; opacity: 1 }
+  &.m-no-q { & .m-q { display: none } & .m-q-link::after { display: none } }
+}
+html[data-m-shell]:not(#_):not(#__) .m-q-note {
+  position: fixed; z-index: 10003; width: min(370px, calc(100vw - 16px)); display: flex; flex-direction: column; border-radius: 14px; overflow: hidden; outline: 0;
+  background: var(--m-card); color: var(--text-color); border: 1px solid var(--border-color); box-shadow: var(--m-float); font-size: 14.5px; line-height: 1.55; text-align: left; animation: m-q-in .16s ease-out;
+  & > header { flex: none; display: flex; align-items: center; gap: 8px; padding: 9px 8px 0 16px; & strong { flex: 1; min-width: 0; font: 650 15px/1.35 var(--m-display); color: var(--text-color-stressed); overflow-wrap: anywhere } }
+  & .m-q-body { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 4px 16px 6px; overflow-wrap: anywhere; & > p { margin: 0 0 8px }
+    & > h3 { margin: 12px 0 4px; padding-top: 10px; border-top: 1px solid var(--border-color); font: 600 13px/1.4 var(--font-family); color: var(--text-color-muted) }
+    & .m-h-body { padding: 0 !important } }
+  & > footer { flex: none; padding: 8px 16px 10px; border-top: 1px solid var(--border-color) }
+  & .m-q-all { padding: 2px 0; border: 0; background: none; box-shadow: none; font: 550 13.5px/1.5 var(--font-family); color: var(--m-accent); text-decoration: underline; text-underline-offset: 2px; cursor: pointer }
+}
+html[data-m-shell]:not(#_):not(#__) .m-help .m-h-switch { display: flex; align-items: center; gap: 9px; margin: 0; font-weight: 500; cursor: pointer; & input { width: 17px; height: 17px; margin: 0; accent-color: var(--m-accent); position: static; opacity: 1; appearance: auto } }
+@keyframes m-q-in { from { opacity: 0; transform: translateY(-4px) } }
+@media (prefers-reduced-motion: reduce) { html[data-m-shell] .m-q-note { animation: none !important } }
+@media print { html[data-m-shell] .m-q, html[data-m-shell] .m-q-link::after { display: none !important } }

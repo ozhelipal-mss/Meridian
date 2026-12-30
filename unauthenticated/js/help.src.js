@@ -141,6 +141,103 @@
     return out;
   }
 
+  /* ---------- Help beside a field ----------
+   * A "?" after the name of each field that something is known about. It opens a
+   * small note with only that. Names that Webmin links to its own help get the same
+   * note, with Webmin's words below. Names are compared as text, so a page in
+   * another language keeps Webmin's own help and gets no wrong one. */
+  const CONTROL = 'input:not([type=hidden]), select, textarea, [contenteditable]';
+  const HLINK = 'a[href*="/help.cgi/"]';
+  const known = new Map();
+  let note = null, noteFor = null;
+  const key = (t) => (t || '').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/[`*"“”]/g, '').replace(/\s+/g, ' ').replace(/^[^\p{L}\p{N}(]+|[^\p{L}\p{N})%]+$/gu, '').toLowerCase().replace('mariadb', 'mysql');
+  const off = () => { try { return localStorage.getItem('m-field-help') === '0'; } catch (e) { return false; } };
+
+  /* Names to texts. "A / B" and "A, B" in a guide explain two fields at once */
+  function about(page) {
+    if (!known.has(page)) {
+      if (known.size > 40) known.clear();
+      const p = ask({ fields: page }).then((r) => {
+        const m = new Map(), put = (k, v) => { if (k && !m.has(k)) m.set(k, v); };
+        const say = (k) => { for (const [names, t, kind] of r.fields || []) if (kind === k) for (const n of names) put(key(n), [t, kind]); };
+        say('p'); say('m');
+        for (const [names, t, kind] of r.fields || []) if (kind === 'p') for (const n of names) {
+          const parts = n.split(/,\s+|\s+\/\s+|\s+(?:or|and)\s+(?=[A-Z*])/).map(key);
+          if (parts.length > 1) for (const k of parts) if (k.length > 2) put(k, [t, kind]);
+        }
+        say('a');
+        return m;
+      });
+      known.set(page, p); p.catch(() => known.delete(page));
+    }
+    return known.get(page);
+  }
+  const nameOf = (e) => text(e.matches('.m-q') ? e.closest('td') : e).replace(/[\s?:]+$/, '') || 'This page';
+
+  async function marks() {
+    root.classList.toggle('m-no-q', off());
+    const page = here(), cells = $$('#content td.col_label:not([data-m-q])').filter((c) => !c.closest('#m-help-center, #m-health, #m-updates') && text(c));
+    if (!cells.length || off()) return;
+    let m;
+    try { m = await about(page); } catch (e) { return; }
+    if (here() !== page) return;
+    for (const c of cells) {
+      if (!c.isConnected || c.dataset.mQ) continue;
+      c.dataset.mQ = '1';
+      const a = $1(HLINK, c), v = c.nextElementSibling;
+      if (a) { a.classList.add('m-q-link'); continue; }
+      if (!v || !$1(CONTROL, v) || !m.has(key(text(c)))) continue;
+      let to = c;
+      while (to.children.length === 1 && to.lastChild === to.firstElementChild && /^(B|SPAN|FONT|DIV)$/.test(to.firstElementChild.tagName)) to = to.firstElementChild;
+      to.append(h('button.m-q', { type: 'button', 'aria-expanded': 'false', 'aria-label': 'Help: ' + nameOf(c) }));
+    }
+  }
+
+  function place() {
+    if (!note) return;
+    const r = noteFor.getBoundingClientRect();
+    if (!noteFor.isConnected || !r.width || r.bottom < 40 || r.top > innerHeight) { shut(); return; }
+    const w = note.offsetWidth, below = innerHeight - r.bottom - 16, above = r.top - 16, high = below < Math.min(note.scrollHeight, 300) && above > below;
+    note.style.maxHeight = Math.max(120, Math.min(420, high ? above : below)) + 'px';
+    note.style.left = Math.max(8, Math.min((noteFor.matches('.m-q') ? r.left - 22 : r.left), innerWidth - w - 8)) + 'px';
+    note.style.top = (high ? r.top - note.offsetHeight - 8 : r.bottom + 8) + 'px';
+  }
+  function shut(back) {
+    if (!note) return;
+    const at = noteFor;
+    note.remove(); note = noteFor = null;
+    at.setAttribute('aria-expanded', 'false');
+    if (back && at.isConnected) at.focus({ preventScroll: true });
+  }
+  async function field(at) {
+    const again = noteFor === at;
+    shut(again);
+    if (again) return;
+    const page = here(), name = nameOf(at), url = at.matches('a') ? at.href : '';
+    const inner = h('div.m-q-body', null, h('p.m-h-dim', null, 'Loading…'));
+    const mine = note = h('section.m-q-note', { role: 'dialog', 'aria-label': 'Help: ' + name, tabindex: '-1' },
+      h('header', null, h('strong', null, name), h('button.m-h-close', { type: 'button', 'aria-label': 'Close', onclick: () => shut(true) })), inner,
+      h('footer', null, h('button.m-q-all', { type: 'button', onclick: () => { shut(true); if (!panel) open(); } }, 'Help for the whole page')));
+    noteFor = at; at.setAttribute('aria-expanded', 'true');
+    mine.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); shut(true); } e.stopPropagation(); });
+    document.body.append(mine); place(); mine.focus({ preventScroll: true });
+    let t = null, failed = false;
+    try { t = (await about(page)).get(key(name)); } catch (e) { failed = true; }
+    if (note !== mine) return;
+    /* What is said of every module is less than Webmin's own note on this very field */
+    if (t && url && t[1] === 'a') t = null;
+    const parts = t ? [rich('p', t[0])] : [];
+    let own = null;
+    if (url) { own = h('div.m-h-body'); if (t) parts.push(h('h3', null, 'Webmin’s own note')); parts.push(own); }
+    if (!parts.length) parts.push(h('p.m-h-dim', null, failed ? 'The help could not be loaded. Close this and try again.' : 'There is no help about this field.'));
+    inner.replaceChildren(...parts); place();
+    if (own) { await fill(own, url); if (note === mine) place(); }
+  }
+  document.addEventListener('pointerdown', (e) => { if (note && !note.contains(e.target) && !noteFor.contains(e.target)) shut(); }, true);
+  document.addEventListener('scroll', (e) => { if (note && !(e.target.nodeType === 1 && note.contains(e.target))) place(); }, { capture: true, passive: true });
+  window.addEventListener('resize', place);
+  document.addEventListener('keydown', (e) => { if (note && e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); shut(true); } }, true);
+
   /* ---------- The panel ---------- */
   let panel, body, title, shown = '', turn = 0, from = null;
 
@@ -170,6 +267,11 @@
     if (!parts.length) parts.push(h('p.m-h-dim', null, 'There is no help about this page yet. The Help Center may have something about its subject.'));
     const links = [];
     if (g.mod) links.push(link(centerUrl({ mod: g.mod }), g.topics ? 'All help about ' + g.title + ' (' + g.topics + ')' : 'More about ' + g.title, '.m-h-link'));
+    if ($1('#content td.col_label')) {
+      const box = h('input', { type: 'checkbox', onchange: () => { try { localStorage.setItem('m-field-help', box.checked ? '1' : '0'); } catch (e) { /* only for this visit then */ } root.classList.toggle('m-no-q', !box.checked); marks(); } });
+      box.checked = !off();
+      links.unshift(h('label.m-h-switch', null, box, 'Show a “?” beside the fields'));
+    }
     links.push(link(centerUrl(), 'Open the Help Center', '.m-h-link'), ...official(g.docs, '.m-h-link'));
     body.replaceChildren(...parts, h('div.m-h-links', null, ...links));
     body.scrollTop = 0;
@@ -300,7 +402,8 @@
   window.MeridianHelp = {
     init: (make) => { h = make; },
     toggle: () => (panel ? close() : open()),
-    moved: () => { if (panel && here() !== shown) draw(); },
+    marks, field,
+    moved: () => { if (note && !noteFor.isConnected) shut(); if (panel && here() !== shown) draw(); },
     center,
   };
 })();

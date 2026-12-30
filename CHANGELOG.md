@@ -1,4 +1,10 @@
 ## Changelog
+#### Version 26.90-17 (December 30, 2026)
+* Add help right beside the fields. A small "?" after the name of a field opens a note that says only what that field is for and what to put there
+* Add about 1,500 explanations of single fields to the guides
+* Show Webmin's own notes on fields in the same place, below that explanation
+* Add a switch at the end of the Help panel to hide the marks
+
 #### Version 26.90-16 (December 30, 2026)
 * Add **Domain Health**, a check of each domain as others see it: the name, the website, the certificate, the email records (MX, SPF, DKIM and DMARC), the reverse name of the server, and the backup
 * Say for each problem what it means and what to do, with the DNS record written out to copy

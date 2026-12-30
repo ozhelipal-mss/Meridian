@@ -13,6 +13,7 @@ Meridian is based on **[Authentic Theme](https://github.com/webmin/authentic-the
 | ![Dashboard in light mode](screenshots/dashboard-light.webp) | ![Dashboard in dark mode](screenshots/dashboard-dark.webp) |
 | ![A table of virtual hosts in light mode](screenshots/tables-light.webp) | ![The same table in dark mode](screenshots/tables-dark.webp) |
 | ![The Help panel beside a page in light mode](screenshots/help-light.webp) | ![The Help panel in dark mode](screenshots/help-dark.webp) |
+| ![Help beside a field in light mode](screenshots/field-help-light.webp) | ![Help beside a field in dark mode](screenshots/field-help-dark.webp) |
 | ![The Help Center in light mode](screenshots/help-center-light.webp) | ![The Help Center in dark mode](screenshots/help-center-dark.webp) |
 | ![The AWStats report in light mode](screenshots/stats-light.webp) | ![The AWStats report in dark mode](screenshots/stats-dark.webp) |
 | ![The schedule planner in light mode](screenshots/schedule-light.webp) | ![The schedule planner in dark mode](screenshots/schedule-dark.webp) |
@@ -30,6 +31,7 @@ Meridian is based on **[Authentic Theme](https://github.com/webmin/authentic-the
 * **Dashboard.** A header that shows the server's own time of day, with live meters for CPU, memory and disk.
 * **Needs attention.** One list on the dashboard of what is wrong or soon will be: a full disk, a server that is down, a certificate or domain name about to expire, a failed backup, security updates. Each comes with a plain explanation, a button to the right page and a guide.
 * **Domain Health.** Checks one domain, or all of them, as visitors and mail servers see it: the name, the website, the certificate, MX, SPF, DKIM, DMARC, reverse DNS and the backup. Each problem comes with the steps to put it right, and the DNS record to copy.
+* **Help beside each field.** A small "?" after the name of a field says what it is for and what to put there, without leaving the form.
 * **Help for every page.** The question mark in the top bar, or the `?` key, explains the page you are on and its fields. The Help Center holds step-by-step guides and, for every module, common jobs in numbered steps, the words explained and what to do when something goes wrong, together with all of Webmin's own help and one search. The guides are in English; Webmin's own help is in your language where it has been translated.
 * **App layout.** Top bar, breadcrumbs, and an icon for every module in the menu.
 * **Light and dark**, each in 12 colors. Switch with the button in the top bar, or let it follow your system.

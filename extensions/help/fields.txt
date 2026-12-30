@@ -1,0 +1,1247 @@
+Meridian: what single fields mean, for the "?" beside them. Format: "@ module ...", then "* name ; other name | text". "@ _" is for every module. What a page's own guide says about a field goes first.
+
+@ _
+* Description ; Comment ; Notes | A note for yourself, so that you still know later what this is for. It changes nothing.
+* Enabled ; Active ; Available | **Yes** switches it on. With **No** it is kept but does nothing, which is safer than deleting it when you only want to try.
+* Username ; Login ; User name | The name of the account. Capital letters count on most systems.
+* Password | The password of that account. Use a long one that you use nowhere else.
+* Real name ; Full name | The name of the person, for display only. Nobody signs in with it.
+* Email address ; Contact email ; Contact email address | Where messages about this are sent. Use an address that somebody reads.
+* Port ; Port number ; Server port | The number of the "door" at which a service answers on a computer. Leave the default unless you know that the other side uses another one.
+* Protocol ; Network protocol | The kind of traffic. **TCP** is for connections such as websites and email, **UDP** for short messages such as DNS, and **ICMP** for ping.
+* Hostname ; Host name | The name of a computer on the network, such as `server.example.com`.
+* Address ; IP address | The number of a computer on the network, such as `192.0.2.10`.
+* Netmask | How large the network is. `255.255.255.0` (or `/24`) means 256 neighbouring addresses.
+* Shell | The program that starts when this person signs in to a command line. Choose `/bin/false` or `nologin` for accounts that must not do that.
+* Home directory | The folder in which this account keeps its files.
+* Owner ; Owned by user | The account that the files belong to. Only the owner and root may change who can read them.
+* Group ; Owned by group ; Owned by group name | The group that the files belong to. Its members get the middle part of the permissions.
+* Permissions | Who may read, change and run it: one digit each for the owner, the group and everybody else. `644` is usual for files, `755` for folders and `600` for secrets.
+* Language | The language of the pages for this account.
+* Locale | How dates, times and numbers are written, such as day before month. It does not change the language.
+* Current name | The name that it has now, shown for comparison.
+* New name | The name that it gets. Things that refer to the old name do not always follow.
+* Configuration file | The file on the server that holds these settings.
+* Domain name | The name without `www`, such as `example.com`.
+* Database name | A short name for the database, with letters, digits and underscores.
+* Type | Which kind it is. The other fields depend on it.
+
+@ acl
+* Email address | The address that is written in the certificate.
+* Organisation | The name of your company or group. It is only shown in the certificate.
+* State | The state or region, written out, such as `California`.
+* Country code | Two capital letters, such as `US`, `GB` or `DE`.
+* Group description | A note that says who belongs in this group.
+* Member of group | The group that this account or group belongs to. It gets all the modules and rights of that group.
+* Human-readable description for regular expression | What people read when their password does not fit the rule, such as `must contain a digit`.
+* Number of old passwords to reject | Nobody may go back to one of their last so many passwords.
+* When to synchronize | Which changes to the accounts of the server are copied to the accounts of Webmin: when one is made, changed or deleted.
+* Login mappings | Lets accounts of the server sign in with their own password, and says which Webmin account each of them gets.
+* Additional restrictions | Turns away accounts of the server that would otherwise get in, such as those without a real shell.
+* Real name | The name of the person, for display only.
+* Contact email | Where this person gets messages from Webmin, such as the link for a forgotten password.
+* Storage type | Where the account is kept: in Webmin's own file, or in a database that several servers share.
+* SSL certificate name | The name in a certificate in the browser. Who has it can sign in without a password.
+* Language | The language of the pages for this person. **Default** takes the one of the server.
+* Locale | How dates and numbers are written for this person.
+* Categorize modules | Sorts the modules in the menu into groups such as System and Servers.
+* Personal UI theme | The look of the pages for this person. Leave the default to keep Meridian.
+* Personal theme overlay | A small addition to the look, if one is installed.
+* Minimum password length | Shorter passwords are refused. 12 or more is good. Those that exist are not checked.
+* Enforce password change days | After so many days the person must choose a new password. Usually a long password with two-factor sign-in is better.
+* Allowed days of the week | On other days this person cannot sign in.
+* Allowed times of the day | Outside of these hours this person cannot sign in. The clock of the server counts.
+* Two-factor authentication type | Whether a code from the phone is asked for too. It is switched on by the person, under **Two-Factor Authentication**.
+* Reset password for sudo-capable user | For somebody who signs in with an account of the server that may use `sudo`.
+* Link delivery method | How the link to choose a new password gets to the person: by email, or shown to you so that you pass it on.
+* Your name | The name that is written in the certificate.
+* Department | A part of your company, only shown in the certificate. It may stay empty.
+* Disallow passwords containing username | **Yes**. Such a password is the first thing that is guessed.
+* Disallow dictionary word passwords | **Yes**. Programs that guess passwords try all ordinary words.
+* Root directory for file chooser | In lists for choosing a file, this person sees only what is below this folder.
+* Other visible directories in file chooser | Further folders that the person may choose files from, one on each line.
+* Hide dot files in file chooser | Leaves out files whose name begins with a dot. These are mostly settings.
+* Browse files as Unix user | The person sees only files that this account may read. Take their own account, not root.
+* URL download destinations | Which servers this person may let the server fetch files from.
+* Users visible in user chooser ; Groups visible in group chooser | Which accounts or groups the person sees in lists for choosing one.
+* Grant new module permissions to user | Whether the person can open modules that are installed later. **No** is safer.
+* User is in demo mode | The person can look at everything, but modules that know this change nothing.
+* Show Webmin search field | Whether the person gets the search of the panel.
+
+@ apache
+* Regexp | Reads the path as a pattern (a regular expression) and not as a plain name. Leave it at **Exact match** unless you know patterns.
+* Path | The folder, file or address for which the options count.
+* Handle connections to address | Which addresses of the server this website answers at. **Any address** is right for most.
+* Port ; Ports | `80` for http and `443` for https.
+* Document Root | The folder with the files of the website. The web server must be able to read it.
+* Server Name | The name of the website, such as `www.example.com`. Apache uses it to tell websites at the same address apart.
+* Add virtual server to file | The file in which the new website is written down. The standard place is right for most.
+* Copy directives from | Starts with the same settings as a website that exists.
+* Type | Whether the options are for a folder, for files or for addresses.
+* Address ; Addresses | The address at which this website answers. `*` means all of them.
+* Authentication realm name | The text that browsers show when they ask for the password. Anything is fine.
+* Authentication type | **Basic** works everywhere. Use it only together with https.
+* Pass basic login failures to next module | Asks a second list if the first does not know the person. Usually **No**.
+* Basic login user file types | The kind of list that holds the names and passwords. A text file is usual.
+* User text file | The file with names and passwords. Keep it outside of the website's folder.
+* Regexp CGI directory aliases ; Regexp document directory aliases | As the aliases above, but the address is a pattern (a regular expression).
+* Environment variables for CGI scripts | Values that programs of the website can read, one name and value on each line.
+* Variables set based on browser type ; Variables set based on request headers | Sets a value when the browser or a detail of the request fits. Other rules can then ask for it.
+* Custom error responses | What visitors see after an error such as `404`: a text, or a page of the website.
+* Listen queue length | How many connections may wait while all processes are busy. Leave the default.
+* TCP send buffer size | Fine tuning of the network. Leave the default.
+* Do RFC1413 user lookups | **No**. It asks the visitor's computer who sits there, which is slow, and hardly any answers.
+* Use hostname supplied by browser | Whether links that Apache makes use the name that the visitor typed. **Yes** is right for most.
+* Directory options | What is allowed in this folder, such as running programs or showing a list of the files. Allow only what the website needs.
+* Generate MD5 digests | **No**. A check number for each file, which costs time and which browsers do not use.
+* Generate ETag header from | How a browser finds out that a file has changed. Leave the default, unless several servers share the website.
+* Error message footer | Whether error pages name the server and its version. **None** tells strangers less.
+* MIME types file | The list that says which kind of file each ending is. Leave it.
+* Cache content-negotiated documents | Whether proxies may keep pages that exist in several languages. Usually **No**.
+* Directory index default icon ; Directory index icons ; Directory index ALT tags ; Directory index descriptions | The pictures and texts in lists of files that Apache makes. Only for folders without a first page.
+* Directory index header file ; Directory index footer file | A file whose text is shown above or below the list of files.
+* Sort directory index by | How the list of files is sorted at first.
+* Display extended status information | Shows each single request on the status page. It takes a little speed.
+* Core dump directory | Where a crash leaves its notes. Only for finding a fault.
+* Shared memory scoreboard file | Where Apache's processes keep their common notes. Leave the default.
+
+@ at
+* Run as user | The account that the command runs as. It can do only what that account may do.
+* Run on date | The day on which it runs, once.
+* Run at time | The time by the clock of the server, which is shown below.
+* Current date and time | What the server thinks the time is. If it is wrong, set it under [System Time](/time/).
+* Commands to execute | What is run, one command on each line, as you would type it.
+* Send email on completion | Sends the output to the account, even if there is none.
+* Users to allow | Who may plan commands. Choose **Deny only listed users** or **Only allow listed users** and write the names.
+
+@ backup-config
+* When to send email | Always, or only when the backup fails. A message each time shows you that it still runs.
+* Modules to restore | Choose only those that you need. Their settings of today are replaced.
+* Other files to restore | Further files from the backup, one on each line.
+* Restore from | Where the backup is: on this server, on another one, or on your own computer.
+* Apply configurations | Makes the servers use the restored settings at once. Without it, they do so at their next start.
+* Pre-backup command | Is run before the backup, for example to dump a database. Usually empty.
+* Post-backup command | Is run when the backup is done, for example to copy it elsewhere. Usually empty.
+
+@ bacula-backup
+* Hostname or IP address | Where the program on the client computer can be reached.
+* Catalog to use | The database that remembers which file is in which backup. There is usually one.
+* Bacula working directory | Where Bacula keeps its own notes. Leave it as it is.
+* File set name | A name for this selection of files. Jobs refer to it.
+* Backup job name | A name for this job. It is also in the reports.
+* Job type | **Backup** saves, **Restore** brings back, **Verify** compares and **Admin** only cleans up.
+* Backup level | **Full** saves everything, **Differential** what changed since the last full one, and **Incremental** what changed since any.
+* Volume pool ; Volume pool name | The group of tapes or files that the backup is written to.
+* Destination for messages | Who gets the report.
+* Backup priority | Jobs with a lower number go first. Those with different numbers do not run at the same time.
+* Command before job | Runs on the server before the backup. If it fails, the backup does not start.
+* Command before job (on client) | Runs on the computer that is saved, for example to dump a database first.
+* Command after job | Runs on the server when the backup is done.
+* Command after job (on client) | Runs on the computer that was saved, for example to delete the dump.
+* Bacula group name | A name for clients that are saved in the same way.
+* Bacula FD port | The port of the program on the clients. The default is `9102`.
+* Prune expired jobs and files | Forgets old entries in the catalog by itself, so that it does not grow without end.
+* Keep backup jobs for | How long the catalog remembers a job. It should be longer than the time between two full backups.
+* Backup job enabled | A job that is off does not run by its schedule. You can still start it by hand.
+* Backup to any volume in pool | Takes whichever volume has room, and not only the one that was used last.
+* Backup schedule name | A name for this timetable. Jobs refer to it.
+* Storage daemon name | The name of the program that writes the backups. It must be the same in all parts of Bacula.
+* Maximum concurrent jobs | How many jobs may run at the same time.
+* Restore from storage device | The device that holds the backup.
+* Wait for results | Shows on this page how it goes. Without it, look at the messages later.
+* Months of year ; Dates ; Days of week | On which of them the job runs. Choose **All** or mark some.
+* Numbers in month | For example the first or third of the chosen weekdays in the month.
+* Hour and minute | The time by the clock of the server. Choose a quiet one.
+* Mount automatically | Starts to use the device as soon as it is there. **Yes** for a folder on a disk.
+* Run levels and times | Each line is one time: how much is saved, and when. For example **Full** once a month and **Incremental** each night.
+
+@ bandwidth
+* Show traffic by | What the bars stand for: hours, days, computers or ports.
+* Filter by | Counts only traffic of a certain computer, port or kind.
+* For traffic after ; For traffic before | Together they make the period that is counted.
+
+@ bind8
+* Permissions on FIFO | Who may use the control file of the DNS server. `0600` leaves it to the owner.
+* FIFO is owned by user ; FIFO is owned by group | The account and the group that may control the DNS server through that file.
+* Administrator Email Address | Where DNSSEC-Tools sends word of problems with the signatures.
+* Use NSEC3 (yes/no) | Says in a scrambled way which names do not exist, so that nobody can list all your names. **No** is simpler.
+* Signature Validity Period | How long a signature counts, in seconds. The records must be signed again before that.
+* Source IPv4 port for transfers ; Source IPv6 port for transfers | Fixes the port when zones are fetched. Only needed for strict firewalls.
+* Source IPv6 address for transfers ; Source IPv4 address for transfers | The address of this server that it uses to fetch zones. Useful if it has several and the other side allows only one.
+* Default email address | The contact that new zones get. It is public.
+* Automate all DNSSEC operations (ignore other settings below) | Lets DNSSEC-Tools make, use and change the keys by itself.
+* Authenticated Denial of Existence Using ; Authenticated Denial of Existence | How a signed zone proves that a name does not exist. **NSEC3** hides the list of names, **NSEC** is simpler.
+* Initial key algorithm | The kind of key. **ECDSAP256SHA256** is a good choice today; those with SHA1 are too old.
+* Initial key size ; Key size | Longer keys are safer and make longer answers. For some kinds the size is fixed.
+* Number of keys to create | Two is usual: one signs the records, and the other signs that key.
+* Zone type | **Forward** turns names into addresses, **Reverse** turns addresses into names.
+* Create in view ; Add to view ; View on slaves to add zones to | A view gives some computers other answers, for example inside the company. Without views there is nothing to choose.
+* View name | A short name for this view.
+* DNS records class | Nearly always **IN**, for internet.
+* Zones selected | The zones that the change is made in. Check the list before you go on.
+* Enable DNSSEC using DNSSEC-Tools | Signs the new zone with that set of programs, if it is installed.
+* Records file on slave servers | The name of the file on the other servers. **Automatic** is right.
+* IP address for template records | The address that is put into the records that new zones start with.
+* Add reverses for template addresses | Also makes the records that turn those addresses back into names, if this server has the zone for them.
+* Expiry time | How long a second server keeps answering when it cannot reach this one. A week or more is good.
+* Also create on slave servers | Makes the zone on the other servers of the group too.
+* Key Signing Key Length | How long the key is that signs the other key. Keep the suggestion.
+* Zone Signing Key Length | How long the key is that signs the records. Keep the suggestion.
+* Source IP address for queries | From which address of this server it asks others. Only needed if it has several and one of them is blocked.
+* Source port for queries | Leave the default. A fixed port makes it easier to fake answers.
+* Refresh time | How often a second server asks whether something has changed. A few hours is usual.
+* Transfer retry time | How soon a second server tries again when it could not reach this one. Shorter than the refresh time.
+* Negative cache time | How long others remember that a name does **not** exist. An hour is usual.
+* From IP address | The first address of the range that is searched.
+* To IP address | The last address of the range that is searched.
+* Local batch file | The list is a file on the server. Give its full path.
+* Uploaded batch file | The list is a file on your computer.
+* Batch file text | The list itself, typed or pasted, with one zone on each line.
+* Path to zone transfer program | Where the helper program for zone transfers is. Leave the default.
+* Allow queries from | Who may ask this server. A public DNS server must answer **any**.
+* Also notify slaves | Further servers that are told at once when a zone changes.
+* Notify slaves of changes | **Yes**, so that the second servers get changes at once.
+* Check names in master zones ; Check names in slave zones ; Check names in responses | What happens with names that break the rules, such as those with an underscore. Leave the default.
+* Interval between logging stats | How often it writes figures about itself in the log, in minutes. `0` is never.
+* Nameserver choice topology | Which other name servers are asked first. Leave the default.
+* Maximum concurrent incoming transfers per server ; Maximum concurrent outgoing zone transfers | How many zones may be copied at the same time. The default is right for most.
+
+@ bsdfdisk
+* Device file | The name of the disk or part on this system.
+* Current label | The name that it has now.
+* Stripe Size | How much is written to one disk before the next has its turn.
+* Name | The name of the new file system or pool.
+* ACL inherit flags | Whether new files take the detailed rights of their folder.
+* Size | How large it becomes. Leave the default to use all the space.
+* Sparse | Does not set the space aside at once. Others can use it meanwhile, but it can run out.
+* Refreservation | Space that is kept for this alone.
+* Ending block | Where the part ends on the disk. The suggested value uses all the room.
+* Create a new partition | Makes a partition in this slice at once.
+
+@ change-user
+* Dates format | How dates are written on the pages that you see.
+* Theme overlay | A small addition to the look, if one is installed.
+* Webmin login password | Leave it at **Leave unchanged** to keep it. If you sign in with the account of the server, change the password there.
+
+@ cluster-copy cluster-shell cluster-useradmin cluster-webmin
+* Email output to | Who gets the report of what was done on each server.
+* Command to run | A command as you would type it. It runs as root on all chosen servers, so try it on one first.
+* or | Takes a command that you used before.
+* Run on servers | The servers or groups on which it runs. **<this server>** is this one.
+* Server type | The system of that server. It must be right, or Webmin looks for files in the wrong place.
+* Number of users ; Number of groups | How many accounts Webmin knows from that server.
+* Groups to create | Which of the groups that are missing there are made.
+* Copy files to home directory | Puts the usual first files, such as `.bashrc`, into the new home folders.
+* Create user in other modules | Also makes what belongs to the account elsewhere, such as its quota.
+* Raw ACL file entries | The rights as they stand in the file. Only for those who know the format.
+
+@ cron
+* For user | Whose jobs the value counts for.
+* Active | **No** keeps the line in the file but ignores it.
+* Add environment variable ; Move environment variable | A value counts only for the jobs below it, so put it at the top if all should get it.
+
+@ custom
+* Command ID | The number that Webmin gave it. Its files have this name.
+* Description | The text on the button. Say what happens, such as `Restart the website`.
+* HTML description | A longer text below the button. HTML is allowed.
+* Database server host | Where the database is. `localhost` is this server.
+* File ownership | Who the file belongs to after it was saved. **Leave as is** keeps the owner.
+* File permissions | Who may read and change it after it was saved. **Leave as is** keeps them.
+* Type of database | MySQL, PostgreSQL or another one. It must fit the server that is asked.
+* Database name | The database that the question is about.
+* Login as user | An account of the database. Take one that may only read, if the question only reads.
+* With password | The password of that database account.
+
+@ dhcpd
+* Zone description (optional) | A note for yourself.
+* There are too many subnets to display ; There are too many shared networks to display ; There are too many hosts to display ; There are too many groups to display | Type part of the name or address to find the one you want.
+
+@ dovecot
+* Minimum valid group ID ; Maximum valid group ID | Only accounts whose main group has a number in this range may read mail. That keeps out accounts of the system.
+* Additional granted secondary groups | Further groups that the mail process belongs to, for example `mail` to lock mailboxes in `/var/mail`.
+* Chroot directory for mail process | Locks the process into this folder. Leave it empty unless you know why you need it.
+* Initial login processes | How many processes wait for people to sign in. More only helps with very many at once.
+* Mail file location | Where mailboxes are. It must be where the mail server puts them, or people see an empty mailbox.
+* Control files location | Where Dovecot keeps small files about each mailbox. The default is with the mail.
+* Save email with CRLF line endings | A little faster to send, but other programs can stumble over it. **No** is usual.
+* Handle mail changes by other programs | **Yes** if other programs also read or move the same mail. **No** is faster.
+* Permissions umask for new files | Which rights are taken away from new files. `0077` leaves them to the owner alone.
+* Allow use of POP3 LAST command | Only for very old mail programs.
+* SSL certificate file | The certificate that mail programs are shown. It must fit the name of the mail server that people enter.
+* Interval between SSL parameter regeneration | How often a value for older encryption is made anew. New versions no longer need it.
+* Allow plaintext authentication in non-SSL mode | **No** is safer: passwords are then only taken over an encrypted connection.
+* SASL authentication realms | Leave it empty. It is only for servers with several separate lists of accounts.
+* Default authentication realm | Leave it empty. It is what is added to a name without a domain, on servers with realms.
+* Minimum valid UID | Accounts with a lower number cannot read mail. That keeps out accounts of programs. `500` or `1000` is usual.
+* Maximum valid UID | Accounts with a higher number cannot read mail. `0` means no limit.
+* SSL private key file | The secret half of the certificate. Only root should be able to read it.
+
+@ fail2ban
+* Action name | A short name without spaces. Jails refer to it.
+* Jail name | A short name for this rule, such as `sshd`.
+* Check for log file updates using | How it notices new lines in the log. **auto** finds the best way.
+* Ports to block | Which ports are closed to a banned address: names such as `ssh` or numbers.
+* Ban time growth factor | How much longer each further ban of the same address is. `2` doubles it.
+* Maximum increased ban time | The longest that such a growing ban can become.
+* Use ban history from all jails | Also counts what the address did in other jails.
+* Maximum random additional ban time | Adds a little by chance, so that attackers cannot work out when it ends.
+* Increase repeat-offender ban times | Each further ban of the same address lasts longer. A good idea for public servers.
+* Default protocol for actions | The kind of traffic that is blocked, nearly always `tcp`.
+* Command to run on Fail2Ban startup | Is run once when Fail2Ban starts, usually to make its own chain in the firewall.
+* Command to run on Fail2Ban shutdown | Is run once when Fail2Ban stops, usually to take that chain away again.
+
+@ fdisk
+* Filesystem label | A name that is written on the file system. The disk can be mounted by it, whatever letter it gets.
+* Partition name | A name for the part itself. It is only for you.
+* Extent | Where the part begins and ends on the disk. The suggested values use all the free room.
+
+@ fetchmail
+* Only output if an error occurs | Sends you email only when something goes wrong. Good for frequent checks.
+* Scheduled checking enabled | Fetches mail by itself at the times below.
+* Server name | The mail server that the mail is fetched from, such as `imap.example.com`.
+* Server port | `993` for IMAP and `995` for POP3 with encryption. The default fits the protocol.
+* Authentication method | How to sign in there. Leave the default.
+* Check condition | Fetches only when a certain network connection is up.
+* IMAP folder to check | Empty means the inbox.
+* Always fetch all messages | Also takes those that were read. With mail that stays on the server, you get them again each time.
+* Command to run before connecting ; Command to run after disconnecting | For example to open and close a tunnel. Usually empty.
+* Protocol | Leave **Default**. IMAP keeps mail on the server, POP3 is made for taking it away.
+* Mail server to contact | The real name of the server, if the name above is only a label. Otherwise leave it as it is.
+* Remote user | Your name at the other provider, often the whole email address.
+* Remote password | Your password at the other provider. Some want an extra "app password" for this.
+
+@ filemin
+* Automatically detect file encoding | Finds out by itself which letters a text file uses. If umlauts or accents look wrong, try to change it.
+
+@ filter
+* Automatic response enabled | Answers each message by itself, for example during holidays.
+* Email subject | The subject of the answer. Empty takes the one of the message.
+* Message character set | How letters are stored. `UTF-8` is right for all languages.
+* Email forwarding enabled | Sends every message on to the addresses below.
+* Don't send autoreply before | The first day on which the answer is sent.
+* Don't send autoreply after | The last day on which the answer is sent. It then stops by itself.
+* Spam score is at least | The higher the number, the surer it is spam. `5` is the usual limit.
+
+@ firewall firewall6
+* Reject with ICMP type | What the sender is told when the rule refuses. The default is fine.
+* Target ports for redirect | The port on this server that the traffic is sent to instead.
+* Source ports for masquerading | The ports that this server uses for the traffic it passes on. Leave the default.
+* IPs and ports for DNAT | The computer inside that the traffic is passed on to, such as `192.168.1.10` with port `80`.
+* IPs and ports for SNAT | The address that the traffic seems to come from.
+* Outgoing interface ; Incoming interface | The network card that the traffic leaves or enters by.
+* Fragmentation | Packets that were cut into pieces. Leave it at **Ignored**.
+* Source and destination port(s) | The rule fits if either of the two is one of these.
+* TCP flags set | Marks in the packet, for example `SYN` for a new connection. Mostly ignored today; use **Connection states**.
+* TCP option number is set | A rare mark in the packet. Leave it at **Ignored**.
+* ICMP packet type | For example `echo-request`, which is a ping.
+* Ethernet address | The fixed number of a network card in the same network. It is not known for computers on the internet.
+* Packet flow rate | Fits only up to so many packets in a time, such as `5/second`. Good against floods.
+* Packet burst rate | How many may come at once before the flow rate counts.
+* Sending unix user ; Sending unix group ; Sending process ID ; Sending process group | Which program on this server sends it. Works only for outgoing traffic.
+* Connection states | **NEW** begins a connection, **ESTABLISHED** belongs to one that exists, and **RELATED** goes with one. Let the last two in, or answers to your own requests are lost.
+* Type of service | How urgent the packet says it is. Leave it at **Ignored**.
+* Packet is being bridged | Only for servers that join two networks into one.
+* Matching IPset | A list of addresses that was made with `ipset`. Good for long lists.
+* Additional IPtables modules | Further checks that iptables must load first.
+* Additional parameters | Text that is added to the rule as it is. A mistake stops the whole firewall from loading.
+* Rules in chain ; Rules selected | How many rules it is about.
+* Current change | What you are about to do, for you to check.
+* Incoming physical interface ; Outgoing physical interface | The network card behind a bridge. Only for servers that join two networks into one.
+* Packet incoming on bridge interface ; Packet outgoing on bridge interface | Whether the packet came or goes through a bridge. Leave it at **Ignored**.
+
+@ firewalld
+* Forward for zone | The zone whose incoming traffic is passed on. The internet is usually in `public`.
+
+@ grub2
+* Secure Boot | Whether the computer only starts signed programs. It is set in its firmware, not here.
+* Options | Extras for writing the boot loader. The defaults are right for most.
+* Current password | Whether one is set. The boot menu asks for it before somebody changes an entry.
+
+@ help
+* Search help for | One or two words. Fewer words find more.
+* Modules to search | All of them, or only some.
+
+@ inetd xinetd
+* Aliases | Other names for the same service.
+* Program state | Whether the service is on.
+* Socket Type | **Stream** for TCP and **Datagram** for UDP.
+* Protocol | `tcp` or `udp`. It must fit the socket type.
+* Server Program ; Service handled by | The program that answers when somebody connects.
+* Wait Mode | **Wait** lets one program deal with all requests, usual for UDP. **Don't wait** starts one for each connection.
+* Execute As User ; Run as user | The account that the program runs as. Not root, unless the program needs it.
+* Execute as Group ; Run as group | The group that the program runs as.
+* Max per Minute | More starts than this in a minute stop the service for a while.
+* Max Child Processes | How many copies may run at once.
+* Execute As Login Class | A set of limits on BSD systems. Leave the default.
+* Xinetd logging mode | Where messages go: to the system log, or to a file of its own.
+* Service enabled | Whether anybody can connect.
+* Maximum connections per second | More than this and the service pauses. Good against floods.
+* Delay if maximum is reached | How many seconds it then pauses.
+* Nice level for server | How far the program stands back for others: 0 is normal, 19 is the last.
+* Deny access from | Addresses that may not connect, even if they are allowed elsewhere.
+
+@ init
+* Name ; Service name | A short name without spaces. It cannot be changed easily later.
+* Description ; Service description ; Unit description | One line that says what the service does.
+* Bootup message ; Shutdown message | What is shown while it starts or stops.
+* Bootup commands | What starts the service, as you would type it. A program that does not return by itself needs an `&` at the end.
+* Shutdown commands | What ends the service. Empty if there is nothing to do.
+* Action Script | The script itself. Mistakes can keep the service from starting, so change one thing at a time.
+* Agent name | The name of the service on macOS, such as `com.example.backup`.
+* Unit name | The file name of the service, such as `backup.service`.
+* Commands to run before starting server (Optional) | For example to make a folder that the service needs.
+* Bootup command | What is run to start the service.
+* Shutdown command | What is run to stop the service.
+* Status command | What is run to find out whether it is running.
+* Commands to run on startup | What starts the service. Give the full path of the program.
+* Commands to run on shutdown | What stops the service. If it is empty, the program is simply ended.
+
+@ ipfilter ipfw
+* Rule comment | A note that says why the rule is there.
+* Rule active | **No** keeps the rule but skips it.
+* Packets to match ; Packet source ; IP and netmask for packets | Which computers the rule is about, by address.
+* Source ports ; Destination ports ; Destination port ; Original port | The ports it is about. For incoming traffic the destination port tells the service, such as `80`.
+* Port mapping | Which ports this server uses for traffic that it passes on.
+* Use application proxy | Extra help for old protocols such as FTP.
+* Protocol to redirect | `tcp`, `udp` or both.
+* Type of service ; Time-to-live | Values in the packet. Leave them ignored.
+* On interface | The network card that the rule is about.
+* TCP flags ; Match if TCP flags are set | Marks such as `SYN`, which begins a connection.
+* ICMP type ; Match ICMP types | For example `echo request`, which is a ping.
+* Match established TCP connections | Fits traffic of connections that exist. Let it in, or answers are lost.
+* Match bridged packets | Only for servers that join two networks into one.
+* Match fragmented packets | Packets that were cut into pieces. Leave it ignored.
+* Source MAC address ; Destination MAC address | The fixed number of a network card in the same network.
+* Send or received by user ; Send or received by group | Which account on this server the traffic belongs to.
+* Maximum matching connections | More from one address than this do not fit the rule.
+* Optional destination ports are ; Optional source ports are | Whether the ports below count, or all others.
+
+@ ipsec
+* Shared password | The same long secret on both sides. Do not send it by email.
+
+@ iscsi-client iscsi-server iscsi-target iscsi-tgtd
+* iSCSI server port | The default is `3260`.
+* iSCSI server hostname or IP | The computer that offers the disks.
+* Discovery authentication method | Whether the server asks for a password before it lists its disks. **CHAP** if so.
+* Discovery login to client | The name and password by which the server proves itself to this one. Usually none.
+* Maximum commands queued per device | How many requests may wait. More can be faster and needs more memory.
+* iSCSI interface ; Interface name | The connection that the traffic goes through. **default** is right with one network card.
+* Source IP address ; MAC address ; Source interface | Binds the connection to one network card, for example to one in a separate network for storage.
+* Device combination name | A name for several disks that are used as one.
+* Start of extent to share | Where on the disk the shared part begins. The default is the start.
+* Accept IPv4 connections ; Accept IPv6 connections | With which kind of address others may connect.
+* Device or combination | What the client gets to see as its disk. Nobody else may use it at the same time.
+* Allow clients to send data after commands ; Allow clients to append data to commands | Small details of the protocol. Leave the default.
+* Authentication to clients | The name and password that this server shows to the client. Usually none.
+* Alias name for target | A readable name beside the long official one.
+* Data checksum | Finds errors on the way, and takes a little speed.
+
+@ ldap-client
+* Search time limit | After so many seconds without an answer it gives up.
+* LDAP attribute for group members | Usually `memberUid`. Active Directory uses `member`.
+* LDAP servers | Name or address of the directory. The second is asked when the first does not answer.
+* Connect to port | `389`, or `636` with SSL.
+* Password for non- root users ; Password for root user | The password of the login above.
+* Login for root user | An account of the directory with more rights, for things that only root does, such as changing passwords.
+* Verify LDAP SSL certificate | **Yes** is safer. **No** also accepts a server that only pretends to be yours.
+* Login for non-root users | The account that the server uses to read the directory. It needs no right to change anything.
+* Password for non-root users | The password of the login above.
+* Base for Unix users ; Base for Unix passwords ; Base for Unix groups ; Base for hostnames ; Base for network names ; Base for netmask names ; Base for network services ; Base for protocols ; Base for email aliases ; Base for netgroups | Where in the directory these entries are, such as `ou=people,dc=example,dc=com`. Leave the default to search everywhere below the global base.
+
+@ ldap-server
+* Create example object under new DN | Adds a user or a group to look at, so that you see how it is done.
+* Database entries to cache ; Indexes to cache | How much stays in memory. More is faster in large directories.
+* LDAP connections to accept | **Unencrypted** on port 389 and **Encrypted** on 636. Outside your own network use only the second.
+* Full filename | The file with this part of the description of data (schema). A mistake stops the server.
+* Access control options | Who may read or change what. The first that fits counts.
+* Maximum time for searches | Ends searches that take longer.
+* Directory for certificate and key files | Where the new files go. Only the LDAP server should be able to read the key.
+
+@ ldap-useradmin
+* Group's LDAP DN | The full address of the group in the directory. It is only shown.
+* LDAP object classes | The kinds of data that the entry has. Leave them unless you know the schema.
+* First name ; Last name | For address books. The sign-in name is separate.
+* Account flags | Marks for Windows networks, such as **disabled** or **password never expires**.
+* IMAP quota | How much mail this person may keep, in kilobytes.
+
+@ logrotate
+* Minimum size to rotate | A log smaller than this is left alone, even when it is time.
+* Store old rotated logs in | Another folder for the old ones. It must be on the same disk.
+* Extension for rotated filenames | What is put at the end of the names, such as `.log`.
+* Email log file before deleting ; Log file to email | Sends you the old log before it goes. Think of its size.
+* Email error messages to | Who hears of problems.
+* Commands to run before rotation | One command on each line. Usually empty.
+* Log rotation cron job | Whether it runs by itself. Without it, logs grow until the disk is full.
+* Delay compression till next cycle | Leaves the newest old log as it is, because a program may still write to it. **Yes** is good.
+* Truncate log file in place | Copies the log and then empties it. For programs that cannot start a new one. A few lines can be lost.
+* Rotate even if log file is empty | **No** avoids a row of empty files.
+* Ignore log file if missing | **Yes** goes on without an error when the log is not there.
+* Use date extension for rotated files | Names old logs by their date and not by a number. Easier to find.
+* Times to run | When it runs. Once a day is usual.
+
+@ lvm
+* Volume name | A short name, such as `data`. It becomes part of the device name.
+* Volume access | **Read only** protects against any change.
+* Allocation method | **Contiguous** keeps it in one piece, which can fail when space is scattered. The other one is right for most.
+* Volume striping | Spreads the data over several disks. It is faster, but if one fails, all is lost.
+* Stripe size | How much is written to one disk before the next has its turn.
+* Number of mirrors | How many extra copies there are on other disks. One is enough against the failure of a disk.
+* Readahead Sectors | How much is read ahead. Leave it automatic.
+* Move blocks from physical volume ; To physical volume | Empties a disk so that you can take it out. It can take hours.
+* Allocation by logical volumes | **No** keeps new data off this disk, for example before you remove it.
+* Force addition of volume | Adds the disk even if there is data on it. **That data is lost.**
+* Size allocated | How much of the group is given to volumes. What is left can make them larger.
+* Existing LV for data | A volume that you made for this. It holds the files. **What is on it now is lost.**
+* Existing LV for metadata | A small volume that you made for this. It holds the notes about what is where. **What is on it now is lost.**
+
+@ mailcap
+* Enabled | Whether the line counts.
+* Test command | The line is only used if this command succeeds. Usually empty.
+* Display output in terminal | For programs that need a text window.
+* Produces lots of output | Shows it page by page.
+* MIME type description | A name for the kind of file, such as `PDF document`.
+
+@ man
+* Search for | The name of a command, such as `rsync`, or a word.
+* Match | Whether all words must be there, or one is enough.
+
+@ minecraft
+* Backup enabled ; Backup schedule | Saves the worlds by itself. Choose a time when few people play.
+* Email backup report to | Who hears how it went.
+* Change default game mode | What new players get: survival, creative, adventure or spectator.
+* Trigger rain or snow | Changes the weather for a while.
+* Type for new worlds | How the land is made, such as normal, flat or with large biomes. Worlds that exist stay as they are.
+* Generate NPC villages | Whether new worlds have villages.
+* Allow access to Nether | Whether portals to the Nether work.
+* Allow command block | Lets operators build blocks that run commands. **No** is safer.
+* Allow flying in survival mode | **No** throws out players who seem to float. Some mods need **Yes**.
+* Maximum build height | How high players may build.
+* Max time between ticks | If the server hangs for so many milliseconds, it stops itself. `-1` never does that.
+* Listen on IP address | Empty is right, unless the server has several addresses.
+* Enable query protocol | Lets lists of servers ask who is playing.
+* Install into directory | Where the game and its worlds go. Think of space on the disk.
+* Run as Unix user | An ordinary account, never root.
+* Limits enabled | Whether playing time is limited.
+* Apply to connections from | Whether the limit counts for all places or only for some addresses.
+* JAR file source ; Server version | Which version of the game is installed. Players need the same one. Going back to an older one can break worlds.
+* Position at login ; Logged out at | Where and when the player was last seen.
+* Terminate player | The character dies in the game and appears again.
+* Disconnect player | Throws the player out. They can come back unless you ban them.
+* Grant XP | Gives points or levels.
+* Teleport to point | Three numbers: east, height and south.
+* Spawn animals ; Spawn monsters ; Spawn NPCs | Whether they appear in the world by themselves.
+
+@ mysql
+* Username ; Login ; Database login | An account of the database server. These are separate from the accounts of the system.
+* Hosts | From which computer the account may connect. `localhost` is only this server, `%` is anywhere.
+* Filename prefix | The beginning of the file names, if each table gets a file.
+* Only backup rows matching where clause | Saves only rows that fit a condition in SQL, such as `year > 2024`.
+* Character set for backup | How letters are stored. The default is right.
+* Backup compatibility format | Makes a file that other or older database servers understand. Leave it at **None**.
+* Structure information to exclude | Leaves out how tables are built. You then cannot restore them from this file alone.
+* Backup within a transaction | Saves one moment of time without locking the tables. Good for InnoDB tables.
+* Dump rows one at a time | Needs less memory with large tables.
+* Add custom parameters to backup command | Is added to `mysqldump` as it is.
+* Command to run before backup ; Command to run after backup | A command as you would type it, for example to copy the file elsewhere.
+* When to run commands | Once for the whole backup, or for each database.
+* Send backup status email to ; Send email for | Who hears how it went, and whether always or only after a failure.
+* Columns to include in CSV | Which columns go into the file, in their order in the table.
+* MySQL server port | The default is `3306`. After a change every website must know the new one.
+* MySQL Unix socket | The file through which programs on this server connect. Websites look for it at the usual place.
+* Databases files directory | Where the data is. Changing it here does not move the data.
+* Default table storage engine | **InnoDB** is right for nearly everything.
+* InnoDB lock timeout (in seconds) | How long a program waits for a row that another one is changing.
+* SQL mode options | How strict the server is with wrong values. Older websites sometimes need less strict ones.
+* Time for query to be considered slow | Questions that take longer than so many seconds go into the log below.
+* Slow query log file | The list of slow questions. It shows what makes a website slow.
+* Field name | A short name without spaces, such as `created`.
+* Enumerated values | The allowed values, one on each line.
+* Width and decimals | How many digits in all, and how many of them after the point. `10` and `2` suit money.
+* Type options | For example **unsigned** for numbers that are never below zero.
+* Index name | A name for the index. Often that of its column.
+* Field permissions | Rights to single columns of the table.
+* Current hashed password | The password in scrambled form. It cannot be turned back.
+* SSL cipher | Lets the account in only with this kind of encryption. Usually empty.
+* Text file source ; CSV file source | Where the file is: on this server, or on your computer.
+* Table to import data into | The table must exist, with the same number of columns.
+* Ignore duplicate rows | Skips rows that are there already, and does not stop at them.
+* File format | What stands between the columns, such as a comma or a tab.
+* Permissions for new users | What database accounts get when an account of the system is made.
+* Create new users with hosts | From where they may connect. `localhost` is safest.
+* Copy fields from database | Starts with the columns of a table that exists.
+* Backup to directory | Each table gets a file in this folder. Choose one that no website can show.
+* Backup to file | Everything goes into this one file. Choose a place that no website can show, and end the name with `.sql`.
+* Databases | Which databases the right is about.
+* Permissions | What may be done there. Mark only what is needed.
+* SSL certificate file | The certificate that the database server shows.
+* SSL key file | The secret half of the certificate. The database server must be able to read it, and nobody else.
+* SSL CA certificate file | The certificate of whoever made the others, so that both sides can check them.
+* View processing algorithm | Leave the default. The server then chooses the fastest way.
+* View owner | The account that the view belongs to.
+* View execution privileges | Whose rights count when somebody uses the view: those of its owner, or those of the person who asks.
+* MySQL server listening address | Where the database can be reached. `127.0.0.1` is only from this server, and that is safest.
+* Allow big tables | Lets large results go to the disk. New versions do that by themselves.
+* Tables to cache | How many tables stay open. More is faster with many websites.
+* Maximum packet size | The largest single piece of data. Raise it if a large import fails.
+* Query cache size in bytes | Keeps answers for the same question. New versions of MySQL no longer have it.
+* MyISAM sort buffer size | Memory for repairing and sorting old MyISAM tables. Leave the default.
+* Network buffer size | The memory that each connection begins with. Leave the default.
+
+@ net
+* Name | The name of the network card, such as `eth0`.
+* Status | **Up** means that it works now. If you switch off the one you are connected by, you lose this page.
+* Interface description | A note for yourself.
+* Virtual interfaces | Further addresses on the same card.
+* Teaming Partners | The network cards that work together as one.
+* Teaming Mode | How they share the work. **active-backup** needs nothing from the switch, others do.
+* Primary Interface | The one that is used first.
+* Mii-Monitoring Interval | How often it checks whether a cable is out, in milliseconds. `100` is usual.
+* Updelay ; Downdelay | How long to wait before a card counts as working again, or as failed.
+* Physical Device | The network card that carries it.
+* Vlan ID | The number of the separate network, 1 to 4094. It must be the same at the switch.
+* Connect bridge to interface | The network card through which virtual machines get to the network.
+* Spanning tree protocol | Prevents circles between switches. Usually off with one bridge.
+* Forward delay ; Delay to become available | How many seconds it waits before it passes traffic on. `0` is good without spanning tree.
+* Route destination | The network that is to be reached. **Default route** is the way to everything else.
+* Netmask for destination | How large that network is.
+* Route via | The router or the network card that leads there.
+* Broadcast | The address that reaches everybody in the network. **Automatic** is right.
+* Default router | The router through which everything outside of your network is reached. A wrong value cuts the server off from the internet.
+* Act as router | Passes traffic of other computers on. Only if this server joins two networks.
+* Static routes ; Local routes | Ways to further networks. Usually empty.
+* Hardware address | The fixed number of the network card. Leave the default.
+
+@ nftables
+* Logging | Writes a line in the system log for each packet that fits. That can become a lot.
+* Source flags | Extras of the list, such as entries that end by themselves.
+* Table name | A name for a set of rules, such as `filter`.
+
+@ nginx
+* Addresses to listen on | Address and port at which this website answers, such as port `443` with SSL.
+* Document root directory | The folder with the files of the website. The web server must be able to read it.
+* Login enabled | **No** keeps the person in the list but does not let them in.
+* Directory index files | Which file is shown when somebody opens a folder, in this order. For example `index.php index.html`.
+* MIME type for unknown files | What browsers are told about files of an unknown kind. The default makes them save the file.
+* Server name | The names of this website, with a space between them, such as `example.com www.example.com`.
+* Disable gzip for browsers | Browsers that get pages without compression. Only for very old ones.
+* MIME types for files to process | In which kinds of files it looks for commands to insert something. `text/html` is always one.
+* Maximum parameter length | The longest value in such a command. Leave the default.
+* Process ID file | Where the server notes its process number. Leave it.
+
+@ package-updates
+* Check for updates on schedule | Looks by itself, and only as often as you say. Once a day is good.
+* Send email when | Whether you hear only of updates, or also when they were installed.
+* Email updates report to | Who hears of new versions. Use an address that somebody reads.
+* Action when update needed | Only tell you, install security updates by itself, or install everything. Security updates by itself is a good middle way.
+* Repository base URL | The address of the source of programs, as its maker gives it. Add only sources that you trust: what they offer is installed as root.
+* Distribution path components | The parts of the source to use, such as `stable main`. Its maker tells you.
+
+@ pam
+* Use in step | At which moment the other file is used: to check who it is, whether they may come in, to change a password, or at the start of a session.
+
+@ postfix
+* Enabled | Whether this part of the mail server runs.
+* Automatically wake up process | How often it looks for work, in seconds. Leave the value it has.
+* MySQL server host(s) | Where the database is. `localhost` is this server.
+* Database login ; Database password | An account of the database that can read the table. It needs no other right.
+* Custom query for map | A whole question in SQL, in place of the fields below. `%s` stands for the address.
+* Table containing map | The table with the addresses.
+* Key field ; Value field | The column to look in, and the one with the answer.
+* SQL for where clause | A further condition, such as `active = 1`.
+* LDAP server hosts | Name or address of the directory.
+* LDAP port | `389`, or `636` with SSL.
+* Use TLS encryption | **Yes**, unless the directory is on this server.
+* LDAP search base DN | Where in the tree the search begins, such as `ou=people,dc=example,dc=com`.
+* Query filter | How to find the entry, such as `(mail=%s)`.
+* Result attribute | Which value of the entry is the answer.
+* Search scope | Only that place in the tree, or everything below it.
+* Login to LDAP server ; Server login ; Server password | The account for reading, if the directory does not let everybody read.
+* SMTP security options | **Reject anonymous logins** should be on.
+* Private to mail system | Only other parts of the mail server may use it. Leave the value it has.
+* Run as Postfix user | It runs without the rights of root. Leave the value it has.
+* Chroot to mail queue directory | Locks it into one folder. Leave the value it has: a change can stop the mail.
+
+@ postgresql
+* Login ; Username | An account of the database server. These are separate from the accounts of the system.
+* Create destination directory | Makes the folder if it is not there.
+* Compression type | Smaller files, but it takes longer.
+* Tables to backup | All of them, or only those you choose.
+* Command to run before backup ; Command to run after backup | A command as you would type it, for example to copy the file elsewhere.
+* When to run commands | Once for the whole backup, or for each database.
+* Scheduled backup enabled ; Backup schedule | Makes the backup by itself. Choose a quiet time.
+* Columns to include in CSV | Which columns go into the file.
+* Array field | The column then holds a list of values and not one.
+* Group name | A name for accounts with the same rights.
+* Index name | A name for the index. Often that of its column.
+* Sequence name | A counter that gives out numbers, usually for one column.
+* Number of values to cache | How many numbers are taken ahead. `1` is usual; with more there can be gaps.
+* CSV file source | Where the file is: on this server, or on your computer.
+* Table to import data into | The table must exist, with the same number of columns.
+* Delete data in table first | Empties the table before. **What is in it is lost.**
+* Ignore duplicate rows | Skips rows that are there already.
+* File format | What stands between the columns, such as a comma or a tab.
+* Character set encoding | How letters are stored. `UTF8` is right for all languages, and it cannot be changed later.
+* Field name | A short name without spaces, such as `created`.
+* Data type | What the column holds, such as text, whole numbers or a date.
+* Type width | The most letters or digits. Leave it empty for types that have no width.
+* Database | The database that may be used in this way. **All databases** is more than most need.
+* Users | The accounts that may connect in this way.
+* Minimum value | The lowest number that it gives out. **None** is fine.
+* Maximum value | The highest number that it gives out. **None** is fine.
+* Can create databases | **No** for the account of a website or program.
+* Can create users | **No** for the account of a website or program. **Yes** makes it an administrator.
+* Backup file path | The file on the server. Choose a place that no website can show.
+
+@ procmail
+* Procmail code to execute | Rules in the language of procmail, for what the form cannot do.
+
+@ proftpd
+* Add options for | The folder for which you want to set something apart.
+* FTP commands | Which commands the options are about, such as `STOR` for sending files.
+* Address | The address at which this FTP server answers.
+* FTP port | The default is `21`.
+* Server name | What people see when they connect.
+* Access files as user | Visitors without an account get the rights of this one. Take one with few, such as `ftp`.
+* Access files as group | The group for visitors without an account. Take one with few rights.
+
+@ quota
+* Exclusive usage ; Exclusive limit | Space that nobody else shares, for example without copies in snapshots.
+* Files used | How many files there are now, whatever their size.
+* Available files on disk | How many more files the disk can hold.
+* Send email to groups ; Send email to users | Warns them before their space is full.
+* Interval between messages | How long to wait before the same warning is sent again.
+* Limit type | Whether the warning is about the soft or the hard limit.
+* Warn when usage reaches | In percent of the limit. `90` leaves time to clean up.
+* Email destination | Who gets the warning for a group.
+* From: address for email | The sender of the warning. Use an address that takes answers.
+* Also send email to | Somebody who gets a copy, such as you.
+* Domain for user addresses | What is put after the account to make the address, such as `example.com`.
+* Hard file limit | It can never be more files than this. Unlimited is right for most.
+* Soft file limit | More files than this are allowed only for a time, and the person is warned. Unlimited is right for most.
+
+@ raid
+* Monitoring enabled | Tells you when a disk fails. Without it you may not notice until a second one does.
+* Send notifications to | An address that you read, and one that is not on this server.
+* From address for notifications | The sender of the message.
+* Command to run when problems are detected | A program that is started then. Usually empty.
+* RAID level | **1** keeps the same on two disks, **5** and **6** stand the loss of one or two of several, **10** is fast and safe. **0** is fast but loses everything with one disk.
+* Parity partition | How the safety data is spread. Leave the default.
+* Include currently missing disk | Starts with one disk fewer, which you add later.
+* Member of spare group | Several arrays with the same name share their spare disks.
+* Force initialisation of RAID | Goes on even if there is data on the disks. **That data is lost.**
+* Layout | How the safety data is spread over the disks. Leave the default.
+* Chunk size | How much is written to one disk before the next has its turn. Leave the default.
+
+@ rbac
+* Long description ; Profile description ; Project description | A note that says what it is for.
+* Project name | A short name without spaces.
+* Allowed groups | Which groups may use the project.
+* Project pool | The set of processors that it runs on.
+* Username or role name | Who gets the rights.
+* Allowed password algorithms | How passwords may be scrambled. Newer ones are safer.
+
+@ samba
+* Unix users to convert | Which accounts of the server also get to use the shares.
+* Trust domain server users | Takes people from the Windows domain without asking further.
+* Disallow listing of users ; Disallow listing of groups | **Yes** is good in large domains, where the lists take long.
+* LDAP backend for account mapping | A directory in which the numbers of accounts are kept, so that several servers agree.
+* Cache getwd() calls | A little faster. **Yes** is right.
+* Lock directory | Where Samba notes who has a file open.
+* Allow raw reads ; Allow raw writes | Faster with old clients. Leave the default.
+* Overlapping read size ; Read prediction ; Maximum packet size | Fine tuning from slower days. Leave the default.
+* Path to smbrun | Only for very old versions.
+* Client time offset | For old clients that get the time wrong by some minutes.
+* Use encrypted passwords | **Yes**. Windows does not connect without it.
+* Change password chat | What Samba answers to the program that changes the password. The default fits your system.
+* Printcap file | Where the list of printers is. With CUPS it is `cups`.
+* Server aliases | Further names under which this server appears in the network.
+* Default service | The share that people get when they ask for one that does not exist. Better none.
+* Always show services | Shares that are shown even if they are not in the list otherwise.
+* Max reported disk size | Tells clients that the disk is smaller. Only for old programs.
+* Winpopup command | What happens with old Windows network messages.
+* Master browser priority | How strongly this server wants to keep the list of computers. Leave the default beside a Windows server.
+* Password server | The Windows server that checks passwords, in a domain.
+* Username ; Unix UID | The account of the server that belongs to this Windows user.
+* Real name ; Home directory ; Shell | Taken from the account of the server.
+* Read-only oplocks | Lets several clients keep a copy of a file they only read. Faster.
+* Use share modes ; Strict locking | Protects files that several people open. Leave the default.
+* Unix-DOS file name map | A list that changes file names for old clients. Usually empty.
+* Command to run on connect ; Command to run on disconnect ; Command to run on disconnect as root | A program that is started when somebody opens or leaves the share.
+* Default Case ; Short Preserve Case | Whether new names are written in small or capital letters. Leave the default, which keeps them as typed.
+* Save DOS hidden flag ; Save DOS system flag | Remembers these marks of Windows files.
+* Directories not to list | Folders that look empty from outside, such as `/proc`.
+* Allow use of Unix extensions | More features for Linux and Mac clients.
+* Force Unix file mode ; Force Unix directory mode | Rights that every new file or folder gets, such as `0664` so that the group can change it.
+* Share name | What people see in the network, such as `photos`. A `$` at the end hides it.
+* Directory to share | The folder on this server. Everything below it is shared too.
+* Automatically create directory | Makes the folder if it is not there.
+* Create with owner ; Create with group ; Create with permissions | What the new folder gets. People need rights here **and** in the share.
+* Available | **No** switches the share off without deleting it.
+* Share Comment | The text beside the name in the network.
+* Description | A note about the group for Windows.
+* Force postscript printing | Only if text comes out where pictures should.
+* Display queue command ; Delete job command ; Pause job command ; Unresume job command | How Samba tells the printer system. With CUPS leave the default.
+* Limit to possible list | Lets in only those who are named on this page.
+* Hosts to deny | Addresses that may not use the share.
+* Revalidate users | Asks for the password again for each share.
+* Rename the roaming profile when a Unix user is renamed | The Windows settings of that person move along.
+* Group SID or RID for new users | The number of the Windows group that they belong to.
+
+@ sendmail
+* Current configuration line ; Configuration line | One line of the file from which the settings are made. After a change it must be built again.
+* Mail delivery method | Which way messages take, such as `local` or `smtp`.
+* Operating system type | Must fit this server, because file locations depend on it.
+
+@ servers
+* Default system type | The system that new entries get if it cannot be found out.
+* Send email notification to | Who hears when a new server is found.
+* Send via SMTP server | The mail server for that message. The default is this one.
+* Register this system too | Puts this server in the list as well.
+* Real hostname | The name for the connection, if the server is listed under another one.
+* Server type | The system that runs there.
+* Username for remote server ; Password for remote server | A Webmin account on that server. Who can use this page can use it too, so give it only the rights it needs.
+* Username for new servers | The Webmin account that is tried on servers that are found.
+* Password for new servers | The password that is tried on servers that are found.
+
+@ spam
+* Port number | The default fits the kind of database.
+* LDAP server hostname | Name or address of the directory.
+* Base DN for users | Where in the tree the people are.
+* Attribute for SpamAssassin preferences ; Attribute for username | The names of these values in the directory.
+* Search depth | Only that place in the tree, or everything below it.
+* Action for messages classified as spam | **Move to a folder** is safest: you can look for good messages that were caught. What is deleted is gone.
+* Report attached to messages exceeding the spam threshold ; Report attached to spam messages when in terse mode | The text that is put into spam, to say why.
+* Number of Received: headers to check with RBL | How many of the servers on the way are looked up in lists of spammers.
+* Character sets in email that are not considered potential spam | Alphabets that you can read. Others count as a sign of spam.
+* Add DCC header to messages | Notes how often others have seen the same message.
+* Import addresses from file | A list with one address on each line.
+* Sort allowed addresses after import | Puts them in order, so that you find them.
+* Database type | The kind of database in which the settings of people are kept.
+* Database server hostname | Where the database is. `localhost` is this server.
+* Database name | The database with the settings.
+
+@ squid
+* Hours of the Day | From when until when the rule fits, by the clock of the server.
+* URL Protocols | For example `http` or `ftp`.
+* Request Methods | For example `GET` to fetch or `POST` to send.
+* Browser Regexp | A pattern for the name of the browser. Browsers can lie about it.
+* AS Numbers | Whole providers, by their number.
+* Refresh Time | How long an answer to this question is remembered.
+* External Auth Users ; RFC931 Users ; RFC931 Users Regexps | Names of people, as another service reports them.
+* Max Logon IPs per user | From how many addresses one name may be used at once.
+* Additional arguments | Is passed to the program as it is.
+* Proxy Server Port | The port of the proxy that the client came in by.
+* SNMP Community String | A kind of password for reading figures.
+* Request MIME Type ; Reply MIME Type | The kind of file that is sent or received, such as `video/mp4`.
+* Client ethernet addresses | The fixed numbers of network cards in the same network.
+* Program class | The outside program that decides.
+* Number of times an NTLM challenge can be re-used ; Lifetime of NTLM challenges | For old Windows sign-in. Leave the default.
+* Authentication program | The program that checks names and passwords.
+* Authenticate IP cache time | How long a name stays tied to an address.
+* Proxy only | Does not keep a copy of what comes from there.
+* Reject ICP queries ; ICP time-to-live ; Multicast responder ; No digest ; No NetDB exchange ; Closest only ; Host's cache digest URL ; Use HTCP instead of ICP | How the proxies talk with each other. Leave the default, unless the other side asks for it.
+* Round-robin cache | Takes turns between several proxies.
+* Cache weighting | A higher number makes this proxy the first choice.
+* Connection timeout for host | After so many seconds without a connection the next is tried.
+* Allow miss requests | Whether others may fetch through this proxy what it does not have.
+* Maximum concurrent connections | How many may be open to that proxy at once.
+* Force Host: header to | Changes the name of the website in what is asked. For a proxy in front of your own web server.
+* Treat host as origin server | It is the web server itself and not another proxy.
+* Connect using SSL | Encrypts the way to it.
+* Don't query for domains | Websites that this proxy is not asked for.
+* Perform RFC931 ident lookups for ACLs | Asks the client's computer who sits there. Slow, and few answer.
+* Headers to pass through | Which details of the browser websites get to see.
+* Pool number | Its place in the list. Rules refer to it.
+* Programs to start initially ; Minimum programs to run | How many wait ready. More only helps with many people.
+* Number of concurrent requests per program | How many questions one program can deal with at once.
+
+@ sshd
+* Only allow client hosts ; Deny client hosts | Which computers may connect, by name or address. A firewall does this better.
+* Silently diconnect disallowed clients | Ends the connection without saying why.
+* Keep idle connections ; Keep inactive clients | Sends a sign of life now and then, so that a quiet connection is not cut.
+* Compression level | 1 is fast, 9 is small. It helps only on slow lines.
+* Escape character | Begins a command to SSH itself. The default is `~`.
+* Number of connection attempts | How often it tries before it gives up.
+* Check IP addresses in known_hosts file | Also warns when a known server has a new address.
+* Try SSH protocols | Only **2**. Version 1 is not safe.
+* X11 display offset ; Full path to xauth program | For programs with windows over SSH. Leave the default.
+* Umask for SSH server | Which rights are taken away from new files.
+* Do minimal logging ; Do verbose logging | How much is written in the log. More helps when you look for a fault.
+* PID file | Where the server notes its process number. Leave it.
+* Listen on addresses | At which addresses of this server SSH answers. All of them is usual.
+* Idle timeout | Ends connections in which nothing has happened for so long.
+* Allow connection to forwarded ports | Whether other computers may use a tunnel that somebody opened. **No** is safer.
+* Reverse-validate client IP addresses | Looks up the name of who connects. **No** makes signing in faster.
+* Days before account expiry to warn user ; Days before password expiry to warn user | The warning comes at sign-in.
+* Notify user of new mail | Says at sign-in whether there is mail.
+* Allow RSA (SSH 1) authentication | **No**. It belongs to the old version that is not safe.
+* Check permissions on key files | **Yes**. Refuses keys that others could change.
+* Display /etc/motd at login | Shows the message of the day.
+* Ignore users' known_hosts files | Trusts only the list of the server.
+* Pre-login message file | A text that everybody sees before signing in, such as a legal notice.
+* Use challenge-response authentication | Needed for codes from the phone. Otherwise **No**, because passwords can get in this way too.
+* Allow login just by hosts.equiv and .rhosts | **No**. Anybody at a trusted computer could come in without a password.
+* Check hosts.equiv and .rhosts for RSA authentication | **No**. An old way that nobody should use now.
+* Ignore .rhosts files ; Ignore .rhosts files for root user | **Yes** is safe.
+* Deny users | These accounts cannot sign in. All others can.
+* Deny members of groups | Nobody in these groups can sign in. All others can.
+* Forward X11 connections | Shows programs with windows on your own screen. **No**, unless you need it and trust the other server.
+* Forward authentication agent | Lets you go on from there to a third server with your own key. **No**, unless you trust the other server.
+* System log facility | Which part of the system log the messages go to. Leave the default.
+* Logging level | How much is written. Leave the default, unless you look for a fault.
+* Server key size | Only for the very old version 1. Leave it.
+* Server key regeneration interval | Only for the very old version 1. Leave it.
+
+@ status
+* Show on dashboard | Whether this monitor is among those on the first page.
+* When to report | When you get a message: only when it changes, or each time it is down.
+* Template for messages | The words of the message. Make one under **Email templates**.
+* Module to monitor | Which part of Webmin is looked at.
+* If monitor comes up, run command ; If monitor times out, run command | A command as you would type it, for example to start something.
+* Run commands when | At once, or only after several failures in a row.
+* Run commands on | On this server, or on the one that is watched.
+* Send one email per service | **No** puts all changes into one message.
+* Email status report to | Use an address that is not on this server, because its mail may be down too.
+* SMTP server authentication | Name and password, if the other mail server asks for them.
+* Page status report to number ; Send SMS to | A telephone number, for messages by SMS.
+* Subject line for SMS messages | Short, because space is little. Some providers need a certain word here.
+* Send status to webhook | An address on the web that is called with the news, for example of a chat.
+* Email message ; Pager message | The words of the message. Names in `${}` are replaced, as the page shows.
+* Run monitor during hours | At which hours it looks. All of them, unless you do not want to be woken.
+* Run monitor on days | On which days it looks. All of them is best.
+
+@ syslog-ng
+* Log destination name ; Filter name | A short name. Rules refer to it.
+* Log full hostnames ; Use chained hostname format | How the sender is written in the log.
+* Check hostnames for valid characters ; Regular expression for bad hostnames | Protects against senders that write nonsense as their name.
+* Cache DNS lookups ; Size of DNS cache ; Cache DNS records for ; Cache failed DNS lookups for | Remembers names of computers, so that not every message asks again.
+* Default owner for log files ; Default group for log files ; Default owner for created directories ; Default group for created directories | Who new files and folders belong to. `root` and `adm` are usual.
+* Default permissions for created directories | `0750` keeps others out.
+* Time to wait before re-opening dead connections ; Time to wait before closing idle connections | In seconds. The defaults are right for most.
+* Time to wait between statistics messages | How often it writes about itself. `0` is never.
+* Number of messages to buffer | How many are collected before they are written. More is faster, but they are lost in a crash.
+* Log time messages were received | Uses the clock of this server and not that of the sender.
+* Maximum log message size | Longer ones are cut.
+* Replace control characters in filenames | **Yes** is safer, when file names come from messages.
+
+@ tcpwrappers
+* Except services | Services to which the rule does not apply.
+
+@ time
+* Change timezone to | Where the server is, or where you are. Planned jobs run by this time.
+* Timeserver hostnames or addresses | For example `pool.ntp.org`. Your server asks it for the right time.
+* Synchronize when Webmin starts ; Synchronize on schedule | Sets the clock by itself. On most systems a service such as chrony does this already.
+* Date ; Month ; Year ; Hour ; Minute ; Second | The new time. A large jump can confuse databases and planned jobs.
+
+@ updown
+* URLs to download | One address on each line. The server fetches them, not your computer.
+* Download to file or directory ; File or directory to upload to | Where it goes on the server.
+* Owned by user ; Owned by group | Who the files belong to. For a website choose the account of its domain.
+* Download mode | At once, or later at a time that you choose.
+* Send email when downloads are done ; Send email when uploads are done | Good for large files.
+* Files to upload | From your computer. Several are possible.
+* Extract archive or compressed files | Unpacks a `.zip` or `.tar.gz` after it has arrived.
+* File to download | A file on the server that you want on your computer.
+* Show safe files in browser | Opens pictures and texts in place of saving them.
+
+@ useradmin
+* Only update users file when batch is complete ; Only update groups file when batch is complete | Faster with long lists. If one line is wrong, look at what was done.
+* Create home directories for created users ; Copy files to home directories of created users | Makes the folder, and puts the usual first files into it.
+* Rename home directories of modified users | The folder follows the new name.
+* Change UID on files of modified users ; Change GID on files of modified users ; Change GID on files of modified groups | Without it, the files belong to the old number and are lost to the person.
+* Delete home directories of deleted users | **All their files are gone then.**
+* Passwords are already encrypted | **Yes** only if the list holds scrambled passwords from another server.
+* Batch data source | The list comes from a file on your computer, on the server, or from the box.
+* Create, modify or delete groups in other modules | Also changes what belongs to the group elsewhere.
+* Find users whose ; Find groups whose ; Search text | Which value to look at, and what should be in it.
+* Create home directory | **Yes** for a person. An account that only runs a program often needs none.
+* Copy template files to home directory | Puts the usual first files, such as `.bashrc`, into the new folder. **Yes** for a person.
+
+@ usermin
+* Log resolved hostnames | Writes names in place of addresses. Slower.
+* Log client IP address when behind proxy | Only with a proxy of your own in front. Otherwise visitors can fake their address.
+* Use combined log format (including referrer and user agent) | Also notes the browser and the page before.
+* Error log destination | Where errors are written.
+* Module to clone ; Cloned module name ; Assign to category | Makes a second copy of a module, with its own settings and place in the menu.
+* Operating system according to Usermin ; Internal OS code used by Usermin | Must fit this server. Correct it only after an upgrade of the system.
+* Prompt users with empty password to choose one at first login | Somebody who has none must set one before going on.
+* Automatically try appending domain name to usernames | So that people can sign in with the short name.
+* Create missing home directories after login ; Permissions for new directory | Makes the folder at the first sign-in. `0700` keeps others out.
+* Display titles as text | Text loads faster than pictures and is easier to read.
+* Display login and hostname | Where the name of the person and the server is shown.
+* Send feedback via ; Hostname in feedback From: address | How messages from people get to you.
+* Categorize modules | Sorts the menu into groups.
+* Display on the dashboard | What people see first.
+* Scheduled updating currently enabled ; Email update report to | Whether Usermin's modules are updated by themselves, and who hears of it.
+
+@ virtual-server
+* Limit to servers owned by reseller | Saves only the domains of these resellers.
+* Additional destination options | For example a new file for each day, and after how many days old ones are deleted.
+* Signed SSL certificate | The text that begins with `-----BEGIN CERTIFICATE-----`, from the company that made it.
+* Matching private key | The text that begins with `BEGIN PRIVATE KEY`. It must belong to this certificate. Never give it to anybody.
+* Private key password | Only if the key has one.
+* CA certificate | The certificates between yours and the company behind it. Without them some phones show a warning.
+* Request certificate for | The names that it is made for. Each must already point to this server.
+* SSL certificate provider | Who makes it. **Let's Encrypt** is free.
+* Automatically renew certificate | **Yes**. These certificates last only about three months.
+* Other domain names | Further names that the certificate is good for.
+* Domain to clone | It is copied with files, databases and mailboxes. The new one gets its own name.
+* Extra domains to sign for | Domains that are not in Virtualmin, but whose email leaves through this server.
+* DKIM private key in PEM format | The secret half, which signs. Keep it to yourself.
+* DKIM public key in PEM format ; DKIM DNS records for domains | The public half. It must be in the DNS of each domain.
+* External IPv6 address | The address that goes into DNS, if others reach the server by another one than it has itself.
+* S3 account key | The account at the storage provider.
+* Bucket access logging | Notes who read or changed something. The notes take space too.
+* Provider's website | Where you get the account and the keys.
+* Redirect alias domain to target | Sends visitors on to the main name. Good for search engines.
+* Disable if over limit bandwidth | Switches the domain off when it has used up its traffic. Visitors then see an error.
+* Virtualmin user types ; Virtual servers from template | For whom the link is shown.
+* ID with mail filtering provider | The number that the provider gave to this domain.
+* Enable mail client autoconfiguration | Thunderbird, Outlook and others then find the settings by themselves.
+* Dynamic update enabled ; Email IP update notifications to | For servers whose address changes: DNS is changed with it, and you hear of it.
+* Global settings to update | Also changes the default address of Virtualmin.
+* Database server type ; Connect to database server | Which kind it is, and where. Domains can keep their data on another server.
+* Send quota report to | Who gets the list of those that are nearly full.
+* Source for installer | From where the installer of the app comes.
+* Can install disabled web apps ; Can install disallowed versions | What you may do although it is not offered to domain owners.
+* New web apps are un-available by default | You then have to allow each new app first.
+* Web app and new version ; Servers to upgrade on | Which app is updated, and in which domains. Make a backup first.
+* Halt if any server's upgrade fails | Stops at the first problem, so that it does not happen everywhere.
+* Send available upgrade notifications ; Check for updates on servers ; Notification schedule ; Send notification ; Send upgrade notifications to | Who hears of new versions of apps, for which domains, and how often. Old apps are the most common way in for attackers.
+* Download web app updates ; Web apps to include | Fetches new installers between the versions of Virtualmin.
+* Shared IPv4 addresses for resellers ; Default shared IPv6 address ; Shared IPv6 addresses for any servers | Addresses that several domains use together.
+* Server host for spamc | The computer that checks for spam, if it is not this one.
+* Serial number ; License key | From your purchase of Virtualmin Professional.
+* Validate on schedule ; Send email report to ; Also check Virtualmin configuration ; Send email even if no problems are found | Checks the domains by itself, and who hears of it. Mail only for problems is enough.
+* Virtual servers to fix ; Also fix sub-servers | Where wrong rights of files are put right.
+* Virtual server to reset ; Features to reset | Makes the settings of these features anew, as in a fresh domain. Your own changes to them are lost.
+* Continue even if settings would be lost | **No** stops and tells you first. Leave it there.
+* Fully reset by turning features on and off | More thorough. **It can delete what is in the feature**, so make a backup.
+* Record type | **A** is an address, **AAAA** one of IPv6, **CNAME** another name, **MX** where email goes, and **TXT** text such as SPF.
+* Default cache time | How long others remember the answer. Lower it a day before you move a website.
+* Service name ; Service protocol | For example `_sip` and `tcp`, as the provider tells you.
+* Virtualmin account ID | A name for this account within Virtualmin.
+* S3-compatible service | Amazon, or another provider that works the same way. Those need their own address.
+* DNSSEC public key ; DNSSEC private key | The first is public. The second signs your records and must stay here.
+* Owned by server owner | The domain to which this one belongs. It shares the account and the limits.
+* Group for users | The group that the mailboxes of the domain belong to.
+* Prefix for mail usernames | Is put before or after names, so that `info` can exist in several domains.
+* Create Webmin login to manage server ; Create Webmin user | Lets the owner sign in here and look after the domain.
+* IP address used by Apache and DNS | The address that the website has now.
+* IP address is unique to domain | **Yes** only if no other domain uses it.
+* MySQL database names ; PostgreSQL database names ; Databases for server to own | Databases that exist and from now on belong to this domain. They are saved and deleted with it.
+* MySQL username | The account that the website uses for them.
+* Current MySQL host ; New MySQL host | Where the databases are now, and where they move to.
+* Web app to install ; Version number | Take the newest version, unless a plugin needs another.
+* Template for parent domains ; Template for sub-domains | The set of settings that new domains begin with.
+* Owned by reseller | The reseller who looks after the domain.
+* Primary email address | Whether each account has an address with its own name.
+* Batch field separator | What stands between the values in a line of your list.
+* Passwords are already encrypted | **Yes** only if the list comes from another server with scrambled passwords.
+* New server's IPv4 address ; New server's IPv6 address ; New IPv6 address | The address that the domain gets here. DNS must follow.
+* Contact email address | Where messages about the domain go.
+* Server to move | The domain that gets another owner.
+* Current web ports ; Port for use in HTTP URLs ; Port for use in HTTPS URLs | `80` and `443`, unless something in front of the server uses others.
+* Rate limiting enabled | Limits how much email each domain may send. Protects you when a website is broken into and sends spam.
+* Old domain name ; International domain name | The name as it is now, and as it is written with special letters.
+* Initial password for web app | The first password of its administrator. Change it after signing in.
+* Domain to transfer | It is copied to the other server.
+* Password for destination system | The root password there, unless it lets this server in with a key.
+* Replicating to remote system | Keeps both, so that the copy can be renewed. Without it, the domain is moved.
+* API password | The password that the program signs in with. Use it for this program only.
+* Login for service | Your account at the service.
+* Password for service | The password of your account at the service.
+* Login with username | An administrator of that database server.
+* Login with password | The password of that administrator.
+* S3 access key | The public half of the key. You make it on the website of the service.
+* S3 secret key | The secret half of the key. The service shows it only once, so copy it at once.
+* Template for new server | The settings that the domain begins with here.
+* Plan for new server | How much space, traffic and how many mailboxes it may use here.
+* Username for server | The account that you were given for that server.
+* Password for server | The password of that account.
+
+@ virtualmin-awstats
+* Lookup IP addresses in logs | Shows names and countries of visitors, but takes much longer.
+* Allow full year view | The report of a whole year. It can take long with many visitors.
+* Client hosts to exclude | Addresses that are not counted, such as your own.
+* Client user agents to exclude | Browsers or robots that are not counted.
+* URL paths to exclude | Pages that are not counted, such as `/wp-admin`.
+* File extensions to exclude | Kinds of files that are not counted, such as `css` and `js`.
+* HTTP codes to include | Which answers count as a visit. `200` and `304` are usual.
+* Use framed reports UI | The classic report in two parts. Meridian's own report does not need it.
+
+@ webalizer
+* Report title prefix | Stands before the name of the website at the top.
+* Directory index pages | File names that count as the first page, such as `index.php`.
+* Report times in GMT | **No** uses the time of the server.
+* Handle out-of-order log entries | Counts lines that are not in order. **Yes** if several logs were joined.
+* Webalizer history file ; Webalizer DNS cache file | Where it keeps the last months and the names it looked up.
+* Table rows and visibility ; Generate pages listing all | How long the tables are, and whether there is a page with everything.
+* All logfiles in report | The files that are read.
+* Log file type | How a line is built. That of your web server is usually found.
+* Always re-process log files | Reads everything again each time. Slower, and what is deleted is no longer counted.
+* Report options | The settings for this report, or those for all.
+
+@ webmin
+* Allowed IP addresses | Who may open Webmin at all. **Put your own address in first**, or you lock yourself out.
+* Also check TCP-wrappers hosts.allow and hosts.deny files | The two files must let the address in too.
+* Maximum age of temporary files | Older ones are deleted. A week is good.
+* Per-module temporary directories | Another folder for single modules, for example on a larger disk.
+* Text files to pre-cache | Uses more memory and is a little faster.
+* Umask for new files and directories | Which rights are taken away from files that Webmin makes.
+* Allow modification of immutable files | Lets Webmin change files that are locked with `chattr`.
+* Network buffer size in bytes ; Network buffer size for downloads in bytes | Leave the default.
+* CPU priority for scheduled jobs ; IO class for scheduled jobs ; IO priority for scheduled jobs | How far planned jobs stand back, so that websites stay fast while a backup runs.
+* Extra HTTP headers | Is sent with each page. One on each line, such as `Name: value`.
+* Save config files sorted by its keys | Easier to compare. It changes nothing else.
+* Listen on IPs and ports | Where Webmin answers. The default is port `10000`. Open a new port in the firewall **before** you change it.
+* WebSockets connection base port number ; Hostname for WebSocket connections | For the terminal in the browser. Leave the default.
+* Listen for broadcasts on UDP port | Lets other Webmin servers find this one. Switch it off if you have only one.
+* Reverse-resolve connected IP address | Looks up names of visitors. **No** is faster.
+* Maximum total concurrent connections ; Maximum concurrent connections per IP ; Maximum concurrent connections per network | Protects against too many requests at once. One page can use several.
+* Maximum Webmin process lifetime | Ends requests that run longer. Long backups in the browser need time.
+* Domain name ; Email address ; Department ; Organization ; State | Is written in the certificate. For your own use most of it can stay empty.
+* Country code | Two capital letters, such as `US`, `GB` or `DE`.
+* SSL key size | `2048` is enough, `4096` is a little slower.
+* Debug log enabled ; Debugging log file ; Maximum size for log file ; Script types to debug | Notes in detail what Webmin does. Only for finding a fault, and switch it off afterwards.
+* Additional certificate files for chained certificates | The certificates between yours and the company behind it.
+* Files for Webmin to lock | Prevents two people from changing the same file at once. All is right.
+* Log resolved hostnames | Writes names in place of addresses. Slower.
+* Log client IP address when behind proxy | Only with a proxy of your own in front. Otherwise visitors can fake their address.
+* Use combined log format (including referrer and user agent) | Also notes the browser and the page before.
+* Error log destination | Where errors are written.
+* Users to log Webmin actions for ; Modules to log Webmin actions in | All is best. You then see who changed what.
+* Include Webmin logins and logouts in actions log | Shows who signed in, and when.
+* Log scheduled functions | Also notes what Webmin does by itself. That becomes a lot.
+* Record all modified files before actions, for rollbacks | Lets you undo a change later. It needs some space, and it is worth it.
+* Permissions for log files | `0600` keeps others out.
+* Also log Webmin actions to syslog | Puts a copy in the log of the system.
+* Force use of HTTP authentication | An old way to sign in for phones. **No**.
+* Additional user agents for mobile browsers ; URL hostname prefixes for mobile browsers | How phones are told apart. Meridian fits every screen without it.
+* Ignore dependencies | Installs a module even if something that it needs is missing. It may then not work.
+* Check signature file for downloaded modules | **Yes** makes sure that nobody has changed it.
+* Module to clone ; Cloned module name ; Assign to category | Makes a second copy of a module with its own settings, for example for a second web server.
+* Reset configuration to default | The copy starts with fresh settings.
+* Modules to export ; Themes to export ; Export to | Packs it into a file for another Webmin.
+* Operating system according to Webmin ; Internal OS code used by Webmin ; Detected operating system | Must agree. If they do not after an upgrade of the system, let Webmin correct it.
+* OS maintenance and security support ; OS extended security maintenance ; OS EOL countdown notification | Until when your system gets security updates, and how early you are reminded. After that you should move to a newer one.
+* Library search path ; Extra Perl library paths | Where Webmin looks for programs' parts. Leave it.
+* FTP proxy | The proxy for old addresses with `ftp://`.
+* Username for proxy ; Password for proxy | Only if the proxy asks for them.
+* Source IP address for HTTP connections | From which address of this server Webmin asks others.
+* Try direct request if proxy is down | Goes without it then.
+* Cache downloaded files ; Maximum time to cache files ; Do caching in modules | Keeps lists that were fetched, so that pages open faster.
+* Local mail server | The program on this server that sends mail.
+* SMTP server authentication ; SMTP authentication method | Name and password, if the other mail server asks for them. The default method is right.
+* Default destination address for notifications | Where Webmin's messages go if nothing else is said. Use one that you read.
+* Webmin URL for use in email | The address in links, as you type it yourself.
+* Send message to ; Message subject ; Message contents | A test message, to see whether mail works.
+* Password recovery throttling ; Password reset link expiry | Limits how often a link for a new password is sent, and how long it works. Short is safer.
+* Enable remote password change API | Lets other programs change passwords. **No**, unless you need it.
+* Log failures to syslog | **Yes**. Fail2Ban can then lock out who guesses passwords.
+* Authentication type | A page to sign in, or the plain box of the browser. The page is safer and needed for two-factor sign-in.
+* Authentication options | How long a session lasts, and whether it stays when the browser is closed.
+* Pre-login banner | A text that must be read before signing in, such as a legal notice.
+* Local authentication | Signs you in without a password on the server itself. Not with several accounts there.
+* Password source ; Password options | Where passwords of server accounts are checked. **PAM** is right for most.
+* Expired password change ; Password expiry policy | What happens to accounts whose password is too old. Asking for a new one is friendlier than refusing.
+* External squid-style authentication program | A program of your own that checks passwords. Usually empty.
+* Webmin password hashing format | How passwords are scrambled. Take the strongest that is offered.
+* Enforce SSL | Browsers then use only the encrypted address. Switch it on when your certificate is right.
+* SSL protocol version | Refuse the old ones. `TLS 1.2` and later are good.
+* Allow compressed SSL connections | **No** is safer.
+* Force use of server-defined cipher order | The server chooses the encryption. **Yes** is good.
+* Write key to file ; Write CSR to file | Where the new file goes. Nobody else should be able to read the key.
+* Use new key immediately | Webmin starts to use it at once. Your browser then warns until you accept it.
+* Private key text ; Certificate text ; Chained certificate text | Paste it with the lines `BEGIN` and `END`. The key must belong to the certificate.
+* Hostnames or IP addresses for certificate | The names by which you open Webmin.
+* Validation method | How Let's Encrypt checks that the name is yours: by a file on the website, or by a record in DNS.
+* Copy new key and certificate to Webmin | Uses them for this panel too.
+* Provider server | The real one, or one for tests whose certificates browsers do not trust.
+* Number of columns ; Default category | How the old first page looks. Meridian has its own.
+* Categorize modules | Sorts the menu into groups.
+* Show version, hostname and OS in title | Before signing in too? **No** tells strangers less.
+* Collect CPU temperatures and fans speed ; Units for temperatures | Shows them on the dashboard, if the hardware reports them. Rented servers usually do not.
+* Install from | A file on your computer, on the server, or an address on the web.
+* Display login and hostname (for non-framed themes) ; Hostname to display in Webmin ; Prepend username to page titles | What stands in the title of the page. Useful if you look after several servers.
+* Allow sending of feedback | Shows a link for messages about Webmin.
+* Help window width ; Help window height | For the old help in its own window.
+* Upgrade modules from ; Module update options ; Login to update server | From where modules are updated, and what is done with those that are not installed. The default is right.
+* Client-side cache time for static files ; Client-side cache times based on URL path | How long browsers keep pictures and styles. Longer makes pages faster.
+* Internal redirect URL overrides ; URL format for redirects | For a proxy in front of Webmin, if you are sent to a wrong address after signing in.
+* Show Perl errors in browser | Helps with a fault, but also tells strangers more. **No** in normal times.
+* Make password available to Usermin programs | Some modules need it to open the mailbox. Otherwise **No**.
+* List directories without an index file | **No**.
+* Parameters ; Run at | What is passed on, and when it runs.
+* Private key file | The secret half of the certificate. Only root should be able to read it.
+* Certificate file | The certificate that browsers are shown. It must belong to the key above.
+
+@ webminlog
+* Actions by Webmin users ; For actions by users | Only what these people did.
+* Actions in module ; For actions in modules | Only what was done in this part of Webmin.
+* Actions on dates | The period to look at. A short one is found faster.
+* Action description contains | A word from the list, such as the name of a domain.
+* Actions that modified file ; File change or command run | Finds who changed a certain file or ran a certain command.
+* Source Webmin server | Other servers whose actions are noted here.
+* Show full action descriptions | More detail in each line.
+* Send email for Webmin actions ; Send email to | A message for each change. Useful if several people look after the server.
+* Include username in email subject ; Include action in email subject | So that you can sort the messages.
+
+@ zones
+* Inherit packages from global zone | Shares the programs of the main system. It saves much space.
+* Additional package directories | Further folders that are shared.
+* Initial hostname ; Initial time zone ; Initial language locale ; Terminal type for console | What the new zone begins with.
+* Initial name service ; DNS or NIS domain name ; DNS or NIS name servers | How it finds the names of other computers.
+* Default router | The way to other networks.
+
+@ htaccess-htpasswd
+* Enabled | **No** keeps the entry in the file but does not count it.
+* Add user when Unix user is created ; Update user when Unix user is ; Delete user when Unix user is | Keeps this list the same as the accounts of the server, when they are changed in Webmin.
+
+@ sqlite
+* Current name | The name that the column has now.
+* New name | Programs that ask for the old name stop working.
+* Column name | A short name without spaces, such as `created`.
+* Type | What the column holds, such as `TEXT` or `INTEGER`.
+
+@ cluster-cron
+* Execute cron job as | The account that the command runs as. It must exist on each of the servers.
+* Command | What is run, as you would type it.
+* Input to command | Text that the program reads as if it was typed. Usually empty.
+
+@ cluster-useradmin
+* Expiry date | From this day on the account cannot sign in. Empty means never.
+* Minimum days | How long a new password must be kept before it can be changed again.
+* Maximum days | After so many days the password must be changed.
+* Warning days | How many days before that the person is warned.
+* Inactive days | How many days after that the account is locked.
+* Primary group | The group that new files of this person belong to.
+* Secondary groups | Further groups, whose files the person may use too.
+* Copy template files to home directory | Puts the usual first files, such as `.bashrc`, into the new folder.
+
+@ phpini
+* Allow use of cookies for session tracking | **Yes**. Websites remember in this way who has signed in.
+* Flush output after every write | **No**. It makes pages slow.
+* SMTP port on server | Only for PHP on Windows. On Linux, PHP uses the mail server of this system.
+* Maximum persistent connections | How many connections to the database are kept open for later. Unlimited is usual.
+* Maximum total connections | How many connections to the database there may be at once. Unlimited is usual.
+* MySQL connection timeout | After so many seconds without an answer from the database it gives up.
+* Default MySQL server host ; Default MySQL server port | Is used when a website does not say where its database is. Leave the default.
+* Automatically re-establish persistent connections | Connects again when a kept connection was lost.
+* Ignore repeated errors | Writes the same error only once in a row. It keeps the log small.
+* Ignore source when checking for repeats | Counts an error as the same, even if it comes from another file.
+* Error types to display | Which errors are noted. For a live website, leave out notices and warnings about old functions.
+* Maximum size of logged errors | Longer messages are cut. Leave the default.
+
+@ mount
+* Server Name ; Server Address | The computer whose folder is used, by name or address.
+* Login Name ; Login Password | An account on that computer. The password is kept on this server.
+* User files are owned by ; Group files are owned by | To which account and group of this server the files seem to belong.
+* Client Name | The name by which this server introduces itself there. Leave it automatic.
+
+@ iscsi-client iscsi-target iscsi-tgtd
+* Maximum receive segment length ; Maximum transmit segment length ; Maximum client burst size ; Maximum client unsolicited data size | How much is sent at once. Leave the defaults, unless a guide for your hardware says otherwise.
+* Time to wait for login ; Time to wait for logout | How many seconds signing in or out may take.
+* Time to wait before pinging ; Time to wait for ping before failing | How often it checks that the other side is there, and how long it waits for the answer.
+* Time to wait for abort response before failing ; Time to wait for logical unit response before failing ; Time to wait for target response before failing | How many seconds it waits before it takes the disk for lost. Leave the defaults.
+* Device to share 1 | The disk, volume or file that others get to use. Nothing on this server may use it at the same time.

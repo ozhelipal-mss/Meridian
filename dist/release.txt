@@ -1,11 +1,16 @@
 Meridian release
 product=meridian
-version=26.90-16
+version=26.90-17
 date=December 30, 2026
 webmin=2.690
 file=meridian.wbt.gz
-size=5956297
-sha256=54ce97d5ed5ee9cf0ec84885c38f2937f6c289acc0ca0af019aee3f0d3f22bde
+size=5995089
+sha256=9d24e95fadf180b250e4079fa2c9b39a32242ea5a6428734a0bbcfed2967090d
+# 26.90-17 | December 30, 2026
+* Add help right beside the fields. A small "?" after the name of a field opens a note that says only what that field is for and what to put there
+* Add about 1,500 explanations of single fields to the guides
+* Show Webmin's own notes on fields in the same place, below that explanation
+* Add a switch at the end of the Help panel to hide the marks
 # 26.90-16 | December 30, 2026
 * Add Domain Health, a check of each domain as others see it: the name, the website, the certificate, the email records (MX, SPF, DKIM and DMARC), the reverse name of the server, and the backup
 * Say for each problem what it means and what to do, with the DNS record written out to copy
@@ -50,18 +55,12 @@ sha256=54ce97d5ed5ee9cf0ec84885c38f2937f6c289acc0ca0af019aee3f0d3f22bde
 * Fix File Manager's tabs covering the head of the list
 * Improve speed: the browser needs less than half the time for pages of tiles, and about 15 to 35% less for others
 * Shorten the animations that play when a page opens
-# 26.90-5 | December 29, 2026
-* Fix the side menu not scrolling when it is taller than the window, which left its lower entries out of reach
-* Fix Page Up, Page Down, Home, End, Space and the arrow keys not scrolling the page
-* Fix the mouse wheel doing nothing over the top bar and the edges of the page
-* Fix the _Back_ button losing your place on the page
-* Fix long lists in the AWStats report holding on to the wheel, and their _Find_ box losing the cursor after one letter
 -----BEGIN SIGNATURE-----
-dJl+f/pD/1ND3BTZ+w+/IqHY848xIasOr1qBF4lPmQhRxVlrCZ13u3rwDAdprsbG0ad7TmATwNTg
-bQNbqkoL2016jMtlB1XtQElbiPGfka403OjUmE6aXcGA5SLv3OE42cyEZe0ti4GuqR9Iiblo7Fnj
-75X1HIThyNIV4XzL1tOVenNRgarG7ewee4yXwhhO+PkTHTwzx4Z+ve91T9Vss0ijy+dTfPaOoaRb
-VlKnFYZCNeRRDcALZbIlbSPV7ftweMGAEBQePiAShPmRCuEpYnQOYypd0igVr2W0ao4ern4kyF3j
-IkwbXxEvZcPWxHJrhm8KStsFqYH6X+imyO2lGw9ADV9wXLh7eZSKy1h9+aeYvzLyP9rzCEYfc49H
-KgB2jGDBbLw5ew/cX+2mEr8adH7+VE/ZNd8iJHGKTDoOwkWhYZ+To7mfoRuEyL3WnFLtmYI9r3yT
-/fgI5kSot+p4qIAu0sPfaF/TByWlF3Mjcw4low15PZJn+tRv9a1o5d79
+I9aescsEXWd9g6vdNwlWkovyMJKlmUmARaBNllY2GctfeaybZClgnce0HA/Yr/tBb+fHMXDNd/ZM
+0FB2CusH535/mgMS+Tm/bb+GuBHALLoNXvR8YTCY7owTYilDJBPaJhsctOAZauW4kg9lbOSA6v9n
+cSIbXabkZB/Jb3C4pteAOKaKriLAeVy/zN6GoRTADZcu5tx8ZdCbpzaY6dyIvwSiO3NF8o7AB679
+NinmgdueCYYLUPPbAQYB17LfaMxD4rOQzJ/b3xRYwO7hNyOx+aNTQshRKC16u1ksPb7N1LT+1xfm
+TeM6cxEjzxkKBqz57561kg+pKSCk++wRFO2iTils5LmtCwfCnXeIvqeeUZhC+ceJRLLMWfztdQLj
+bYJZPiSHWmeXgX/MKf2aO6k13bz7Q9VFwjqd1gKKV3AtT5d/ErKvQSVzQcCfU6JPcj+UpRhVk6Bx
+SKuJ/2s/XU38P8kJYaclsoH5EJHwYFVxAkIXwVLvqQt/wEX+htEoSdCN
 -----END SIGNATURE-----

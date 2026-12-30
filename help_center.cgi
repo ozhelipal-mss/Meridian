@@ -19,6 +19,7 @@ foreach my $k (keys %in) { $in{$k} =~ s/\0.*$//s; }
 
 if ($in{'format'} && $in{'format'} eq 'json') {
 	my $rv = defined($in{'page'}) ? &help_for_page($in{'page'}) :
+		 defined($in{'fields'}) ? &help_for_fields($in{'fields'}) :
 		 defined($in{'mod'}) ? &help_for_module($in{'mod'}) :
 		 defined($in{'q'}) ? &help_search(substr($in{'q'}, 0, 200)) :
 		 { 'tasks' => [ map { &help_guide_out($_) } &help_tasks() ],

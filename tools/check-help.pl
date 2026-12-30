@@ -24,6 +24,17 @@ foreach my $m (sort keys %$all) {
 	if ($w < 60 || !@{$g->{'terms'}} || !@{$g->{'jobs'}}) { print "THIN $m ($w words)\n"; $bad++; }
 	}
 foreach my $i (glob("$W/*/module.info")) { my ($m) = $i =~ /([^\/]+)\/module\.info$/; if (!$has{$m}) { print "NO GUIDE $m\n"; $bad++; } }
+# The texts for the "?" beside fields: a module that exists, one text for each name
+my (%own, $names); open(my $ff, "<", "$T/extensions/help/fields.txt"); <$ff>;
+while(<$ff>) {
+	if (/^\@ (.+)/) { $own{$_} = 1 foreach (split(' ', $1)); }
+	elsif (/\S/ && !/^\* \S.* \| \S.*[.*]$/) { print "HALF A LINE fields.txt:$. $_"; $bad++; }
+	}
+foreach my $m (sort keys %own) {
+	if ($m ne '_' && !-d "$W/$m") { print "NO MODULE $m in fields.txt\n"; $bad++; }
+	my %n; foreach my $x (map { @{$_->[0]} } &help_fields($m)) { $names++; if ($n{lc($x)}++) { print "TWICE fields.txt $m: $x\n"; $bad++; } }
+	}
+print "$names fields\n";
 open(my $dh, "<", "$T/extensions/help/docs.txt");
 while(<$dh>) {
 	next if (/^#/); my ($m, $f) = /^([\w\-]+)(?:\/([\w\-]+\.cgi))? [wv]:\S*$/;

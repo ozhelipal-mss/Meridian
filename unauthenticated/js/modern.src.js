@@ -979,6 +979,26 @@
     const el = $1('#m-help-center:not([data-m])');
     if (el) { el.dataset.m = '1'; help((x) => x.center(el)); }
   }
+  /* A "?" beside the fields. It waits until the page is shown and the browser is idle */
+  let markSoon = 0;
+  function marks() {
+    if (markSoon || !$1('#content td.col_label:not([data-m-q])')) return;
+    const idle = window.requestIdleCallback || ((f) => setTimeout(f, 200));
+    markSoon = setTimeout(() => idle(() => {
+      markSoon = 0;
+      for (const c of $$('#content td.col_label:not([data-m-q])')) {
+        const v = c.nextElementSibling;
+        if (!$1('a[href*="/help.cgi/"]', c) && !(v && $1('input:not([type=hidden]), select, textarea, [contenteditable]', v))) c.dataset.mQ = '1';
+      }
+      if ($1('#content td.col_label:not([data-m-q])')) help((x) => x.marks());
+    }, { timeout: 1500 }), 150);
+  }
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest && e.target.closest('.m-q, #content a[href*="/help.cgi/"]');
+    if (!a || !own || e.button || a.closest('#m-help-center')) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    help((x) => x.field(a));
+  }, true);
   /* The health check of the domains */
   function healthPage() {
     const el = $1('#m-health:not([data-m])');
@@ -1083,7 +1103,7 @@
   const seen = new MutationObserver(refresh);
   function refresh() {
     if (due) return;
-    due = requestAnimationFrame(() => { due = 0; try { pageHead(); tiles(); tables(); fitSoon(); stats(); helpCenter(); updatePage(); healthPage(); schedules(); dates(); clocks(); forms(); syncBar(); dashboard(); } catch (e) { console.warn('Meridian:', e); } });
+    due = requestAnimationFrame(() => { due = 0; try { pageHead(); tiles(); tables(); fitSoon(); stats(); helpCenter(); updatePage(); healthPage(); schedules(); dates(); clocks(); forms(); marks(); syncBar(); dashboard(); } catch (e) { console.warn('Meridian:', e); } });
   }
   function start() {
     if (!$1('#sidebar') || !$1('#content')) return;

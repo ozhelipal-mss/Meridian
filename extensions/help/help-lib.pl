@@ -26,6 +26,8 @@
 # The files more-*.txt add to modules that the other files describe, and
 # docs.txt names the official documentation, and
 # pages-*.txt say more about their pages: a new first text replaces the old one.
+# fields.txt explains single fields of all modules, for the "?" beside them. There
+# "@ _" is for every module, and "a ; b | text" says the same of several names.
 # Text may hold **bold**, `code` and [links](/module/page.cgi).
 #
 use strict;
@@ -335,6 +337,40 @@ if ($of ne '_') {
 	$rv{'topics'} = scalar(@{$rv{'topics'}});
 	}
 return \%rv;
+}
+
+# help_fields(module)
+# What fields.txt says about the fields of a module : ( [ [ names ], text ] )
+sub help_fields
+{
+my ($m) = @_;
+my ($on, @rv);
+open(my $fh, "<", "$ENV{'THEME_ROOT'}/extensions/help/fields.txt") || return ( );
+while(my $l = <$fh>) {
+	if ($l =~ /^\@\s*(.*\S)/) { $on = grep { $_ eq $m } split(/\s+/, $1); }
+	elsif ($on && $l =~ /^\*\s*(.+?)\s+\|\s+(.*\S)/) { push(@rv, [ [ split(/\s+;\s+/, $1) ], $2 ]); }
+	}
+close($fh);
+return @rv;
+}
+
+# help_for_fields(path)
+# What is known about the fields of a page, the best first : { fields => [ [ names, text, kind ] ] }
+# The kind is p for the page's own guide, m for its module, and a for any module.
+sub help_for_fields
+{
+my ($path) = @_;
+my ($m, $file, $q) = &help_where($path);
+return { 'error' => 1 } if ($m ne '_' && !&help_can($m));
+my ($mods) = &help_all_guides();
+my $page = &help_page_guide($m, $file, $q);
+my @rv = map { [ [ $_->[0] ], $_->[1], 'p' ] } $page ? @{$page->{'terms'}} : ( );
+if ($m ne '_') {
+	push(@rv, map { [ @$_, 'm' ] } &help_fields($m));
+	push(@rv, map { [ [ $_->[0] ], $_->[1], 'm' ] } @{$mods->{$m}->{'terms'}}) if ($mods->{$m});
+	push(@rv, map { [ @$_, 'a' ] } &help_fields('_'));
+	}
+return { 'fields' => [ map { [ $_->[0], &help_line($_->[1]), $_->[2] ] } @rv ] };
 }
 
 # help_for_module(module)
