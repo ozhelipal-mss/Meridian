@@ -1,4 +1,7 @@
 ## Changelog
+#### Version 26.90-10 (December 30, 2026)
+* Fix long names in the list of favorites, which ran out of the card: each now shows a short name, its place below it and the icon of its module
+
 #### Version 26.90-9 (December 30, 2026)
 * Add real depth to the help: for every module, common jobs in numbered steps, the words on the page explained, and what to do when something goes wrong
 * Add each of those jobs to the search of the _Help Center_

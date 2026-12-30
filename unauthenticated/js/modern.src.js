@@ -941,6 +941,33 @@
     }
   }
 
+  /* ---------- Favorites: a clear name, with the place below it ----------
+     The stored names are long, such as "domain - File Manager [/a/long/path]". The
+     theme reads them back from the list when it saves, so the text itself stays as
+     it is and only what is shown differs */
+  function favoriteName(full) {
+    let t = full.replace(/^[^\p{L}\p{N}!/]+/u, '').trim(), path = '', of = '', m;
+    if ((m = /^(.*?)\s*\[(\/[^\]]*)\]$/.exec(t))) { t = m[1]; path = m[2]; }
+    if ((m = /^([^\s]+\.[^\s]+) - (.+)$/.exec(t))) { of = m[1]; t = m[2]; }
+    if (t.includes(' ⇾ ')) { const p = t.split(' ⇾ '); t = p.pop(); if (!of) of = p.join(' · '); }
+    t = t.replace(/^Dashboard: (?=.)/, '');
+    if (path) {
+      const parts = path.split('/').filter(Boolean), at = of ? parts.lastIndexOf(of) : -1;
+      path = at >= 0 ? parts.slice(at + 1).join('/') : parts.length > 3 ? '…/' + parts.slice(-2).join('/') : path;
+    }
+    return [t || full, [of, path].filter(Boolean).join(' · ')];
+  }
+  function favorites() {
+    for (const a of $$('.favorites-menu li:not(.exclude) > a')) {
+      const s = $1('.f__c', a), full = s && s.textContent.replace(/\s+/g, ' ').trim();
+      if (!full || s.dataset.mFull === full) continue;
+      const [name, place] = favoriteName(full), i = $1('i[data-product]', a);
+      const mod = /^\/([\w-]+)\//.exec(a.pathname.slice((document.documentElement.dataset.webprefix || '').length));
+      s.dataset.mFull = a.title = full; s.dataset.mName = name; s.dataset.mPlace = place;
+      if (i && mod) { i.classList.add('m-chip'); i.dataset.mod = a.dataset.mMod = mod[1]; }
+    }
+  }
+
   /* ---------- Start, and keep up with in-app navigation ---------- */
   let due = 0;
   const seen = new MutationObserver(refresh);
@@ -952,6 +979,8 @@
     if (!$1('#sidebar') || !$1('#content')) return;
     buildBar();
     refresh();
+    const kept = $1('.favorites-menu-content');
+    if (kept) { favorites(); new MutationObserver(favorites).observe(kept, { childList: true, subtree: true }); }
     /* The cross in the list of favorites empties the star of the open page, whichever page was removed */
     document.addEventListener('click', (e) => {
       if (e.target.closest && e.target.closest('.favorites-menu li small')) setTimeout(() => { try { plugins.favorites.detect(); } catch (x) { /* No favorites here */ } }, 350);
