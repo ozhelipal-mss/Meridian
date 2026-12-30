@@ -17,6 +17,15 @@
 + Most of it is a few minutes old. After putting something right, use the round arrow beside **System Information** to look again.
 ! It cannot see everything. It does not test whether a backup can be restored, or whether a website shows the right page.
 
+# update | Update Meridian | download | webmin
+= When there is a newer version of this theme, the dashboard says so. You can read what changes and install it with one click.
++ Open [Meridian Updates](/meridian_updates.cgi), or press `Ctrl+K` and type `updates`.
++ Read **What changes**, then press **Update**. It usually takes a few seconds, and the page loads again by itself.
++ If something looks wrong afterwards, press **Install** under **Go back** on the same page. The version you had before was kept.
++ To stop the daily look for new versions, untick it at the end of that page. **Check now** still works.
+! This updates only the theme. Webmin and Virtualmin themselves, and the software of the server, are updated in [Software Package Updates](/package-updates/).
+! If Usermin uses Meridian too, that is a separate copy. Install the file there as well.
+
 # favorites | Keep pages as favorites | star
 = Pages that you open often can be kept in a list of your own.
 + Open the page, and click the **star** beside its title. It turns gold.

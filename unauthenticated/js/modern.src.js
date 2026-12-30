@@ -115,7 +115,7 @@
       parts.push(text(active));
     } else if (document.body.classList.contains('dashboard')) parts.push(text($1('label[for=open_dashboard]')));
     else parts.push(text($1('#content [data-main_title]')));
-    if ($1('#m-help-center')) parts = [text($1('#content [data-main_title]'))];
+    if ($1('#m-help-center, #m-updates')) parts = [text($1('#content [data-main_title]'))];
     parts = parts.filter(Boolean);
     const next = parts.join('\u0000');
     if (crumbs.dataset.v !== next) {
@@ -153,6 +153,7 @@
     if (dash) out.unshift({ name: text($1('label[for=open_dashboard]')), group: '', run: () => dash.click(), icon: 'dash' });
     out.push({ name: 'Help for this page', group: '', run: () => help((x) => x.toggle()), icon: 'help' },
       { name: 'Help Center', group: '', run: () => window.get_pjax_content((root.dataset.webprefix || '') + '/help_center.cgi'), icon: 'help' });
+    if (mayUpdate || $1('#sidebar a[href*="/webmin/"]')) out.push({ name: 'Meridian Updates', group: '', run: () => window.get_pjax_content((root.dataset.webprefix || '') + '/meridian_updates.cgi') });
     for (const name of ['dark', 'terminal', 'favorites', 'options', 'user', 'logout']) {
       const c = controls[name]();
       const holder = c && c.closest('.user-link');
@@ -383,6 +384,33 @@
     };
     hero.after(card);
     ask();
+    newVersion(card);
+  }
+
+  /* A newer Meridian gets a line of its own, because it is not a problem. The server is
+     asked first, and it asks GitHub at most once a day */
+  let mayUpdate = false;
+  async function newVersion(card) {
+    const url = (root.dataset.webprefix || '') + '/meridian_updates.cgi', KEY = 'update';
+    const ask = async (body) => {
+      const r = await fetch(url + (body ? '' : '?format=json'), { method: body ? 'POST' : 'GET', body: body && new URLSearchParams(body), headers: { 'X-Requested-With': 'XMLHttpRequest' }, credentials: 'same-origin' });
+      return r.ok && /json/.test(r.headers.get('content-type') || '') ? (await r.json()).status : null;   // none for people who may not update
+    };
+    try {
+      let s = await ask();
+      mayUpdate = !!s;
+      if (s && s.due) s = await ask({ action: 'check' });
+      if (!s || !s.new || s.quiet || !s.daily || hiddenItems()[KEY + '|' + s.new.version]) return;
+      const line = h('p.m-att-new', { role: 'status' }, h('strong', null, 'Meridian ' + s.new.version + ' is available.'), h('span', null, 'You have ' + s.version + '.'),
+        h('a.m-att-text', { href: url + '?xnavigation=1', onclick: (e) => {
+          /* The theme would open a page of its own in a new tab */
+          if (e.ctrlKey || e.metaKey || e.shiftKey || e.button || !window.get_pjax_content) return;
+          e.preventDefault(); e.stopPropagation(); window.get_pjax_content(url);
+        } }, 'See what changes'),
+        h('button.m-att-text', { type: 'button', title: 'Hide this for a week', onclick: () => { const o = hiddenItems(); o[KEY + '|' + s.new.version] = Date.now() + 6048e5; keepHidden(o); line.remove(); } }, 'Hide'));
+      const hero = $1('.m-hero');
+      if (card.isConnected) card.after(line); else if (hero) hero.after(line);
+    } catch (e) { /* the page for updates says what is wrong */ }
   }
 
   function dashboard() {
@@ -929,10 +957,10 @@
     statsAsked = true;
     fetchPart('awstats', refresh, () => { statsAsked = false; });
   }
-  function fetchPart(name, then, failed) {
+  function fetchPart(name, then, failed, plain) {
     const js = own.replace('/modern.', '/' + name + '.');
     document.head.append(
-      h('link', { rel: 'stylesheet', href: js.replace('/js/', '/css/').replace('.js', '.css'), 'data-modern': '' }),
+      ...(plain ? [] : [h('link', { rel: 'stylesheet', href: js.replace('/js/', '/css/').replace('.js', '.css'), 'data-modern': '' })]),
       h('script', { src: js, onload: then, onerror: failed }));
   }
 
@@ -949,6 +977,14 @@
   function helpCenter() {
     const el = $1('#m-help-center:not([data-m])');
     if (el) { el.dataset.m = '1'; help((x) => x.center(el)); }
+  }
+  /* The page for updates of the theme, fetched in the same way */
+  function updatePage() {
+    const el = $1('#m-updates:not([data-m])');
+    if (!el || !own) return;
+    el.dataset.m = '1';
+    const start = () => { window.MeridianUpdate.init(h); window.MeridianUpdate.page(el); };
+    if (window.MeridianUpdate) start(); else fetchPart('update', start, () => { el.textContent = 'The page could not be loaded. Reload it to try again.'; }, true);
   }
   /* The theme searches with "/", which is the same key on many keyboards, so "?" stops here */
   for (const type of ['keydown', 'keypress', 'keyup']) window.addEventListener(type, (e) => {
@@ -1037,7 +1073,7 @@
   const seen = new MutationObserver(refresh);
   function refresh() {
     if (due) return;
-    due = requestAnimationFrame(() => { due = 0; try { pageHead(); tiles(); tables(); fitSoon(); stats(); helpCenter(); schedules(); dates(); clocks(); forms(); syncBar(); dashboard(); } catch (e) { console.warn('Meridian:', e); } });
+    due = requestAnimationFrame(() => { due = 0; try { pageHead(); tiles(); tables(); fitSoon(); stats(); helpCenter(); updatePage(); schedules(); dates(); clocks(); forms(); syncBar(); dashboard(); } catch (e) { console.warn('Meridian:', e); } });
   }
   function start() {
     if (!$1('#sidebar') || !$1('#content')) return;

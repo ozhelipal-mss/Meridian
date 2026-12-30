@@ -1,0 +1,65 @@
+Meridian release
+product=meridian
+version=26.90-15
+date=December 30, 2026
+webmin=2.690
+file=meridian.wbt.gz
+size=5920947
+sha256=7247494ed16f9f00e835e75a649f3dc45fd64b9535defe084872bdaff33ff706
+# 26.90-15 | December 30, 2026
+* Add updates from inside the panel. When there is a newer Meridian, the dashboard says so, and the page Meridian Updates shows what changes and installs it with one click
+* Sign every release. The panel refuses a file that is not signed, is not complete or is not newer than what it has
+* Keep the version that was there before, so that one click goes back to it
+* Look for a new version once a day when the dashboard is opened, without sending anything about the server. This can be switched off
+# 26.90-14 | December 30, 2026
+* Add Needs attention to the dashboard: one list of what is wrong on this server or soon will be, the worst first, each with what it means, a button to the page that puts it right and a link to its guide. It looks at disk space, failing drives, RAID, servers that are down, monitors, certificates, domain names, backups, security updates, a needed restart, waiting email and the space of each domain
+* People only see what concerns the modules and domains they may open. Something can be hidden for a week, and comes back sooner if it gets worse
+* Add a step-by-step guide to it
+# 26.90-13 | December 30, 2026
+* Add a guide of their own to the remaining pages of Webmin, so that every page now has one: Squid, Samba, Sendmail, Qmail, Bacula, DHCP, LDAP, NIS, iSCSI, IPsec, Shorewall, Minecraft, printers, the cluster modules, and the tools for Solaris and FreeBSD
+* Add guides to pages that are reached from other pages, such as a single DNS record, a mail alias, the points for spam or the result of a backup
+* Fix the help of modules that share a guide, such as the two DHCP servers, from showing each other's pages
+* Fix the help for creating many domains at once, which also showed the fields for creating many users
+# 26.90-12 | December 30, 2026
+* Add a guide of their own to 400 more pages of Webmin: disk quotas, Apache, Nginx, BIND, Postfix, Dovecot, SpamAssassin, MySQL/MariaDB, PostgreSQL, PHP, ProFTPD, users and groups, firewalls, Fail2Ban, SSH, scheduled jobs, network, disks, LVM, RAID, logs, backups, monitoring, and the settings of Webmin and Usermin themselves
+* Add more detail to the short guides that these modules already had
+# 26.90-11 | December 30, 2026
+* Add a full guide to every page of Virtualmin: what it is for, what to put in each field, the steps, how it fits with other pages and what to do when something goes wrong
+* Fix help about a whole module being shown as if it were about the open page. A page without a guide of its own now says so
+* Add links from the help to the official documentation of Webmin and Virtualmin
+# 26.90-10 | December 30, 2026
+* Fix long names in the list of favorites, which ran out of the card: each now shows a short name, its place below it and the icon of its module
+# 26.90-9 | December 30, 2026
+* Add real depth to the help: for every module, common jobs in numbered steps, the words on the page explained, and what to do when something goes wrong
+* Add each of those jobs to the search of the _Help Center_
+* Fix the star for favorites, which was hard to see and could go out when another page was removed, and show the list of favorites as a card
+# 26.90-8 | December 29, 2026
+* Add a _Help_ button to every page (or press ?), which opens a panel with a guide to the page and help for its fields
+* Add a _Help Center_ with step-by-step guides, a guide to every module, and all of Webmin's own help, which can be searched together
+# 26.90-7 | December 29, 2026
+* Fix no way to bring the menu back with the mouse once it was folded away in a wide window
+* Fix a click on _Webmin_ or _Virtualmin_ being ignored while a page is still loading
+* Fix the logo not leading to the dashboard when Virtualmin is installed
+# 26.90-6 | December 29, 2026
+* Fix the AWStats report not opening from Virtualmin's menu, where the page kept asking the server for it without end
+* Fix every link in Virtualmin's menu having the same icon, and the unreadable _Create Virtual Server_ button
+* Fix File Manager's tabs covering the head of the list
+* Improve speed: the browser needs less than half the time for pages of tiles, and about 15 to 35% less for others
+* Shorten the animations that play when a page opens
+# 26.90-5 | December 29, 2026
+* Fix the side menu not scrolling when it is taller than the window, which left its lower entries out of reach
+* Fix Page Up, Page Down, Home, End, Space and the arrow keys not scrolling the page
+* Fix the mouse wheel doing nothing over the top bar and the edges of the page
+* Fix the _Back_ button losing your place on the page
+* Fix long lists in the AWStats report holding on to the wheel, and their _Find_ box losing the cursor after one letter
+# 26.90-4 | December 29, 2026
+* Add a new report for the _AWStats Reporting_ plugin of Virtualmin, in place of the one AWStats draws: key numbers compared with the month before, charts to point at, a world map, searchable lists, CSV downloads, month and year views, and light and dark modes. It reads the same data, and the classic report is one click away
+-----BEGIN SIGNATURE-----
+Dm6JEAe//TXscmoqEI2cZ9ffdBIBNiDS3GFoGNeq/Uk1fZMbC81pcrynoGYryfJAJ82uRFxYV2Z1
+jq1RrAtdycPtg9aTa3aTi2xMKtAJERJSS4hniKfF6UVkcS0ZeRavOViOde1rjZHLy6sptzdZ0zTH
+SUSvmoeKDDt3PWXZH+/vl1/BhPKwSN52yaXeccuVz3GeWwFEa3lnoqG+Pym6wG4nW2G9wPcko+ru
+drbWqNT1Cr6nEBOtPT1N5z/mM5mzxSOrXyGhkWXv3RhSSXaTV03BUWJm/i/lpVX8qH7KLLmALke/
+MQcrhWgbOzBAQkwSGIE7oxQ6Q5GC2boJjfxFT9DVZWzPTKgXtb0FqXTHMaWKdlkhKGkAygmVDaoc
+vD7KgEzZUFR/B8ltw2jil7Q7AdYLxvltzI760sweaUxvakoO9NbkXKVma2fH1x4+f8oCZFqgqKA3
+7xQLdw1XbR71HoOAq3SH6C9CGZfEyKMn5YAEUHICWaCcgpZH0ArkBZgh
+-----END SIGNATURE-----

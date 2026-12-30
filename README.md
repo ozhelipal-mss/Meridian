@@ -51,7 +51,9 @@ Webmin 2.690 or later, or Usermin 2.590 or later. A browser from 2024 or later i
 
 Meridian installs beside Authentic Theme in its own folder, so Webmin upgrades do not overwrite it and you can switch back at any time. It starts with default settings and does not read the ones you saved in Authentic Theme.
 
-It does not update itself. To update, install the newer file the same way.
+To update, press `Ctrl+K` and open **Meridian Updates**: it shows what changed and installs the new version with one click. The dashboard also tells you when there is one. Nothing is installed without your click, and one click goes back to the version before. Versions before 26.90-15 cannot do this yet, so install the newer file once in the way described above. If Usermin uses Meridian too, install the file there as well.
+
+Every release is signed. The panel only installs what is signed with the key in [`extensions/update/keys`](extensions/update/keys), complete, and newer than what it has. Once a day, when the dashboard is opened, it asks GitHub for [`dist/release.txt`](dist/release.txt); nothing about your server is sent, and it can be switched off.
 
 ## Building
 
@@ -62,7 +64,10 @@ cd tools
 npm install
 npm run build -- /path/to/webmin
 npm run pack
+perl release.pl /path/to/private-key.pem
 ```
+
+The last line signs the release. Without it, no panel offers the new version. The private key is not in this repository; in a copy of your own, put your own public key in `extensions/update/keys` and change the address in `extensions/update/update-lib.pl`.
 
 The path is a Webmin source checkout, used to list its modules and icons. `tools/world.js` makes the dots of the AWStats map, which are kept in `awstats.src.js`.
 

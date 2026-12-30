@@ -9,6 +9,12 @@
 > config.cgi,config_save.cgi | These are the settings of one module: how it behaves and where it finds the files and programs it manages.
 + Change only what you need, then press **Save** at the end of the page.
 ! The settings about file paths and commands are already right on most systems. A wrong path can stop the module from working.
+> meridian_updates.cgi | Shows whether there is a newer version of this theme, what it changes, and installs it.
++ **Update** downloads the new version from GitHub, checks its signature, keeps the version you have, and installs the new one.
++ **Go back** installs the version that you had before. Your settings and favorites stay as they are in both cases.
+! Do not close the page while it installs. If the connection breaks all the same, the server finishes the job by itself: load the page again to see which version you have.
+? It says that the file is not the one that was signed | A new version that came out only minutes ago has not reached every server of GitHub yet. Try again in ten minutes. If it stays like that, do not install the file by hand either.
+? GitHub could not be reached | This server cannot open pages on the internet, or needs a proxy. Set the proxy in [Webmin Configuration](/webmin/), under **Proxy Servers and Downloads**.
 > tconfig.cgi | Here you choose how the panel looks and behaves, for your own sign-in.
 + **Modern look** turns Meridian's design on or off, and **Animations** does the same for movement.
 > settings-editor_read.cgi | Add your own CSS or JavaScript to the theme. It is loaded on every page.

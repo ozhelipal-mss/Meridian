@@ -1,4 +1,10 @@
 ## Changelog
+#### Version 26.90-15 (December 30, 2026)
+* Add updates from inside the panel. When there is a newer Meridian, the dashboard says so, and the page **Meridian Updates** shows what changes and installs it with one click
+* Sign every release. The panel refuses a file that is not signed, is not complete or is not newer than what it has
+* Keep the version that was there before, so that one click goes back to it
+* Look for a new version once a day when the dashboard is opened, without sending anything about the server. This can be switched off
+
 #### Version 26.90-14 (December 30, 2026)
 * Add **Needs attention** to the dashboard: one list of what is wrong on this server or soon will be, the worst first, each with what it means, a button to the page that puts it right and a link to its guide. It looks at disk space, failing drives, RAID, servers that are down, monitors, certificates, domain names, backups, security updates, a needed restart, waiting email and the space of each domain
 * People only see what concerns the modules and domains they may open. Something can be hidden for a week, and comes back sooner if it gets worse
