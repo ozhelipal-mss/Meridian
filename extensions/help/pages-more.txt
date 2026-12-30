@@ -1,0 +1,476 @@
+# Page guides for Nginx, nftables, disks and small modules. Format: see help-lib.pl
+
+@ nginx
+> edit_server.cgi | One website as Nginx sees it: a **server block**. The tiles hold its settings by subject.
+~ Press **Apply Changes** on the first page after a change. Visitors see no difference before that.
+~ With Virtualmin, change the name, folder and certificate in the domain, so that both know about it.
+? Every website stopped after a change | Undo it and apply again. The reason is in Nginx's error log, under [System Logs](/logviewer/).
+> edit_location.cgi | Rules for one part of a website, such as everything below `/images/`.
+* URL path | The part of the address after the name, beginning with `/`.
+* Match type | Whether the address must begin with this, be exactly this, or fit a pattern. Take the simplest one that works.
+* Delete Location | Removes the rules, not the files.
+~ An exact address wins over a pattern, and a pattern over a beginning. Press **Apply Changes** afterwards.
+> edit_docs.cgi,edit_sdocs.cgi,edit_ldocs.cgi | Which folder is shown to visitors, and which file when they open a folder.
+* Default root directory | The folder with the files. Everything in it can be reached by visitors.
+* Directory index files | The files that are shown by themselves, in this order, such as `index.php index.html`.
+* MIME type for unknown files | Leave the default, so that such files are downloaded.
+~ The choice **From global settings** follows the page for all sites.
+? "403 Forbidden" when opening a folder | There is no index file in it, or Nginx may not enter one of the folders on the way.
+> edit_fcgi.cgi,edit_lfcgi.cgi | How Nginx hands PHP pages to PHP. Nginx cannot run PHP by itself.
+* Host and port for FastCGI server | Where PHP waits: an address and port, or a socket file.
+* Script to use for directory URLs | `index.php`.
+* Additional parameters for FastCGI server | Values that PHP is given. Leave those that exist.
+* Buffer size for headers | Raise it to `16k` when the log says "upstream sent too big header".
+~ With Virtualmin, choose the PHP version in the domain's **PHP Options**. It writes these lines for you.
+? "502 Bad Gateway" | PHP is not running, or the address here is wrong. Look for `php-fpm` in [Bootup and Shutdown](/init/).
+? PHP pages are downloaded instead of run | The rules for `.php` are missing in this place.
+> edit_saccess.cgi,edit_laccess.cgi | Who may see this website or this part of it.
+* Access control rules | Allow or deny an address. The first rule that fits decides, so put **Deny** **Any address** last.
+* Basic authentication realm | Asks for a name and password. **Realm named** is the words that people see.
+* Basic authentication file | The file with names and passwords. **Manage Users..** opens it. Keep it outside the website's folder.
+% Let in only your office
+- Add **Allow** with your address, and below it **Deny** with **Any address**.
+- Save, press **Apply Changes**, and try it from your phone without Wi-Fi.
+> edit_user.cgi | A name and password for a protected part of a website.
+* Username | What the visitor types.
+* Password | **Set to** and the new one.
+~ It opens nothing else on this server.
+> edit_lgzip.cgi,edit_sgzip.cgi | Makes pages smaller on their way to the visitor, so that they open faster.
+* Gzip compress responses? | **Yes**.
+* Compression level | `5` is a good middle. `9` costs much more work for very little gain.
+* MIME types to compress | Texts such as `text/css application/javascript application/json`. Pictures and films are compressed already.
+> edit_logs.cgi,edit_slogs.cgi | Where Nginx writes down visits and errors.
+* Error log file | The first place to look when something fails. Level `warn` or `error` is enough.
+* Global HTTP log file | One line for each page and picture that was fetched.
+* Custom log formats | What a line contains. Reports such as AWStats need the format `combined`.
+~ Old logs are removed by [Log File Rotation](/logrotate/). With Virtualmin, leave the files where they are.
+> edit_lproxy.cgi,edit_sproxy.cgi | Puts Nginx in front of another program, such as an app on port 3000. Visitors talk to Nginx, and Nginx to the app.
+* Proxy requests to | The address of the app, such as `http://127.0.0.1:3000`.
+* Additional HTTP headers to send | Tells the app who the visitor really is: `Host` with `$host`, `X-Real-IP` with `$remote_addr`, and `X-Forwarded-Proto` with `$scheme`.
+* Buffer size for response | Raise it when the log says "too big header".
+* Headers to never pass through | Hides what the app tells about itself.
+~ The app should listen only on `127.0.0.1`, so that nobody can go round Nginx.
+? "502 Bad Gateway" | The app is not running, or listens on another port.
+? The app goes round in circles between http and https | The header `X-Forwarded-Proto` is missing.
+> edit_lrewrite.cgi,edit_srewrite.cgi | Sends visitors from one address to another.
+* Redirect all requests | Everything goes to one place, for example to the https address.
+* URLs to rewrite | **Original URL path** is a pattern, and **New path or URL** where it goes.
+* Action after rewrite | **Return 301 redirect** for good, **Return 302 redirect** for a while. The other two only change the address inside the server.
+% Move one page
+- Enter `^/old\.html$` and `/new.html`, with **Return 302 redirect**.
+- Save, apply and try it. Then change it to 301.
+~ With Virtualmin, the domain's **Website Redirects** does the same with fewer fields.
+? The browser still goes to the old place | It remembers permanent redirects. Try a private window.
+> edit_lssi.cgi,edit_ssi.cgi,edit_sssi.cgi | An old way of putting small pieces, such as the date, into HTML pages while they are sent. Hardly any website uses it today.
+* Enabled server-side includes? | **No**, unless your pages contain lines with `<!--#`.
+* Hide errors processing HTML? | **Yes**, so that visitors see no error text.
+> edit_mime.cgi | What kind of file each ending means. Browsers need it to show a file properly.
+* Find MIME types matching | Looks for an ending or a kind.
+* MIME type | The official name, such as `image/webp`, and its endings.
+* Delete Selected Types | Such files are then downloaded instead of shown.
+> edit_misc.cgi | Which user Nginx runs as, and how many helpers it has.
+* Number of worker processes | `auto`, or one for each core of the processor.
+* Run as user | Usually `www-data` or `nginx`. Do not change it on a working server.
+* Run workers with priority | Leave the default.
+> edit_net.cgi | How Nginx uses the network. It holds for all websites.
+* Timeout for keepalive connections | How long it waits for a visitor's next request. `65` seconds is usual.
+* Request limit for keepalive connections | Leave the default.
+* Gzip compress responses? | **Yes** makes pages open faster.
+* Use sendfile function? , Send HTTP headers in one packet? , Send small TCP packets? | Leave them on.
+> edit_ssl.cgi | The secure connection (https) of a website.
+* SSL certificate file | The certificate, together with those between it and the known authority.
+* SSL key file | The secret half.
+* SSL protocols to support | Only TLS 1.2 and 1.3.
+* SSL ciphers to support | Leave the default.
+~ With Virtualmin, never change the files here. The domain's [certificate page](/virtual-server/cert_form.cgi) gets free ones and renews them.
+? Some phones do not trust the certificate, though computers do | The certificates in between are missing in the file.
+
+@ nftables
+> edit_rule.cgi | One rule of the firewall: **if** the traffic looks like this, **then** do that.
+* Action | **Accept** lets it in, **Drop** ignores it silently, **Reject** refuses it with an answer.
+* Protocol | **TCP** for most services.
+* Destination port | The port on this server, such as `443`. This is the one you usually need.
+* Source port | The port on the other side. Leave it empty.
+* Source address | Only from this address or network, such as `203.0.113.5`.
+* Incoming Interface | The network card. `lo` is the server talking to itself, and must always be allowed.
+* Conntrack state | `established,related` lets in the answers to what the server asked for. A firewall needs this rule near the top.
+* Comment | Write down what the rule is for.
+% Open a port
+- Choose **Accept**, **TCP** and the **destination** port, and create the rule.
+- Move it above the rule that refuses everything.
+- Apply the configuration on the first page, and try it.
+! Rules are read from top to bottom. Always keep those for SSH and for this panel, port 10000.
+~ If the server uses [FirewallD](/firewalld/), change its rules there and not here.
+> edit_chain.cgi | A **chain** is a list of rules that is read from top to bottom.
+* Chain name | One word.
+* Hook | When it is used: `input` for what comes in, `output` for what goes out, and `forward` for what only passes through. **Regular (no hook)** is only used when a rule jumps to it.
+* Type | `filter` for letting in and keeping out.
+* Priority | `0` is usual.
+* Policy | What happens when no rule fits. `drop` is the safest, but only when your rules for SSH and this panel are there already.
+! Setting the policy to `drop` in an empty chain locks you out at once.
+> edit_set.cgi | A **set** is a list of addresses or ports with a name. One rule can then use the whole list.
+* Set name | Such as `blocked`.
+* Type | What is in it: addresses or ports.
+* Flags | `interval` is needed for networks and ranges.
++ Enter the values in the large field, separated by commas or lines.
+~ A set does nothing until a rule uses it.
+> create_table.cgi | A **table** holds chains and sets that belong together.
+* Table family | `inet` is for both kinds of internet address, and right for most.
+* Table name | Such as `filter`.
+~ A new table is empty and does nothing. **Create Ruleset Profile** makes one with sensible rules in it.
+> setup.cgi | Makes a complete firewall from a pattern, so that you do not have to begin with nothing.
+* Profile | How strict it is, and for what kind of server.
+* Allowed services and ports | What may be reached. For a web and mail server: `22`, `80`, `443`, `25`, `465`, `587`, `993`, `53` and `10000`.
+! Look twice that SSH and port 10000 are in the list before you press **Create**.
+> delete_table.cgi | Asks once more before a table is deleted with all its chains and rules.
+! What it kept out is let in afterwards. Have the new rules ready first.
+> import_table.cgi | Copies a table that is working now into the saved configuration, so that you can change it and it comes back after a restart.
+* Source table | The one that is copied. It stays as it is.
+* New table name | Another name than the first one.
+! Tables from Fail2Ban, Docker or FirewallD are made anew by those programs. Do not import them.
+> rename_chain.cgi | Gives a chain another name.
+* New name | One word.
+~ Rules that jump to the old name must find the new one. Look at them afterwards.
+> active.cgi | The rules that are working **now**. They can be different from the saved ones, because other programs add their own.
+* Import Copy | Puts a table into the saved configuration.
+* Clear | Removes a table from the working rules. The saved ones stay.
+! Clearing a table can open the server, or cut off containers. Know whose it is first.
+> active_table.cgi | One working table with its chains, rules and sets. Here you can only look.
+* Hook, Priority, Policy | When a chain is used, in which order, and what happens when no rule fits.
+* Saved in | Where the saved copy is, if there is one.
+> clear_table.cgi,clear_tables.cgi | Asks once more before working rules are removed.
+! Until the saved ones are applied again, those rules protect nothing. Programs such as Fail2Ban and Docker need theirs: restart them if you removed one of these.
+> edit_manual.cgi | The firewall's saved rules as text.
+! Copy the text first. After a mistake no rule at all is loaded at the next restart.
+~ `nft -c -f /etc/nftables.conf` in the [Terminal](/xterm/) checks the text without using it.
+
+@ fdisk
+> edit_disk.cgi | One disk and how it is divided. Each part is a **partition**, and is used like a disk of its own.
+* Number, Type, Size | Each partition. Click the number to see more.
+* Used by | Where its files appear. A partition that is in use must not be changed.
+* Add primary partition. | Uses free space for a new one.
+* Partition table format | GPT is needed for disks above 2 TB.
+* Show SMART status | Whether the disk thinks it is failing.
+% Get a new, empty disk ready
+- Make sure that it is the new one: compare size and model.
+- Add a primary partition with all the space.
+- Click it, and create a filesystem of the kind `ext4` or `xfs`.
+- Mount it in [Disk and Network Filesystems](/mount/), and save that for each start.
+! A mistake here can destroy the whole server. Have a backup, and look at the name of the disk twice.
+> edit_part.cgi | One partition of a disk.
+* Location, Device file | Which one it is, such as `/dev/sdb1`.
+* Status | Where it is used. **Not in use** means that nothing uses it now, not that it is empty.
+* Type | What it is meant for. For Linux files, leave the suggestion.
+* Create New Filesystem | Prepares it for files, and deletes what is on it.
+* Repair Filesystem | After a crash, when it cannot be mounted.
+* Mount Partition On: | Makes it appear in a folder.
+! **Delete** and **Create New Filesystem** cannot be undone.
+> edit_relabel.cgi | Empties the whole disk and begins with a new table of partitions.
+* Existing partitions | What will be lost. Look at it carefully.
+* Partition table format | `gpt` for all modern disks.
+! Everything on this disk is gone. Never do it with a disk that has something mounted.
+> mkfs_form.cgi | Prepares a partition for files, called making a **filesystem**. Without it, nothing can be saved there.
++ The standard options are right for ordinary use.
+% Do it safely
+- Read the name of the device at the top again.
+- If the page says that it is mounted somewhere, stop: it is in use.
+- Press **Create Filesystem**, and then mount it.
+! Everything on this partition is erased for good.
+> fsck_form.cgi | Repairs the order of the files on a partition, for example after a power cut.
+! Only repair a partition that is **not** mounted. Otherwise more is destroyed than mended.
+~ If there is anything important on it without a backup, copy the disk first, or ask somebody who knows. A repair can throw away damaged files.
+? Pieces appear in a folder `lost+found` | Those are parts of files without a name. Look through them for what is missing.
+> tunefs_form.cgi | Changes details of a filesystem without deleting files, for example after how many starts it is checked.
++ Leave everything that you do not know on its default.
+* Reserved blocks | Space that only the administrator may use, usually 5 %. On a large disk with only backups, 1 % is enough.
+> edit_hdparm.cgi | Speed settings for old IDE disks. Modern disks (SATA, SSD, NVMe) choose the best by themselves.
+! Wrong values can destroy files. Leave this page alone, except for **Test Speed**.
+> apply_hdparm.cgi | How fast the disk reads.
+* Buffer cache: | The speed of the memory. It says nothing about the disk.
+* Buffered: | The speed of the disk. About 100 to 200 MB a second is normal for a turning disk, and 400 and more for an SSD.
+~ Repeat it at a quiet time: other work makes the figure smaller.
+> save_part.cgi | Asks once more before a partition is deleted, or tells you that a restart is needed.
+! After **Delete Now** the files on it are lost.
+* Reboot Now | The system goes on using the old division until then. Do nothing with this disk before the restart.
+
+@ lvm
+> edit_vg.cgi | A **volume group** puts several disks together into one large store. You then cut volumes from it, and can make them larger later.
+* Volume group name | One word, such as `data`.
+* Initial physical device | The first disk or partition. Everything on it is erased.
+* Allocation block size | Leave the default.
+* Blocks allocated | How much of it is given out already.
+! If one disk in the group fails, volumes on it are lost. Combine this with [RAID](/raid/), or have good backups.
+> edit_pv.cgi | One disk in a volume group.
+* Disk device | The disk or partition to add. It must be empty.
+* Blocks allocated | How much of it is used by volumes.
+* Enabled for allocation? | **No** lets nothing new be put on it, for example before you take it out.
+* Resize To Match Device | After the disk itself became larger, for example at your provider.
+* Remove from volume group | Moves what is on it to the others first. They need enough room.
+! Adding a disk erases it.
+> edit_lv.cgi | A **logical volume**: a piece of a volume group that is used like a disk. You can make it larger while the server is running.
+* Volume name | One word, such as `home`.
+* Volume size | Do not give out everything at once. It is easy to make it larger, and hard to make it smaller.
+* Create as thin LV in pool | Takes space only when it is filled. Leave **None (create as regular LV)** to begin with.
+* Snapshot use percentage | For a snapshot: how full it is. At 100 % it is useless.
+* Create Filesystem | Prepares a new volume for files, and erases what is on it.
+* Mount LV on: | Makes it appear in a folder.
+% Give a full volume more room
+- See in the volume group whether there is free space. If not, add a disk first.
+- Enter the new, larger size here, and save. The files stay, and the filesystem grows with it.
+! Making it smaller can destroy files. `xfs` cannot be made smaller at all.
+~ A **snapshot** keeps the state of this moment, for example before an update. It is no backup, as it is on the same disks.
+> mkfs_form.cgi | Prepares a volume for files. The standard options are right.
+! Everything on this volume is erased for good. Read its name twice.
+> raid_form.cgi | Makes a volume that is spread over several disks, so that it is safer or faster.
+* RAID volume type | **RAID1 (mirrored) across PVs** keeps everything twice. **RAID0 (striped) across PVs** is fast, but one broken disk destroys everything.
+* Volume size | What you can use. It takes more than that from the group.
+~ The group needs at least as many disks as the type demands: 2 for RAID1, 3 for RAID5, and at least 4 for RAID6.
+> thin_form.cgi | Makes a **thin pool**. Volumes in it can be larger together than the space that exists, because only what is really used counts.
+* Existing LV for data, Existing LV for metadata | Two volumes that you made for this. What is on them is lost.
+! If the pool is full, all its volumes fail at once. Watch **Thin pool use percentage**, and add space in time.
+> save_lv.cgi | Asks once more, because this step can erase files.
+* Delete Now | The volume and everything on it are gone for good.
+* Rollback Now | Goes back to the snapshot. Everything that was changed since then is lost.
+! If the page says that the filesystem cannot be resized, do not go on without a backup.
+> save_pv.cgi | Asks once more before a disk is taken out of its group.
+* Remove Volume | Moves the data to the other disks first. That can take hours. Do not switch the server off.
+> save_vg.cgi | Asks once more before a volume group is deleted.
+~ It can only be deleted when there is no volume left in it.
+
+@ raid
+> raid_form.cgi | Uses several disks together, so that the server keeps working when one of them fails.
+* Partitions in RAID | The ones to use. They should be the same size and on **different** disks.
+* Spare partitions | Stand by, and take over by themselves when one fails.
+* Persistent superblock? | **Yes**.
+* Chunk size, Layout | Leave the defaults.
+* Skip initialization of devices? | **No**.
+% Choose a level
+- **RAID1**: two disks with the same contents. Simple and safe.
+- **RAID5**: three or more disks, and one may fail. **RAID6**: four or more, and two may fail.
+- **RAID10**: four or more disks. Safe and fast.
+- **RAID0**: fast, but one broken disk destroys everything.
+! Everything on the chosen partitions is erased. RAID is not a backup: a deleted file is deleted everywhere.
+> view_raid.cgi | One RAID device and the state of its disks.
+* RAID status | Whether all disks are well.
+* RAID errors | Says how many have failed.
+* Rebuilding progress | How far it is with filling a new disk. The server works meanwhile, only slower.
+* Partitions in RAID | The disks. **(Down)** marks a broken one.
+% Replace a broken disk
+- Note its name and serial number, and make sure that you have a backup.
+- Remove it here at **Remove partition:**, and exchange the disk.
+- Divide the new one exactly like the other.
+- Choose it at **Add partition:**. Wait until the rebuilding is finished.
+! While one disk is missing, there may be no protection at all. Do it soon.
+~ Be told by email when a disk fails: switch on the notification on the module's first page.
+> save_raid.cgi | Asks once more before a RAID device is deleted, a disk is taken out, or a filesystem is made on it.
+! **Yes, Delete It** and creating a filesystem erase everything on it. Taking out one disk erases nothing, but weakens the protection.
+
+@ acme
+> edit.cgi | Settings for getting free certificates by itself, for example from Let's Encrypt.
++ The standard values are right for most servers. Change them only for another certificate authority or your own hooks.
+~ With Virtualmin, certificates for websites are requested in the domain, on its [certificate page](/virtual-server/cert_form.cgi).
+> allmanual_form.cgi | What was said when a certificate was requested. Look here when a request or a renewal fails.
+* Log file | Choose the newest, and press **View**.
+% Find the reason
+- Search from the bottom for `error`, `invalid` or `unauthorized`.
+- "Timeout" or "connection refused" means that port 80 cannot be reached from outside.
+- "NXDOMAIN" means that the name does not exist in DNS.
+- "Too many" means that you tried too often. Wait for the time that it gives.
+
+@ fetchmail
+> edit_poll.cgi | Fetches mail from a mailbox at another provider, and puts it into a mailbox here.
+* Server name, Mail server to contact | The other provider's mail server, such as `imap.example.net`.
+* Protocol | IMAP if it is offered, otherwise POP3.
+* Remote user, Remote password | How you sign in there.
+* Local user(s) | The mailbox here that gets the mail.
+* Leave messages on server? | **Yes** while you are trying it out. With **No**, they are deleted there.
+* Connect in SSL mode? | **Yes**.
+* Polling enabled? | **Yes**.
+% Try it
+- Leave the messages there, save, and press **Check this server**.
+- When they arrive here, decide whether to go on leaving them there.
+? "Authorization failure" | Large providers want a separate "app password" instead of the usual one.
+~ It only happens again and again when **Scheduled Checking** is on.
+> edit_global.cgi | Values that hold for every server in this list, unless it has its own.
+* Protocol, Server port | Leave **Default**.
+* Check condition | **Always check**.
+> edit_cron.cgi | How often the other mailboxes are looked at.
+* Destination for Fetchmail output | **Discard**, once everything works. **Email to address** while you are looking for a fault.
+* Run Fetchmail as user | The person whose list it is. Not `root`, if you can avoid it.
+~ Every 5 or 10 minutes is enough. Some providers lock people who ask more often.
+
+@ filter
+> edit.cgi | One rule for sorting your mail: when a message looks like this, do that with it.
+* Condition for filter | What it looks at: the sender, the subject, the size or whether it is spam.
+* Header | Which one, such as **From** or **Subject**, and what it contains.
+* Save to folder | Puts it in a folder. **Save to new folder named** makes one.
+* Forward to addresses | Sends it on.
+* Throw away | Deletes it unseen. Better save it to a folder first, and look at whether the rule is right.
+% Put a shop's messages in a folder
+- Choose **Based on header**, **From**, **contains**, and the shop's address.
+- Choose a new folder, name it, and save.
+~ Rules are tried from top to bottom.
+> edit_auto.cgi | An automatic answer to everybody who writes to you, for example during a holiday.
+* Reply message | When you are back, and whom to ask until then.
+* Minimum interval between replies | `1440` minutes: the same person gets one answer a day.
+* Don't send autoreply before, Don't send autoreply after | The first and last day. It then switches itself on and off.
+! Do not write that your house is empty. Strangers get this answer too.
+> edit_forward.cgi | Sends all your mail to another address.
+* Forward to addresses | One or more.
+* Also deliver normally? | **Yes** keeps a copy here. Leave it on, in case the other address stops working.
+~ To send on only some messages, make a filter instead.
+
+@ webalizer
+> edit_log.cgi | One report on the visits to a website, and when it is made.
+* Base logfile path | The website's log of visits.
+* Write report to directory | A folder of the website. The report then has an address of its own.
+* Run webalizer as user | The owner of the website.
+* Scheduled report generation | **Enabled**, once a day.
+* Clear log file(s) after scheduled report? | **No**, or other reports find nothing.
+~ Everybody who knows the address can see the report. Protect the folder in [Protected Web Directories](/htaccess-htpasswd/).
+~ With Virtualmin it is set up in the domain.
+> edit_global.cgi | How the reports look and what they count.
+* Website hostname | The name at the top of the report.
+* File types to report on | What counts as a page, such as `htm*` and `php`.
+* Visit length | After how many seconds without a click a new visit begins. `1800` is usual.
+* DNS lookup processes | **None** is quickest.
+* Webalizer incremental file | Remembers where it stopped, so that nothing is counted twice.
+
+@ exports
+> edit_export.cgi | One folder of this server that other Linux computers may use over the network (**NFS**).
+* Directory to export | The folder. Never `/`.
+* Export to.. | **IPv4 network** with your own network, or **Host(s)** with single computers. Never **Everyone** on a server that the internet can reach.
+* Read-only? | **Yes**, if the others only need to read.
+* Trust remote users | **Everyone except root** keeps the administrator of another computer from being administrator here.
+* Clients must be on secure port? | **Yes**.
+* Immediately sync all writes? | **Yes** is safer, **No** is quicker.
+% Share a folder
+- Create the entry, and press **Apply Changes** on the first page.
+- On the other computer, mount it under [Disk and Network Filesystems](/mount/) as a **Network Filesystem**.
+? "Permission denied" on the other computer | Its address is not allowed here, or the user numbers on the two computers are different.
+
+@ htpasswd-file
+> edit.cgi | One name and password in the password file of a website.
+* Username | What the visitor types.
+* Password | **Set to** and the new one.
+~ It only opens the folder that uses this file, and nothing else on the server.
+
+@ tcpwrappers
+> edit_rule.cgi | One rule about which computers may use a service. This is an old protection, and many programs no longer read it.
+* Services | Such as `sshd`, or `ALL`.
+* Remote hosts | Addresses such as `192.168.1.` or `ALL`.
+* Except hosts | Those that are left out.
+* Shell commands | Leave it empty.
+! A rule for `ALL` can lock you out.
+~ Use a real [firewall](/firewalld/) instead. It works for every program.
+
+@ pam
+> edit_pam.cgi | How one program checks who somebody is. Each step is a small test, and they are done from top to bottom.
+* PAM module | What is tested, such as the password.
+* Failure level | What happens if the test fails: refuse at once, refuse at the end, or go on.
+* Move | Changes the order. It matters.
+* Included PAM services | Tests that are shared with other programs.
+! A mistake here can lock out **everybody**, also you. Keep a terminal open where you are signed in as administrator, and try it in a second window.
+> edit_mod.cgi | One test in the list.
+* PAM module | For example `pam_unix.so` for the usual password.
+* Use in step | Checking the person, the account, the password or the session.
+* Failure level | `required` for most.
+* Module arguments | Special wishes. They are in the manual of the module.
+! Keep a terminal open while you try it.
+> edit_inc.cgi | Takes over all the tests of another service at this place.
+* Included PAM service | Such as `common-auth` or `system-auth`.
+> create_form.cgi | Makes the list of tests for a new program.
+* Service name | Exactly the name that the program uses. It is in its manual.
+* Initial PAM modules | **Unix authentication** checks the usual password. **Deny all access** lets nobody in.
+
+@ cpan
+> download.cgi | Adds a building block for programs in the language Perl. Webmin sometimes asks for one.
+* Module names | What will be installed.
+* Install action | **Make and install**.
+* Continue With Install | Begins. It can take several minutes.
+~ If your system has the same thing as a package, that is better: it is then kept up to date.
+? It fails with "gcc not found" | The tools for building programs are missing. Install `build-essential` or `gcc make` in [Software Packages](/software/).
+> edit_mod.cgi | One Perl module that is installed.
+* Installed from | Whether it came from your system or was added by hand.
+* Upgrade module from CPAN | Gets the newest version. Leave those that came with the system to the system.
+* Uninstall module and submodules | Programs that need it then stop working.
+> uninstall.cgi,uninstall_mods.cgi | Asks once more before Perl modules are removed.
+! Webmin itself is written in Perl. If you remove something that it needs, this panel stops.
+
+@ mailcap
+> edit.cgi | Which program opens a certain kind of file for people who work in the terminal, for example a picture in a message.
+* MIME type | The kind of file, such as `application/pdf`.
+* Handler program | The command. `%s` stands for the file.
+~ It has no effect on websites or on ordinary mail programs.
+
+@ man
+> search.cgi | Pages from the manuals that fit your word. Click one to read it.
+* Type | **Manual page** is the description of a command.
++ A manual page is short and exact, but not made for beginners. Look for the part **EXAMPLES** near the end.
+
+@ stunnel
+> edit_stunnel.cgi | Gives a program that cannot encrypt a secure entrance: visitors connect safely to one port, and it passes everything on.
+* TCP port | Where people connect.
+* Connect to remote host | Where it is passed on to, usually `127.0.0.1` and the port of the program.
+* SSL certificate and key file | One file with both.
+* Tunnel mode | **Accept SSL and connect normally** is the usual direction.
+~ Close the unprotected port in the [firewall](/firewalld/), or people can go round it.
+~ Mail, web and FTP servers can encrypt by themselves today, and do not need this.
+
+@ grub2
+> edit_defaults.cgi | What happens in the first seconds after the server is switched on: which system starts, and how long the menu waits.
+* Default menu entry | `0` is the first, which is the newest.
+* Timeout | `5` seconds give you time to choose something else.
+* Kernel options for all Linux entries | Special wishes for the system. Leave what is there.
+* Disable recovery and rescue entries | **No**. You will need them on a bad day.
+! A wrong option can keep the server from starting. Make sure that you can reach your provider's console first.
+~ The menu itself has to be made again before it counts. The first page offers that.
+> edit_custom.cgi | Adds a line of your own to the start menu.
+* Menu title | What it says.
+* GRUB commands | What is done. Copy them from an entry that works.
+! Never make an entry the standard one before you have tried it.
+> edit_install.cgi | Writes the starting program to the disk again, for example after a disk was exchanged.
+* Install target | The **disk**, such as `/dev/sda`, and not a partition.
+* Boot mode | EFI or BIOS. It must be the one that the server uses now.
+! If this goes wrong, the server does not start any more. With RAID1, do it for both disks.
+> edit_manual.cgi | The files of the start menu as text.
+! Copy the text first. The large finished file is made by a program, and your changes in it are lost with the next update.
+> edit_security.cgi | Asks for a password before somebody can change the start of the server at the keyboard.
+* Superuser name | Any name.
++ It only helps against people who stand in front of the machine. For a rented server it is of little use.
+! Write the password down. You need it for a rescue.
+> edit_theme.cgi | A picture and colours for the start menu.
+* Use no theme | The safest choice for a server. Nobody sees the menu there.
+> status.cgi | How the start of this server is set up. Here you only look.
+* Boot mode | EFI or the older BIOS.
+* Default settings file, Generated menu file | The file with your wishes, and the one that is made from it.
+
+@ hardware-info
+> view.cgi | One part of the computer, such as its network card, and the driver that runs it.
+* Driver | The program that lets the system use it. If there is none, the part does not work.
++ Looking changes nothing. The exact name helps you when you search for a fault.
+> module.cgi | One driver that is loaded now.
+* Used by modules | Other drivers that need it.
++ Looking changes nothing.
+
+@ sqlite
+> database.cgi | One small database in a single file, and the tables in it. Many programs keep their settings this way.
+* Browse | Shows the rows of a table.
+* Module access | **Read only** protects against mistakes.
+* Execute SQL | Runs commands.
+! Copy the file before you change anything, and stop the program that uses it.
+> table.cgi | One table: **Structure** shows its columns, and **Data** its rows.
+* Add Column, Rename, Drop | Changes the table. **Drop** also deletes what is in the column.
+* Add Row, Delete Selected Rows | There is no undo.
+! The program that uses the table expects exactly these columns.
+> column_form.cgi | One column of a table.
+* Column name, Type | Its name and what it holds.
+* Allows NULL? | Whether it may stay empty.
+* Default value | What the rows that exist already get.
+> edit_row.cgi | One row of a table.
+* Set to NULL | Leaves the place empty, which is not the same as an empty text.
+* Use default value | Takes what the table says.
+> exec_form.cgi | Runs one command in the database language, SQL.
+! `delete`, `update` and `drop` work at once and have no undo. Copy the file first.
+> exec.cgi | What the database answered.
+* Affected rows: | How many rows were changed. If the number is much larger than you thought, put your copy back.

@@ -1,0 +1,853 @@
+# Page guides for mail, databases, PHP and FTP. Format: see help-lib.pl
+
+@ postfix
+> general.cgi | The basics of the mail server: its name, the domains it takes mail for, and who may send through it. This is the most important page of Postfix.
+* What domain to use in outbound mail | What is added after the @ when a program sends mail with only a user name.
+* What domains to receive mail for | Domains whose mail belongs to the users of this server. Virtualmin's domains do **not** belong here, as they have their own list.
+* Internet hostname of this mail system | The full name of the server, such as `mail.example.com`. Other mail servers check it, so it must exist in DNS.
+* Local networks | Computers that may send without a password. It should be only this server: `127.0.0.0/8 [::1]/128`.
+* Send outgoing mail via host | **Deliver directly** is usual. Enter another server here if your provider blocks port 25, such as `[smtp.example.net]:587`.
+* Network interfaces for receiving mail | **All**, or only this machine if the server never receives mail.
+* What trouble to report to the postmaster | Leave the default.
+! Never add a large network at **Local networks**. Everybody in it could send spam through you, and your server would be blocked everywhere.
+% Send through another server
+- Enter its name in square brackets with the port at **Send outgoing mail via host**, and save.
+- Enter the name and password under **SMTP Authentication And Encryption**.
+- Send a message to yourself elsewhere, and look at the [Mail Queue](/postfix/mailq.cgi).
+? Sent mail lands in spam | Check that the hostname, its address and the reverse name of the address agree, and that the domain has SPF and DKIM records.
+> mailq.cgi | Messages that are waiting because they could not be delivered yet. An empty queue is a good sign.
+* Find queued messages where | Looks for a sender, recipient or status.
+* Flush Mail Queue | Tries all of them again now, for example after you have mended something.
+* Clear Mail Queue | Deletes all of them for good.
+% Find out why mail does not leave
+- Read the status of a few messages. "Connection timed out" for everything means that port 25 is blocked, often by the provider.
+- "User unknown" or "mailbox full" concerns only that recipient.
+- Mend the cause, then press **Flush Mail Queue**.
+! Hundreds of messages that you do not know mean that a password or a website was broken into. Find the sender before you delete anything.
+~ Postfix tries again by itself, less and less often, for five days, and then tells the sender. The times are under **Delivery rates**.
+> view_mailq.cgi | One waiting message, with its headers and text.
+* Last retried at | When Postfix tried last.
+* Mail queue status | Why it could not be delivered. Read this first.
+* View all headers | Shows the way the message took. The lowest **Received** line is where it began.
+* Delete | Removes this message only. Neither side is told.
+> aliases.cgi,edit_alias.cgi | Sends mail for one name on this server somewhere else. These are the server's own names, such as `root` and `postmaster`, without a domain.
+* Alias from.. | The name before the @.
+* Alias to.. | An address, another name, a file, a program or an autoreply.
+% Read the server's own messages
+- Create an alias with the name `root`, and choose an email address that you read.
+- Save it. Warnings from the server now reach you.
+~ With Virtualmin, addresses in domains are made in the domain under **Edit Mail Aliases**.
+? The alias has no effect | Virtualmin's list and the list of domains come first. Look in **Virtual Domains** too.
+> virtual.cgi | Addresses with a domain, and where their mail goes. With Virtualmin this is the list of all mailboxes and aliases.
+* Virtual alias lookup tables | The file that holds the list.
+* Domains to perform virtual mapping for | Usually left to the same file.
+! Virtualmin writes this list. Change people and aliases there, or the two no longer agree.
+~ A line with only `@example.com` on the left catches every address of the domain that does not exist. That also catches a great deal of spam.
+> address_rewriting.cgi | Changes how addresses are written, for example adds a missing domain. The defaults are right for nearly every server.
+* Rewrite "user" to "user@$mydomain" | Completes addresses without a domain. Keep it on.
+* Rewrite "user@host" to "user@host.$mydomain" | Completes short names of computers.
+* Rewrite "user%domain" to "user@domain" , Rewrite "site!user" to "user@site" | For addresses from very old systems.
+* Address masquerading | Hides the names of inner computers, so that `anna@pc7.example.com` leaves as `anna@example.com`.
+* Masquerading exceptions | Users to leave alone, usually `root`.
+* Send mail with empty recipient to... | Who gets messages without an address.
+~ To change single addresses, use **Canonical Mapping**.
+> canonical.cgi | Changes addresses in messages that pass through, both in the message itself and in its headers. For example, `anna@old.example` becomes `anna@example.com` everywhere.
+* Address mapping lookup tables | The list for senders and recipients.
+* Tables for recipient addresses | Only for those who receive.
+* Tables for sender addresses | Only for those who send.
+* Edit Canonical Maps | Opens the list, to add and change lines.
+~ To send mail for one address to another person, you need an **alias** and not this.
+> bcc.cgi | Sends a hidden copy of messages to another address, for example to an archive.
+* Sender mappings | Copies what certain people **send**.
+* Recipient mappings | Copies what certain people **receive**.
+% Keep a copy of one person's mail
+- Enter a file at the mapping field first, such as `hash:/etc/postfix/bcc`, if it says that no map is defined, and save.
+- Add a line: the person's address on the left, the address for the copies on the right.
+! In many countries you must tell people that their mail is copied. Ask before you do this.
+> transport.cgi | Chooses the way for mail to certain domains, for example to hand it to an inner mail server.
+* Transport mapping lookup tables | The file with the list, such as `hash:/etc/postfix/transport`.
+* Name | The domain, such as `example.com`. With a full stop in front, all names below it.
+* Maps to... | The way: `smtp:[mail.example.com]:25` sends it to that server. The square brackets mean "exactly this one".
+~ To send all mail through another server, use **Send outgoing mail via host** in **General Options**.
+> dependent.cgi | Chooses the way out by the **sender**. Mail from one domain can leave through a different server or address than the rest.
+* Name | The sender's address, or a whole domain as `@example.com`.
+* Maps to... | The way, such as `smtp:[smtp.example.net]:587`.
+~ Virtualmin uses this so that a domain with its own address also sends from it.
+> relocated.cgi | Tells senders that somebody has a new address. The message is **not** delivered. It goes back with a note of the new one.
+* Name | The old address.
+* Maps to... | The new one, as people should read it.
+~ If mail should simply be passed on, make an **alias**. That is nearly always friendlier.
+> sni.cgi | Chooses the certificate by the name that the mail program connects to. That way `mail.one.com` and `mail.two.com` can each have their own.
+* Hostname | The name in people's mail programs.
+* Certificate files | The secret key first, and then the certificate.
+~ Virtualmin fills this in when a domain's certificate is copied to the mail server.
+? The mail program warns about the certificate | The name in its settings is missing here, or is not in the certificate.
+> header.cgi | Refuses or changes messages because of what is in their headers, such as the subject.
+* Header checking tables | The file with the rules, such as `regexp:/etc/postfix/header_checks`.
+* Regular expression | The pattern, such as `/^Subject: .*win a prize/`.
+* Action for matches | `REJECT` sends it back, `DISCARD` throws it away silently, `WARN` only writes it in the log.
+* MIME header checking tables | The same for attachments, for example names that end in `.exe`.
+% Try a rule safely
+- Use `WARN` first, and look in [System Logs](/logviewer/) for a few days at what it hits.
+- Change it to `REJECT` when only the right messages are hit.
+~ For spam in general, [SpamAssassin](/spam/) is much better than single rules.
+> body.cgi | Refuses messages because of a line in their text. Every line of every message is looked at, so keep the list short.
+* Message body checking tables | The file with the rules.
+* Regular expression | The pattern to look for.
+* Action for matches | `REJECT`, `DISCARD`, or `WARN` to try it out.
+! A pattern that is too general stops real mail. Try it with `WARN`.
+> client.cgi | Which computers may connect to your mail server at all, before they have said who the mail is from.
+* Client restrictions | **Postfix default (allow all clients)** is right for most. **Selected below ..** opens the choices.
++ Let your own computers through first. Then refuse computers that are on a list of known senders of spam.
+* Other restrictions : | Rules in Postfix's own words.
+~ Who may **send** through this server is set in **SMTP Authentication And Encryption**.
+! One wrong choice can stop all incoming mail. Send yourself a message from outside afterwards.
+> smtpd.cgi | What your server demands from other servers and mail programs that bring it mail.
+* SMTP greeting banner | The first words that your server says. Do not show the version.
+* HELO is required | **Yes**. Real mail servers always introduce themselves.
+* Disable SMTP VRFY command | **Yes**, so that nobody can try out which addresses exist.
+* Max number of recipients accepted for delivery | For one message. The default is fine.
+* Restrictions on sender addresses | For example refuses senders whose domain does not exist.
+* DNS domains for blacklist lookups | Lists of known senders of spam, such as `zen.spamhaus.org`.
+* Map for allowed addresses for relaying | Computers that may send through you. Leave it empty if you do not know them all.
+* Restrict mail relaying | The most important protection. Leave it as it is.
+! Never let everybody send through this server. It would be used for spam within hours.
+? A good sender is refused | Look in the mail log for the word "reject". It names the rule that did it.
+> smtp.cgi | How your server delivers mail to other servers.
+* SMTP TLS client security level | **If requested by client** means: with encryption when the other side can do it. That is the best choice for most.
+* Internet protocols to enable | Choose only IPv4 if mail sent over IPv6 is refused because that address has no reverse name.
+* Preferred SMTP client protocol | Which of the two is tried first.
+* Max number of parallel deliveries to the same destination | Lower it if a large provider says that you send too fast.
+* Timeout for completing TCP connections | And the other times: how long to wait. Leave the defaults.
+? Large providers refuse mail and mention IPv6 | Give your IPv6 address a reverse name at your provider, or choose only IPv4 here.
+> sasl.cgi | Makes people sign in before they send mail through this server, and encrypts the connection. This is what makes a mail server safe.
+* Require SASL SMTP authentication? | **Yes**, so that your own people can send from anywhere with their password.
+* Disallow SASL authentication over insecure connections? | **Yes**, so that no password travels in the open.
+* SMTP relay restrictions | Who may send to other domains. Tick your own networks and people who have signed in, and refuse everybody else.
+* SMTP recipient restrictions | The same question for each recipient.
+* Delay clients with failed logins? | Slows down people who guess passwords.
+* Enable TLS encryption? | **If requested by client**. If you insist on it here, some servers can no longer bring you mail.
+* TLS certificate file, TLS private key file | The certificate of the mail server and its secret half.
+* SMTP login to outgoing mail host | The name and password for the server at **Send outgoing mail via host**.
+~ With Virtualmin, copy a domain's certificate to Postfix from the domain's [certificate page](/virtual-server/cert_form.cgi).
+~ Passwords are checked by [Dovecot](/dovecot/) or by the system, not by Postfix itself.
+? People can receive but not send | Use port 587 with their full user name and password. Check that 587 is on under **Server Processes** and open in the [firewall](/firewalld/).
+> rate.cgi | How often and how long Postfix tries to deliver a message that did not get through.
+* Max time (days) in queue before message is undeliverable | After that the sender is told. Five days is usual.
+* Min time (secs) between attempts to deliver a deferred message | The first pause.
+* Max time (secs) between attempts to deliver a deferred message | The longest pause.
+* Max number of parallel deliveries to the same destination | Lower it if other servers complain about too many at once.
+* Transports that should not be delivered | Holds mail back until you ask for it. Normally empty.
+> resource.cgi | Limits that keep a flood of mail from stopping the server.
+* Max size of a message | In bytes, with attachments. `52428800` is 50 MB. Attachments grow by a third when they are sent.
+* Max size of a mailbox | For mail kept in a single file. It must not be smaller than a message. `0` is no limit.
+* Min free space in the queue file system | Below this, no more mail is accepted. It protects a full disk.
+* Max number of Postfix child processes | How much is done at the same time. Raise it only on a busy server.
+% Allow larger attachments
+- Raise **Max size of a message**, and save.
+- Raise **Max size of a mailbox** too if it is smaller.
+~ The other side has its own limit. Many providers take no more than 20 to 25 MB.
+? Users of webmail still cannot attach large files | PHP has its own limit. See [PHP Configuration](/phpini/).
+> local_delivery.cgi | How a message is put into somebody's mailbox once it has arrived.
+* External command to use instead of mailbox delivery | The program that sorts mail, usually Procmail. Virtualmin sets it, and it filters spam.
+* Home-relative pathname of user mailbox file | Where the mailbox is, inside the home folder. `Maildir/` with the slash keeps every message in its own file.
+* Destination address for unknown recipients | **None (bounce mail)** is right.
+* Alias databases used by the local delivery agent | The files behind **Mail Aliases**.
+* Search list for forward | Where people can keep their own rule for passing mail on.
+! It must agree with [Dovecot](/dovecot/edit_mail.cgi). If the two look in different places, mail arrives but nobody sees it.
+~ With Virtualmin, leave this page as it is.
+> ldap.cgi | Looks up addresses in an LDAP directory, the central list of people in a large organisation. If you do not have one, you do not need this page.
+* LDAP server hostname | The server with the directory.
+* LDAP database to search | The part of it with the addresses.
+* Timeout for LDAP database lookups | How long to wait for an answer.
+> debug.cgi | Writes much more in the log about certain other servers. Use it to find a fault, and then switch it off.
+* List of domain/network patterns for which verbose log is enabled | The server that you have trouble with, such as `example.com`.
+* Verbose logging level when matching the above list | `2` is enough.
+~ Read the result in [System Logs](/logviewer/), in the mail log.
+> master.cgi | The parts that Postfix is made of. Each line is one small program: one receives mail, one delivers, one cleans up. You seldom need to change anything.
+* Process name | `smtp` receives on port 25. `submission` is port 587 and `smtps` port 465, for people who send.
+* Private? , Unprivileged? , Chrooted? | How much each is shut off from the rest of the system.
+* Max processes | How many of it may run at once.
+% Let people send on port 587
+- Look for `submission` in the list, and click it.
+- Enable it and save.
+- Open port 587 in the [firewall](/firewalld/).
+! Never delete a line. Without some of them, mail stops completely.
+> edit_master.cgi | One part of Postfix and how it runs.
+* Transport type | **Internet** listens on the network. The other two are for use inside Postfix.
+* Server name/port | The port by name or number, such as `submission`.
+* Listen on host address | **Any address**, or only one of them.
+* Process command | The program and its options. An option begins with `-o`.
+* Private to mail system? , Run as Postfix user? , Chroot to mail queue directory? | Protection. Leave them as they are.
+* Maximum processes | How many may run at the same time.
+~ Restart Postfix on the module's first page afterwards.
+> edit_mapping.cgi | One line of a list: what to look for, and what to do with it. Several pages of Postfix use such lists, and the meaning depends on where you came from.
+* Description | A note for yourself.
+* Name | What is looked for: an address, a domain or a pattern.
+* Maps to... | What happens then: another address, a way, or an action such as `REJECT`.
+~ Webmin updates the finished list for Postfix when you save.
+> edit_manual.cgi | One of Postfix's lists as text. Quicker than single lines when you have many.
+* Select a map file to edit: | Choose the list and press **Change**.
++ One entry on each line: the name, some space, and what it maps to. Lines with `#` are notes.
+~ Save here and not in another editor. Webmin then also builds the version that Postfix reads.
+> edit_afile.cgi | A list of addresses that an alias sends mail to. Everybody in this file gets a copy.
++ Write one address on each line.
+~ For a few people, write the addresses in the alias itself. For large lists with joining and leaving, use a mailing list program.
+> edit_ffile.cgi | Rules that send mail to different people, depending on what is in it.
+* from, to, subject | What to look at. Choose it, choose whether it **matches** or **doesn't match**, write the words, and enter where such mail goes.
+* Otherwise forward to | Who gets everything else. Do not leave it empty, or mail gets lost.
++ The rules are tried from top to bottom, and the first that fits is used.
+> edit_rfile.cgi | An automatic answer to everybody who writes to this address, for example during a holiday.
+* From: address for reply | Enter the real address here. The automatic way often gets it wrong.
+* Track replies to prevent mail loops? | Always **Yes**. Otherwise two automatic answers can go on answering each other for ever.
+* Minimum interval between replies | How long the same person gets no second answer.
+* Don't send autoreplies to | Senders to leave out, such as mailing lists.
++ `$SUBJECT`, `$FROM`, `$TO` and `$DATE` in the text are filled in for each message.
+~ With Virtualmin, people can set this themselves in Usermin or in **Edit Users**.
+
+@ dovecot
+> edit_net.cgi | How people's mail programs reach their mailboxes.
+* Serve mail protocols | **IMAP** keeps mail on the server, so phone and computer show the same. **POP3** fetches it to one device. **LMTP** is only for handing over mail inside the server.
+* Accept SSL connections? | **Yes**, or **Only accept SSL** to refuse everything that is not encrypted.
+* Listen on | **All IPv4 and IPv6** unless the server has several addresses.
+~ Open these ports in the [firewall](/firewalld/): 993 for IMAP and 995 for POP3, both encrypted.
+? A phone cannot connect | Use the full user name, port 993 and SSL. Then look at the mail log in [System Logs](/logviewer/).
+> edit_login.cgi | How Dovecot checks who somebody is, and where it finds their mailbox.
+* Authentication methods | `plain` and `login` are right, as long as the connection is encrypted.
+* Data source for users, homes and IDs | **Standard Unix user database** with Virtualmin and on most servers.
+* Password authentication source | **Default PAM service** asks the system itself.
+* Minimum valid UID, Maximum valid UID | Keeps the accounts of programs from being used for mail.
+* Maximum login processes | How many may sign in at once. Raise it only when the log says that the limit was reached.
+* SASL authentication realms, Default authentication realm | Leave them empty.
+! A wrong choice here locks everybody out of their mail. Note the old value, and try it with a mailbox of your own at once.
+~ The passwords are those of the mail users. Change them in Virtualmin's **Edit Users**.
+> edit_mail.cgi | Where the mailboxes are and how they are read.
+* Mail file format | **Maildir (one file per message)** is what Virtualmin uses. **mbox (one file per folder)** is the older kind.
+* Index files location | Helps mail programs open large folders quickly. Leave the default.
+* Interval between mail checks when idle | How soon new mail shows up in an open program.
+* Allow access to entire filesystem? | **No**. Otherwise people can look outside their mailbox.
+* Index files locking method | And the other locking methods: only for mail on a network disk.
+! If you change the format, all mail seems to have disappeared. It is still there, and comes back when you change it back.
+~ It must agree with where the mail server puts mail. In Postfix that is [Local Delivery](/postfix/local_delivery.cgi).
+> edit_ssl.cgi | The certificate that protects people's connection to their mailbox.
+* SSL certificate file, SSL private key file | The certificate and its secret half.
+* SSL client CA certificate file | Only if people sign in with certificates of their own.
+* Password for key file | **None needed** is usual.
+* Disallow plaintext authentication in non-SSL mode? | **Yes**, so that no password travels in the open. The older question **Allow plaintext authentication in non-SSL mode?** means the opposite: there, choose **No**.
+~ With Virtualmin, do not enter files here. Copy a domain's certificate to Dovecot from its [certificate page](/virtual-server/cert_form.cgi), and it is renewed too.
+? The mail program warns about the certificate | The name in its settings must be a name in the certificate, such as `mail.example.com`.
+> edit_manual.cgi | Dovecot's configuration files as text.
+* Edit | Chooses the file. The settings are spread over several.
+% Change a line safely
+- Copy the text first.
+- Change one thing, save, and press **Apply Configuration** on the first page.
+- Check at once that you can still open a mailbox.
+! One wrong bracket stops Dovecot, and nobody can read mail.
+
+@ spam
+> edit_white.cgi | Addresses that are always welcome, and addresses that are always spam. What the message says no longer matters then.
+* Senders to never classify as spam | One on each line, such as `anna@example.com` or `*@example.com` for a whole domain.
+* Senders to always classify as spam | The same for people you never want to hear from.
+* Exceptions for senders to never classify as spam | Addresses that are left out of the first list.
+* Domain in Received header | A safer way: the sender counts only if the mail really came from that server.
+* To: or Cc: addresses to allow some or all spam to | For addresses on your own side that should get everything.
+! Never put your own domain in the list of welcome senders. Spam often pretends to come from it.
+~ With Virtualmin, each domain has its own lists under **Spam and Virus Delivery**.
+? It has no effect | Look at the real sender in the message's headers. It is often not the one that the mail program shows.
+> edit_simple.cgi | Rules of your own: when a message contains something, it gets points. When the points pass the limit, it counts as spam.
+* Test name | One word in capitals, such as `MY_PRIZE`.
+* Check | Where to look: a header, the text or an address in it.
+* Match expression | The pattern, such as `/you have won/i`. The `i` means that capitals do not matter.
+* Score to apply | How many points. The limit is usually 5, so `2` makes it likely and `10` certain. A number below zero makes it less likely.
+* Description | What the rule is for.
+% Try a rule
+- Give it `0.1` points first.
+- Look in the headers of the next messages at whether its name appears for the right ones.
+- Then give it more.
+> edit_report.cgi | What SpamAssassin writes into a message after it has looked at it.
+* Modify Subject: header of spam? | **Yes** puts a word in front of the subject, so that people can see and sort spam.
+* Text to prepend to spam Subject: header | For example `[SPAM]`.
+* Include X-Spam-Level: header? | Adds one star for each point. Handy for sorting rules.
+* Put original message into attachment? | **Yes** wraps spam up behind a report. It protects people from opening it by mistake.
+~ This only marks messages. Where they go is under **Procmail Spam Delivery**, or in Virtualmin under **Spam and Virus Delivery**.
+> edit_setup.cgi | Makes Procmail give every message to SpamAssassin. Until that is done, nothing is checked. It is needed once.
+* Action for messages classified as spam | What happens to spam. **Append to mbox-format mail file ..** or a **mail directory** puts it in its own folder.
+* Throw away | Deletes spam unseen. Wrong decisions are then lost for good, so do not begin with this.
+* Run SpamAssassin and write to file as | **Recipient Unix user** is the right choice.
+! With Virtualmin, do not use this page. Virtualmin sets it up for each domain by itself, and mail would be checked twice.
+> edit_procmail.cgi | Where messages go that SpamAssassin calls spam.
+* Deliver normally | Leaves them in the inbox, marked.
+* Append to Qmail-style mail directory .. | A folder of the person's own, such as `Maildir/.spam/`. This is the best choice for mailboxes with one file per message.
+* Append to mbox-format mail file .. | A single file, such as `mail/spam`.
+* Throw away | Deletes them unseen. Wrong decisions are lost.
+~ With Virtualmin, choose this for each domain under **Spam and Virus Delivery**.
+> edit_amavisd.cgi | What happens to spam when the program **Amavisd** checks the mail. If you do not use Amavisd, this page does nothing.
+* Hits above which a message is considered spam. | The points from which mail is marked.
+* Hits above which a Spam message is Quarantined. | From here it is kept aside.
+* Hits above which a Spam message is deleted. | From here it is thrown away. Make it much higher than the first, such as 5 and 15.
+* Modify Subject: header of spam? | Puts a word in front of the subject.
+~ The points come from SpamAssassin, so its rules and lists still count.
+> edit_awl.cgi | What SpamAssassin remembers about people who wrote before. Somebody who has always sent good mail gets fewer points, and a sender of spam more.
+* Show auto-whitelist for user: | Whose memory to look at.
+* Messages received | How many it has seen from this sender.
+* Score to apply | The average so far. Below zero is good.
+* Permanently Allow, Permanently Deny | Moves the ticked senders to the lists that always count.
+* Remove Selected Entries | Forgets them, for example when a friend's address was misused once.
+> edit_db.cgi | Keeps SpamAssassin's settings in a database or a directory instead of in files. This is only for many people with settings of their own on several servers.
+* Store user configurations in | **Configuration files** is right for almost everybody.
+* Database type, Database server hostname, Database name | Where the database is.
+* SQL database username, SQL database password | How to sign in to it.
+? Spam is no longer recognised after a change | SpamAssassin cannot reach the database. Go back to **Configuration files**.
+> edit_manual.cgi | SpamAssassin's settings as text.
++ `required_score 5` is the limit for spam. `score NAME 2` changes the points of a rule.
+~ Check your text with `spamassassin --lint` in the [Terminal](/xterm/). No answer means that it is right.
+~ If it runs in the background, it must be restarted before it reads the change.
+
+@ mailboxes
+> list_mail.cgi | The messages in one person's mailbox, so that you can help them.
+* Search for | Looks at sender and subject. **Advanced Search** can look at more.
+* Change | Shows another of their folders.
+* Delete All | Empties this folder for good.
+! Other people's mail is private. Look only if they asked you to, or if the law allows it.
+~ People read their own mail in Usermin or in a mail program.
+? New mail is missing | It may be in another folder, such as spam, or still in the [Mail Queue](/postfix/mailq.cgi).
+> search_form.cgi | Finds messages by several conditions at once.
+* Criteria mode | Whether **all** conditions must be true, or only one of them.
+* Where | What to look at: the subject, the sender, the date, the size or the **entire message**.
+* Search in folder(s) | One folder or all of them. All can take a while.
+% Find a message with a large attachment
+- Choose the size, **larger than**, and a number in bytes such as `5000000`.
+- Choose all folders and press **Search Now**.
+> mail_search.cgi | The messages that your search found. Click one to read it.
++ To change the search, go back. The messages stay where they are.
+? Nothing was found | Use fewer or shorter words, and search in all folders.
+
+@ procmail
+> edit_recipe.cgi | One rule for sorting mail as it arrives: if these conditions are true, do that with the message.
+* Delivery mode | What is done: put it in a file or folder, send it to an address, or give it to a program.
+* Delivery lock file | Keeps two messages from being written at the same moment. **Default** for files, **None** for folders with one file per message.
+* Condition type | **Matches regular expression** looks in the headers for a pattern, such as `^Subject:.*invoice`.
+* Mail is bigger than, Mail is smaller than | By size, in bytes.
+% Sort invoices into a folder
+- Choose to append to a mail directory, and enter `$HOME/Maildir/.invoices/`.
+- Add the condition with the pattern, and press **Create**.
+- Send a message to try it.
+! This holds for everybody's mail on the server. A rule without a condition catches all of it.
+~ Rules are tried from top to bottom, and usually the first that fits ends the search.
+~ With Virtualmin, leave its own rules at the top alone. People make rules of their own in Usermin.
+> edit_env.cgi | A value that the rules below it can use, such as a folder or a time limit.
+* Variable name | For example `LOGFILE` or `MAILDIR`.
+* Value | For example `/var/log/procmail.log`.
+~ It only holds for rules that stand **below** it.
+> edit_inc.cgi | Adds the rules from another file at this place. Handy for keeping long lists of rules apart.
+* Included file | The full path. It may contain `$HOME`, so that everybody has their own.
+> manual_form.cgi | All rules as text. Nothing is checked for mistakes here.
+! A mistake can make mail disappear. Copy the text first, and send yourself a message afterwards.
+~ With Virtualmin, do not remove the lines that begin with its own programs. Domains need them.
+
+@ mysql
+> edit_dbase.cgi | One database and the tables in it. A table is like a sheet with columns and rows.
+* Drop Selected Objects | Deletes the ticked tables with all their contents, for good.
+* Create a new table | Enter how many **Fields:** (columns) it should have first.
+* Create View | A saved question that looks like a table.
+* Backup Database | Saves everything in it to a file.
+* Execute SQL | Runs commands, and is also where a backup is put back.
+% Look at the contents of a table
+- Click the table, and then **View Data**.
+! Websites keep their pages and customers here. Make a backup before you change or delete anything.
+~ With Virtualmin, databases are made and deleted in the domain, under **Edit Databases**, so that they belong to it.
+> newdb_form.cgi | Makes a new, empty database.
+* Database name | Letters, digits and `_`. No spaces and no hyphens.
+* Character set | `utf8mb4` can hold every language and emoji.
+* Collation order | How words are sorted. **Default** is fine.
+* Initial table | **None**. Programs make their own tables.
+% Get a database for a new website
+- With Virtualmin, make it in the domain under **Edit Databases**. It then gets its user, limit and backup by itself.
+- Otherwise create it here, then a user under **User Permissions**, and connect them under **Database Permissions**.
+> table_form.cgi | Makes a table: its name and its columns.
+* Table name | Letters, digits and `_`.
+* Copy fields from table | Takes the columns, not the contents, from a table that exists.
+* Type | The kind of table. Leave **Default** (InnoDB).
+* Field name, Data type | For each column its name and what it holds: `int` for whole numbers, `varchar` for short text with a width, `text` for long text, `datetime` for a moment.
+* Key? | Tick one column that is different in every row, usually `id` that counts up by itself.
+? "You must specify the width" | `varchar` needs one, such as `255`.
+> edit_table.cgi | The columns of one table. Click one to change it.
+* Add field of type: | Adds a column of the kind that you choose.
+* View Data | Shows the rows.
+* Export as CSV | Saves the rows for a spreadsheet.
+* Create Index | Makes searching quicker.
+* Drop Table | Deletes the table and everything in it, for good.
+! The program that uses the table expects exactly these columns. Do not rename or remove one that belongs to a website.
+> edit_field.cgi | One column of a table: its name and what it may hold.
+* Data type | What it holds. If you change it, contents that do not fit are cut off or lost.
+* Type width | The longest text, for example `255`.
+* Allow nulls? | Whether it may stay empty.
+* Default value | What is written when nothing is given.
+* Auto-increment? | Counts up by itself for each new row.
+* Part of primary key? | Belongs to what makes each row different from the others.
+! Make a backup of the database before you change the type.
+> edit_index.cgi | An **index** finds rows quickly, like the index of a book. Without one, the whole table is read each time.
+* Fields in index | The columns that are searched for. The order matters.
+* Index type | **Unique** also forbids the same value twice. **Full text** is for searching words.
+~ [Database Connections](/mysql/list_procs.cgi) and the slow query log show which questions take long.
+? "Duplicate entry" | You chose **Unique**, but some rows have the same value.
+> edit_view.cgi | A **view** is a saved question. It looks like a table but holds nothing itself.
+* View name | A name that no table has.
+* SQL selection query | The question, such as `select name, email from customers where active = 1`.
+* View processing algorithm, View owner, View execution privileges | Leave the defaults.
+* Insert checking | Whether rows that are written through the view must fit its question.
+> view_table.cgi | The rows of one table. You can search, change, add and delete them.
+* Search for rows where field | Shows only rows that fit.
+* Edit selected rows | Opens the ticked rows for changing.
+* Add row | A new one.
+* Delete selected rows | Removes them for good.
+! There is no undo. Make a backup of the table first, and be sure that no program is working with it.
+? The data cannot be edited | The table has no primary key, so a single row cannot be named.
+> search_form.cgi | Finds rows by several conditions at once.
++ Choose whether **any** or **all** of them must be true. For each, choose a column, how to compare, and a value.
+* contains | Finds the text anywhere in the column.
+> csv_form.cgi | Saves the rows of a table as a file that Excel or LibreOffice can open.
+* File format | **CSV with quotes** is the safest. **Tab separated** if your spreadsheet asks for it.
+* Include column names in CSV? | **Yes** puts the names in the first line.
+* Export destination | **Display in browser**, or **Save to file ..** on the server.
+* SQL where clause for rows to export | Only some rows, such as `year = 2026`.
+! The file may hold personal data. Do not save it in a website's folder.
+> exec_form.cgi | Runs commands in the database language, SQL. It is also where you put back a backup.
+* Execute SQL | One command that you type.
+* Run SQL from file | A file full of commands: this is how a backup is restored.
+* Import text file | Fills a table from a list, such as one from a spreadsheet.
+* Delete data in table first? | Empties the table before the import.
+% Put back a backup
+- Make a backup of the present state first.
+- Open **Run SQL from file**, and choose the file on the server or on your computer.
+- Run it and wait for the result. Large files take minutes.
+! Commands such as `delete` and `drop` work at once and have no undo.
+? "Table already exists" | The backup does not remove the old tables. Restore into an empty database.
+> exec.cgi | What the database answered to your commands.
+? It shows an error | The text after "SQL failed" names the place where the database got lost. The mistake is usually just before it. In a file, everything before the mistake has already been done.
+> drop_table.cgi,drop_tables.cgi | Asks once more before tables are deleted, with everything in them.
+! There is no undo and no recycle bin. If you are not completely sure, go back and make a backup first.
+> drop_dbases.cgi | Asks once more before whole databases are deleted.
+! There is no undo. The websites that use them stop working. Never delete `mysql`, `sys`, `information_schema` or `performance_schema`: the server needs them.
+~ With Virtualmin, delete a database in its domain instead.
+> list_users.cgi | Everybody who may sign in to the database server. These are accounts for programs and websites, not people's logins to the server.
+* User | The name. Click it to change the password or the rights.
+* Hosts | From where they may come. `localhost` means only from this server, which is safest. `%` means from everywhere.
+* Permissions | Rights for **all** databases. Ordinary users should have none here.
+* When to synchronize | Makes a database user with every new Unix user. Leave it off with Virtualmin.
+% Give a program access to one database
+- Create the user here with a strong password, **Hosts** `localhost`, and no permissions.
+- Open **Database Permissions**, create a new entry, choose the database and this user, and select the permissions there.
+~ With Virtualmin, each domain has its own user already. More are made in **Edit Users** of the domain.
+? "Access denied" in a program | The password, the name or the host does not fit. `localhost` and `127.0.0.1` are not the same for MySQL.
+> edit_user.cgi | One account for the database server.
+* Username | Up to 32 characters. Do not leave it **Anonymous user**: then anybody could sign in.
+* Password | **Set to..** a long random one. A program needs it, so you do not have to remember it.
+* Hosts | `localhost`, unless the program runs on another machine. Then enter that machine's address.
+* Permissions | For **all** databases. Choose none, and give rights to a single database under **Database Permissions**.
+* Authentication type | **Default**, unless an old program cannot sign in.
+* Required certificate type | **None** is usual for `localhost`.
+! If you change the password, the website that uses it stops until its own settings have the new one, for example `wp-config.php`.
+? A program on another server cannot connect | Three things are needed: its address here, the listening address in **MySQL Server Configuration**, and port 3306 open for that address only.
+> list_dbs.cgi | Who may use which database.
+* Databases | One, or all that fit a pattern: `shop_%` means all that begin with `shop_`.
+* User, Hosts | The account, with the same host as in **User Permissions**.
+* Permissions | What it may do there.
+~ The account itself is made in **User Permissions**.
+> edit_db.cgi | Lets one account use one database.
+* Databases | Choose the database.
+* Username | The account, exactly as in **User Permissions**.
+* Hosts | The same as there, usually `localhost`.
+* Permissions | A website needs to select, insert, update and delete rows, and to create, alter and drop tables. Select all of these for its own database.
+? Still no access | The host here and in **User Permissions** is not the same.
+> list_hosts.cgi | An old way to give rights to all users who come from a certain computer. Newer servers no longer use it.
+~ Use **Database Permissions** instead.
+> edit_host.cgi | Rights for a computer rather than for a user. Only old servers use this.
+* Databases, Hosts, Permissions | Which database, from where, and what may be done.
+~ Use **Database Permissions** instead.
+> list_tprivs.cgi | Who may use single **tables**. For when somebody should see one table and not the rest.
+* Table permissions | What they may do with the table.
+* Field permissions | What they may do with single columns.
+* Add new permissions in database | Choose the database first.
+~ If somebody has the whole database already, this takes nothing away from them. Rights only add up.
+> edit_tpriv.cgi | Lets one account use one table.
+* Table | The table.
+* Username, Hosts | The account, exactly as in **User Permissions**.
+* Table permissions | For reading only, choose **select** and nothing else.
+> list_cprivs.cgi | Who may use single **columns** of a table. Very rarely needed.
+* Add new permissions in database and table | Choose the table first.
+~ Rights only add up. This cannot hide a column from somebody who may read the whole table.
+> edit_cpriv.cgi | Lets one account use one column of a table.
+* Field | The column.
+* Username, Hosts | The account, exactly as in **User Permissions**.
+* Permissions | What they may do with it.
+> backup_form.cgi,backup_db.cgi | Saves one or all databases to files, now or on a schedule. The files contain SQL commands that build everything again.
+* Backup to file, Backup to directory | Where to put it. Choose a place that is not in a website's folder.
+* Create destination directory? | **Yes** makes the folder if it is missing.
+* Tables to backup | **All tables**.
+* Add drop table statements to backup? | **Yes** makes putting it back easier, because old tables are removed first.
+* Compression format | Gzip makes the file much smaller.
+* Scheduled backup enabled? | Runs it by itself, at the times below.
+% Save every night
+- Enter a file or folder, and choose compression.
+- Switch on the schedule, choose the time, and save.
+- After a day, look whether the file is there and is not empty.
+! A backup on the same disk is lost with the disk. Copy it elsewhere.
+~ To put it back, use **Execute SQL**, **Run SQL from file**.
+~ With Virtualmin, its own [backups](/virtual-server/list_sched.cgi) include each domain's databases.
+> root_form.cgi | Changes the password of the database's administrator.
+* Current password | What Webmin uses now.
+* New password, Repeat password | A long random one. Webmin remembers it for itself.
+~ It has nothing to do with the server's own **root** password.
+~ On many systems the administrator needs no password, because the server recognises the system's own root. Then leave it so.
+? Other programs stop working | They used the old password. Virtualmin uses Webmin's setting, so it goes on working.
+> edit_cnf.cgi | How the database server works: memory, addresses and files. It can make a slow website quick, or stop everything.
+* MySQL server listening address | `127.0.0.1` means that only this server can connect. This is safest. **Any** opens it to the network.
+* Enable slow query log? | Writes down questions that take long. Useful for finding out why a site is slow.
+* Key buffer size, Sort buffer size | Memory for older kinds of tables. It helps little with today's databases.
+* Maximum number of connections | How many may be connected at once.
+* Separate file for each InnoDB table? | **Yes** makes backups and tidying easier.
+% Make the database quicker
+- See how much memory is free on the [Dashboard](/).
+- In **Edit Config Files**, raise `innodb_buffer_pool_size` a little. This is the most important value for speed. On a server that does everything, a quarter of the memory is plenty.
+- Restart the database on the module's first page.
+- Watch the memory for a day before you raise it again.
+? The database does not start | A value is too high or misspelt. Correct it here or in **Edit Config Files**. The error log tells you which.
+> edit_manual.cgi | The configuration files of the database server as text.
+* Edit config file: | Chooses the file. On many systems the settings are spread over several, and the last one read wins.
+! Copy the text first. One wrong line, and the database does not start: all websites that use it are away.
+> list_vars.cgi | All settings that the running database server uses at this moment.
+* Show variables matching | A part of the name, such as `max_`.
+* Current value | Tick a line to change it.
+! A change here is forgotten at the next restart. Put lasting ones in **MySQL Server Configuration**.
+~ Good for trying out a value before you make it permanent.
+> edit_ssl.cgi | Encrypts connections between the database and programs on **other** computers. If all your websites are on this server, you do not need it.
+* Generate Certificate and Key | Makes both and enters them. This is the easiest way.
+* SSL certificate file, SSL key file, SSL CA certificate file | Your own files, if you have them.
+* Require clients use SSL? | **Yes** refuses everything else. Only when all programs are ready for it.
+~ Restart the database for it to count.
+> edit_binlogs.cgi | Keeps a diary of every change in the databases. With it you can go back to a certain minute, or keep a second server up to date.
+* Binary logging active? | Whether the diary is written.
+* Binary log format | **Row based** is the safest.
+* Unique server ID | A number that no other server in the group has.
+* Maximum size of one log file | When a new file is begun.
+* Delete Logs | Removes old ones.
+! The files can fill the disk. Set how many days they are kept, and never delete them by hand in the folder.
+~ A single server with nightly backups can do without.
+? The disk fills up | Set a number of days, save and restart, and delete old ones on the **Delete Logs** tab.
+
+@ postgresql
+> edit_dbase.cgi | One database and what is in it: tables, indexes, views and sequences.
+* Drop Selected Objects | Deletes the ticked ones with their contents, for good.
+* Table, view or index | The name. Click it to open it.
+* Rows, Fields | How many rows and columns it has.
+~ With Virtualmin, databases are made and deleted in the domain, under **Edit Databases**.
+? "This database is not currently accepting connections" | It is a pattern such as `template0`. Leave it alone.
+> newdb_form.cgi | Makes a new, empty database.
+* Database name | Small letters, digits and `_`.
+* Owned by user | The account that may do everything with it. Choose the one that the program will use.
+* Database file path | **Default**.
+* Template database | **None**, unless the program asks for a certain one.
+~ Make the user first, under **PostgreSQL Users**.
+> table_form.cgi | Makes a table: its name and its columns.
+* Table name | Small letters, digits and `_`.
+* Field name, Data type, Type width | For each column its name, what it holds, and for text the longest length.
+* Primary key? | Tick the column that is different in every row.
+* Allow nulls? | Whether it may stay empty.
+* Unique? | Forbids the same value twice.
+* Array? | Several values in one place. Rarely needed.
+> edit_table.cgi | The columns of one table. Click one to change it.
+* Add field of type: | Adds a column.
+* View Data | Shows the rows.
+* Export as CSV | Saves the rows for a spreadsheet.
+* Drop Table | Deletes the table and everything in it, for good.
+! Do not change columns of a program's table. It expects exactly these.
+> edit_field.cgi | One column of a table.
+* Field name, Data type, Type width | Its name and what it may hold.
+* Primary key? | Makes each row different from the others.
+* Allow nulls? | Whether it may stay empty.
+> view_table.cgi | The rows of one table.
+* Search for rows where field | Shows only rows that fit. **Advanced Search** takes several conditions.
+* Add row, Delete selected rows | There is no undo.
+? The data cannot be edited | The table has no primary key.
+> search_form.cgi | Finds rows by several conditions at once.
++ Choose whether **any** or **all** must be true. For each, choose a column, how to compare, and a value.
+> csv_form.cgi | Saves the rows of a table as a file for a spreadsheet.
+* File format | **CSV with quotes** is the safest.
+* Include column names in CSV? | **Yes** puts the names in the first line.
+* Export destination | In the browser, or in a file on the server. Do not choose a website's folder.
+* SQL where clause for rows to export | Only some rows, such as `year = 2026`.
+> exec_form.cgi | Runs commands in the database language, SQL.
+* Execute SQL | One command that you type.
+* Run SQL from file | A file full of commands.
+* Import text file | Fills a table from a list, with tabs or commas between the columns.
+! `delete` and `drop` work at once and have no undo.
+~ Backups from this module are put back with **Restore Database**, not here.
+> exec.cgi | What the database answered to your command.
+? It shows an error | The mistake is usually just before the place that it names.
+> edit_index.cgi | An **index** finds rows quickly, like the index of a book.
+* Fields in index | The columns that are searched for.
+* Index type | **Unique** also forbids the same value twice.
+* Access method | **BTREE** is right for nearly everything.
+> edit_view.cgi | A **view** is a saved question that looks like a table.
+* View name | A name that no table has.
+* Column names | **Automatic**.
+* SQL selection query | The question, such as `select name from customers where active`.
+> edit_seq.cgi | A **sequence** is a counter that hands out numbers, usually for the `id` of new rows.
+* Current value | The number that was given out last.
+* Increment by | How much it goes up each time, usually `1`.
+* Minimum value, Maximum value | The limits. **None** is fine.
+* Return to min when max is reached? | **No**, or numbers are given out twice.
+? "duplicate key value" after an import | The counter is behind the highest number in the table. Set **Current value** to that number.
+> drop_dbase.cgi,drop_dbases.cgi | Asks once more before a whole database is deleted.
+! There is no undo. Never delete `postgres` or the `template` databases: the server needs them.
+~ With Virtualmin, delete it in its domain instead.
+> drop_table.cgi,drop_tables.cgi | Asks once more before tables are deleted, with everything in them.
+! There is no undo. Make a backup first if you are not completely sure.
+> list_users.cgi | Everybody who may sign in to the PostgreSQL server. They are accounts for programs, not people's logins to the server.
+* Can create databases? , Can create users? | Should be **No** for a website's account.
+* When to synchronize | Makes a database user with every new Unix user. Leave it off with Virtualmin.
+~ From where they may sign in is decided under **Allowed Hosts**.
+> edit_user.cgi | One account for the PostgreSQL server.
+* Username | Small letters.
+* Password | **Set to** a long random one.
+* Can create databases? , Can create users? | **No** for programs.
+* Valid until | **Forever**, unless it is only for a while.
+! If you change the password, the program that uses it needs the new one too.
+> list_groups.cgi | Groups of accounts. You can give rights to a group instead of to each account.
+* Create a new group. | Then choose its members.
+> edit_group.cgi | One group and who is in it.
+* Group ID | Leave what is suggested.
+* Members | Move names from **All users** to **Users in group**.
+~ Give the group its rights under **Granted Privileges**.
+> list_hosts.cgi | From where people may connect, to which database, and how they show who they are. The list is read from top to bottom, and the first line that fits decides.
+* Host address | **Local connection** is this server itself.
+* Authentication mode | How they prove who they are.
+* Move | Changes the order.
+! If the lines for the local connection are removed, Webmin and your programs are locked out.
+~ Restart or reload PostgreSQL on the first page afterwards.
+> edit_host.cgi | One line of the list of who may connect.
+* Host address | **Local connection**, or **Single host** with the address of one computer. Avoid **Any network host**.
+* Database, Users | Limit both to what is needed.
+* SSL connection required? | **Yes** for connections over a network.
+* Authentication mode | `scram-sha-256` is best, and `md5` for older programs. Never use the choice that asks for no password for a network.
+? A program on another server cannot connect | PostgreSQL must also listen on the network (`listen_addresses` in its configuration), and port 5432 must be open for that address.
+> list_grants.cgi | Who may do what with tables, views and sequences.
+* Object | Click it to change the rights.
+* Reset Selected Grants | Goes back to only the owner.
+~ The owner of a table may always do everything, and is not listed for that.
+> edit_grant.cgi | The rights to one table, view or sequence.
+* Grant privileges to | An account, a group or **Everyone**.
+* Privileges | `SELECT` is for reading. `INSERT`, `UPDATE` and `DELETE` change rows.
+! Rights for **Everyone** also hold for accounts that are made later.
+> backup_form.cgi | Saves databases to files, now or on a schedule.
+* Backup file format | **Custom** can later be put back in parts. Plain SQL text can be read by people.
+% Save every night
+- Enter a file or folder outside all websites.
+- Switch on the schedule, choose the time, and save.
+- Look after a day whether the file is there.
+! A backup on the same disk is lost with the disk.
+> restore_form.cgi | Puts a backup back into this database.
+* Restore from | A file on the server, or one that you upload.
+* Only restore data, not tables? | **Yes** if the tables exist already and are empty.
+* Delete tables before restoring? | **Yes** if the old contents should be replaced. Everything in these tables is lost.
+* Tables to restore | **All in backup file**, or only some.
+% Put it back safely
+- Make a backup of the present state first.
+- Better still, restore into a new, empty database and look at it before you replace the real one.
+> edit_manual.cgi | The list of who may connect (`pg_hba.conf`) as text.
++ Each line has: kind, database, user, address and method. The first that fits decides.
+! Copy the text first. A mistake can lock out all programs.
+
+@ phpini
+> list_ini.cgi | One PHP configuration. PHP is the language of WordPress and many other websites. The tiles hold its settings by subject.
++ There is usually one file for each PHP version, and with Virtualmin one for each domain. The top of the page says which one you have open.
+! Check that it is the right file. A change in the wrong one has no effect.
+~ With Virtualmin, open it from the domain: **Web Configuration**, **PHP Options**.
+? A change has no effect | PHP is still running with the old settings. Restart `php-fpm` for that version in [Bootup and Shutdown](/init/), or Apache.
+> edit_limits.cgi | How large, how long and how hungry a PHP page may be. This is where you go when an upload is refused.
+* Maximum memory allocation | For one page. `256M` is good for WordPress, and `512M` for shops.
+* Maximum file upload size | The largest file, such as `64M`.
+* Maximum HTTP POST size | Everything in a form together. It must be larger than the upload size, such as `72M`.
+* Maximum execution time | In seconds. `30` is usual. Raise it for large imports.
+* Maximum input parsing time | How long a slow upload may take.
+* Maximum input variables limit | Raise it to `3000` if large menus or forms lose entries.
+% Allow larger uploads
+- Set **Maximum file upload size** to what you need.
+- Set **Maximum HTTP POST size** a little higher, and save.
+- Restart PHP if the change does not count at once.
+! The memory is for **each** visitor at the same moment. A high value on a small server can use it all up.
+? "413 Request Entity Too Large" | That comes from the web server and not from PHP. In Nginx it is `client_max_body_size`.
+> edit_vars.cgi | How PHP takes in what visitors send. These are old settings, and most have been removed from newer versions.
+* Turn all input into global variables? | Always **No**. It was a large security hole.
+* Quote all input variables? , Quote data generated at runtime? | **No**.
+* Turn command-line parameters into global variables? | Leave it.
+> edit_dirs.cgi | Where PHP looks for files, and whether visitors may upload any.
+* Search directories for includes | **Default**.
+* Allow file uploads? | **Yes** for WordPress and most programs.
+* Temporary directory for uploaded files | Where an upload waits until the program takes it. It must exist, and PHP must be able to write there.
+? "Missing a temporary folder" in WordPress | Choose the default here, or make the folder.
+> edit_db.cgi | The usual values for connecting to a database. Programs such as WordPress have their own and do not use these.
+* Allow persistent database connections? | Keeps connections open. **No** is safer on a server with many sites.
+* Default MySQL server host, Default MySQL server port | Leave the defaults.
+* MySQL connection timeout? | How long to wait for the database.
+> edit_disable.cgi | Switches off PHP commands that could be misused when a website is broken into.
+* Disabled functions | Those that start programs: `exec`, `shell_exec`, `system`, `passthru`, `proc_open`, `popen`.
+* Other functions: | Names of others.
+* Disabled built-in classes | Rarely needed.
+~ Some plugins for backups and pictures need these. Switch them off, look at the site, and take one back if something is missing.
+> edit_errors.cgi | What happens when a PHP page has a mistake: shown to visitors, written down, or both.
+* Display error messages? | **No** on a real website. Messages show visitors your folders and sometimes passwords.
+* Write error messages to log? | **Yes**, so that you can find the mistake.
+* Expression for error types | Which kinds count. Leave it.
+* Log file for errors | A path of your own, or the web server's error log.
+% Find out why a page stays white
+- Switch the log on, and save.
+- Open the page again.
+- Read the newest line in the log. With Virtualmin it is under the domain's **Logs and Reports**.
+> edit_misc.cgi | Further PHP settings: time zone, sending mail and old ways of writing pages.
+* PHP Timezone | Such as `Europe/London`. If it is wrong, dates on the website are wrong.
+* Allow PHP scripts starting with <? ? | **No**, unless an old program needs it.
+* Allow opening of remote Includes? | Always **No**. It lets attackers run their own programs.
+* Allow opening of URLs as files? | Many programs need **Yes**.
+* Compress output with zlib? | **No** if the web server compresses already.
+* SMTP server for sending email, Path to command for sending email | Leave the defaults.
+* CGI Fix Path Info? | Leave the default.
+* Default character set | `UTF-8`.
+> edit_mods.cgi | Switches PHP's extra abilities on and off, such as pictures or databases. It holds for **all** websites with this PHP version.
+* Extension name | Tick those that should be on.
+* Package | The software package that it came with.
+* Add PHP extension | Names of further ones, such as `gd intl imagick`, to be installed.
+% Add one that a program asks for
+- Look for it in the list, and tick it if it is there.
+- Otherwise type its name at **Add PHP extension** and press **Install Now**.
+- Make sure that this is the PHP version your website uses.
+~ WordPress needs `mysqli`, `curl`, `dom`, `mbstring`, `openssl`, `zip`, `intl`, and `gd` or `imagick`.
+> edit_session.cgi | How PHP remembers a visitor from one page to the next, for example that they are signed in or have a full basket.
+* Session storage mechanism | **Files** is right for a single server.
+* Directory for session files | Leave the default. PHP must be able to write there.
+* Cookie lifetime | **Until browser is closed**, or a number of seconds.
+* Maximum session lifetime | After how many seconds without a visit it is forgotten. `1440` is 24 minutes.
+* Always use cookies for session tracking? | **Yes**, for safety.
+? People are signed out too soon | Raise **Maximum session lifetime**. Some programs have a setting of their own that counts instead.
+> list_pkgs.cgi | The PHP versions that are installed, and which domains use each.
+* PHP version | Such as 8.3.
+* Used by | How many domains use it. With Virtualmin only.
+* PHP package to install | Adds another version, or another part of one.
+* Delete Selected Packages | Removes it.
+! Do not remove a version that domains still use. Their pages stop, or are even shown as text.
+% Move to a newer version
+- Install the new one here.
+- In Virtualmin, open a domain that matters little, choose **PHP Options** and select the new version.
+- Look at the site. When all is well, change the others, and remove the old version when nobody uses it.
+> edit_manual.cgi | The PHP configuration as text.
++ Each line is `name = value`. A semicolon at the start makes it a note.
+! Copy the text first. If a line is wrong, PHP often ignores everything after it.
+~ Restart PHP or Apache if a change has no effect.
+
+@ proftpd
+> virt_index.cgi | One FTP server and its settings, by subject. Most servers have only the **default server**, which holds for everybody.
+* Per-directory and Per-command options | Rules for one folder, or for commands such as uploading.
+* Configure Anonymous FTP | Lets strangers in without a password. You hardly ever want this.
+* Add Options | Makes rules for a folder or a command.
+* Edit Directives | The same as text.
+~ Press **Apply Changes** on the first page afterwards.
+~ With Virtualmin, people get FTP access in **Edit Users** of their domain.
+! FTP sends passwords in the open. Switch on SSL/TLS, or let people use SFTP, which comes with SSH and needs nothing here.
+> edit_virt.cgi | One subject of an FTP server's settings. **Default** follows the global options.
+~ Press **Apply Changes** on the first page afterwards.
+> edit_virt.cgi?type=2 | What people see after they have signed in to this FTP server.
+* Limit users to directories | The most important one. `~` keeps everybody inside their own home folder.
+* Initial login directory | Where they begin, such as `public_html`.
+* New file umask | The rights of new files. `022` lets the web server read them.
+* Delete aborted uploads? | Tidies up half files.
+! Without a limit, every FTP user can walk through the whole server.
+> edit_virt.cgi?type=7 | Encryption for FTP, so that passwords cannot be read on the way.
+* Enable SSL encryption? | **Yes**.
+* RSA SSL certificate file, RSA SSL key file | The certificate and its secret half.
+* SSL required? | **Yes** when all people's programs can do it, which nearly all can.
+~ In the FTP program, choose "explicit FTP over TLS".
+> edit_vserv.cgi | A further FTP server on another address of this machine.
+* Address | The address on which it listens.
+* Server name | What people see when they connect.
+* FTP port | **Default** is 21.
+~ FTP does not send the name of the domain. Several domains on one address therefore share one server.
+> edit_global.cgi | One subject of the settings that hold for all FTP servers on this machine.
+~ Press **Apply Changes** on the first page afterwards.
+> edit_net.cgi | How FTP uses the network.
+* Listen on port | `21`.
+* Maximum concurrent logins | A limit keeps the server from being flooded.
+* PASV port range | Ports for the files themselves, such as `49152` to `65535`. Open the same ones in the [firewall](/firewalld/).
+* Masquerade as address | The public address, if the server is behind a router.
+? People can sign in, but the list of files stays empty | That is the ports for the files. Set the range here and open it in the firewall.
+> edit_ftpusers.cgi | Users who may **not** use FTP. One name on each line.
++ `root` and the accounts of programs should stay in this list.
+~ It is only used if it is switched on under **Authentication**.
+> anon_index.cgi | FTP for visitors without a password, by subject.
+* Configure Anonymous FTP | The folder that they see and the user that they act as.
+* Add Options | Rules for a folder or command.
+! Never let strangers upload. Your server would soon be full of stolen films.
+~ To offer files to the public, a folder on a website is easier and safer.
+> edit_aserv.cgi | The folder that visitors without a password see.
+* Limit to directory | They cannot leave it. Put only public files in it.
+* Access files as user, Access files as group | An account with few rights, such as `ftp`.
+> edit_anon.cgi | One subject of the settings for visitors without a password.
+~ Press **Apply Changes** on the first page afterwards.
+> dir_index.cgi | The rules for one folder on the FTP server. They hold for everything in it.
+* Configure Directory | Changes which folder this is.
+* Add per-command options for .. | Rules for uploading, deleting and so on in this folder.
+> edit_dir.cgi | One subject of the rules for a folder.
+~ Press **Apply Changes** on the first page afterwards.
+> edit_dserv.cgi | Which folder these rules are for.
+* Directory path | The full path, such as `/home/example/uploads`. With `/*` at the end, everything in it.
+* Delete directory config | Removes the rules, not the folder.
+> edit_lserv.cgi | Which FTP commands these rules are for.
+* FTP commands | `STOR` is uploading, `RETR` fetching, `DELE` deleting, `MKD` making a folder. `WRITE`, `READ` and `ALL` stand for whole groups.
+* Delete commands config | Removes the rules.
+> edit_limit.cgi | Who may use these FTP commands here.
+* Access control policy | **Deny all clients** and then a few exceptions is the safest.
+* Restrict access | By address.
+* Only allow users | Names, or nobody.
+~ For a folder that people may only read, make rules for `WRITE` and deny all.
+> ftpaccess.cgi | Files with rules, usually called `.ftpaccess`, that lie in the folders themselves.
+* Create Options File | Makes one in the folder that you give.
+* Find Options Files | Looks for more of them.
+~ They work at once.
+> ftpaccess_index.cgi | One such file and its rules.
+* Per-Directory Options | Rules for its folder.
+* Per-command options | Rules for uploading, deleting and so on.
+* Delete File | Removes all its rules.
+> edit_ftpaccess.cgi | One subject of the rules in this file. They work at once.
+> manual_form.cgi | These settings as text.
+! Copy the text first. If a line is wrong, the FTP server does not start.
+~ Press **Apply Changes** on the first page afterwards.
+> allmanual_form.cgi | All of ProFTPD's configuration files as text.
+* Edit Directives in File: | Chooses the file.
+! Copy the text first, change one thing at a time, and apply.
+> userpermissions_form.cgi | The rules in this place as text.
+! Copy the text first. If a line is wrong, the FTP server does not start.
+
+@ htaccess-htpasswd
+> edit_dir.cgi | Puts a password on one folder of a website. The browser asks for a name and password before it shows anything from it.
+* Directory path | The full folder, such as `/home/example/public_html/private`.
+* File containing users | **Choose automatically** is fine: a file is made in the folder.
+* File containing groups | **None**.
+* Password encryption | Take the strongest that is offered. Avoid Unix crypt: it looks only at the first 8 letters.
+* Authentication realm | The words that the visitor sees, such as `Members only`.
+* Users to allow | **All users in file**.
+* Un-Protect | Takes the password away.
+% Protect a folder
+- Enter the folder and the words, and press **Create**.
+- In the list, choose to add a user beside this folder, and give a name and password.
+- Open the address in a private window. It should ask.
+~ Use it only on a site with https, or the password can be read on the way.
+~ With Virtualmin, open it from the domain: **Web Configuration**, **Protected Directories**.
+? It asks but accepts nothing | Name or password is wrong, or the web server cannot read the file.
+? It does not ask at all | Apache ignores `.htaccess` there, or the site runs on Nginx, which does not read such files.
+> edit_user.cgi | A name and password for a protected folder.
+* Username | What the visitor types.
+* Password | **Set to** and the new one.
+~ It is only for the website. It opens no mailbox and no other part of the server.
+> edit_group.cgi | A group of these names. A folder can then let in the group.
+* Group name | One word.
+* Members of group | Names that exist in the file of users.

@@ -1,0 +1,1048 @@
+# Page guides for the system, the network, security and Webmin itself. Format: see help-lib.pl
+
+@ useradmin
+> edit_user.cgi | One account on this server. It can be a person who signs in, or an account that a program runs under.
+* Username | Small letters and digits, without spaces.
+* Real name | For yourself. It is also shown as the sender of mail.
+* User ID | **Automatic**. The system knows people by this number.
+* Home directory | **Automatic** makes `/home/name`.
+* Shell | What opens when the person signs in over SSH. `/bin/bash` lets them work, and `/usr/sbin/nologin` or `/bin/false` keeps them out.
+* Password | **Normal password** and a long one. **No password required** leaves the door open.
+* Login temporarily disabled | Keeps the account but lets nobody in.
+* SSH public key | Lets the person sign in with a key instead of a password.
+* Expiry date | From then on the account is closed. Good for helpers who stay for a while.
+* Primary group, Secondary groups | What else the person may reach. In the group `sudo` or `wheel` they can do everything.
+* Create home directory? , Copy template files to home directory? | **Yes** for a person.
+% Lock somebody out today, but keep their files
+- Tick **Login temporarily disabled** and save.
+- Look for their keys too, in `.ssh/authorized_keys` in their home folder: a key opens the door without a password.
+- End programs that are still running, in [Running Processes](/proc/index_user.cgi).
+! With Virtualmin, change people who belong to a domain in the domain, under **Edit Users**, and not here.
+! Never change or delete accounts such as `www-data`, `mysql` or `postfix`. Programs run as them.
+~ This is not the account for this panel. Those are in [Webmin Users](/acl/).
+? The person cannot sign in with FTP or SSH | Look at the shell, the disabled mark and the expiry date. Fail2Ban may also have blocked their address.
+> edit_group.cgi | A group of accounts. Files can belong to a group, and everybody in it may then use them.
+* Group name | Small letters and digits.
+* Group ID | **Automatic**.
+* Members | Who is in it, besides those who have it as their main group.
+* Password | **No password required** is normal here. It does not let anybody in.
+~ With Virtualmin, every domain has its own group. Leave those alone.
+? A new member has no access yet | They must sign out and in again.
+> list_logins.cgi | Who signed in to the server, when, for how long and from where. It covers SSH, the console and often FTP, but not this panel.
+* Login From | The address of the person's computer.
+* Still logged in | They are in at this moment.
+! A name, an address or a time that you cannot explain is a warning. Change that password at once and look at what the account did.
+~ Who used this panel is in the [Webmin Actions Log](/webminlog/).
+> batch_form.cgi | Makes, changes or deletes many accounts at once from a list.
+* Batch data source | **Upload file**, **File on server** or **Text in box**.
+* Create, modify or delete users in other modules? | Also looks after things such as quotas.
+% Try it safely
+- Write **one** line in the box, exactly in the order that the page shows. The parts are separated by colons.
+- Run it, and look at the result in the list of users.
+- Then run the rest.
+! A line with `delete` removes an account at once.
+~ With Virtualmin, use **Batch Create Users** in the domain for mailboxes.
+> export_form.cgi | Writes accounts into a list that another server can read with **Execute Batch File**. Good for a move.
+* Batch file destination | In the browser, or in a file.
+* Batch file format | The kind of system that will read it.
+* Users to export | Better only those that you need: **Users with UIDs in range** from `1000` leaves out the accounts of the system.
+! The list contains the passwords in scrambled form. Keep it secret, and delete it afterwards.
+~ It holds only the accounts. Copy the home folders separately.
+> gbatch_form.cgi | Makes, changes or deletes many groups at once from a list.
++ Each line begins with `create`, `modify` or `delete`, and the parts are separated by colons, as the page shows.
++ An empty number lets Webmin choose one.
+% Make two groups
+- Choose **Text in box** and write `create:editors:::anna,ben` on one line.
+- Add a second line in the same way, and run it.
+! `delete` removes a group at once.
+> gexport_form.cgi | Writes groups into a list that another server can read with **Execute Group Batch File**.
+* Batch file destination | In the browser, or in a file.
+* Groups to export | **Groups with GIDs in range** from `1000` leaves out the groups of the system.
+~ On the new server, make the groups before the users.
+
+@ passwd
+> edit_passwd.cgi | Changes the password of one account on this server: for SSH, FTP and mail.
+* Old password | Only asked when you change your own.
+* New password, Repeat password | At least 12 characters, and not used anywhere else.
+* Change password in other modules? | **Yes** also changes it for things such as file sharing.
+~ With Virtualmin, change a domain's owner or a mailbox in the domain. The database password is then changed too.
+~ The account for this panel is separate, unless [Webmin Users](/acl/) says that it uses the system's password.
+
+@ firewalld
+> index.cgi | What the internet may reach on this server. Everything that is not listed here is closed.
+* Selected zone | A **zone** is a set of rules for a network card. Most servers use only `public`.
+* Add allowed port. | Opens a port by its number.
+* Add allowed service. | Opens it by name, such as `https`. This is easier.
+* Add port forward. | Sends traffic on to another port or computer.
+* Apply rules to | The network cards that this zone is for.
+* Allow IP/CIDR, Block IP/CIDR | Lets one address in, or shuts it out.
+* Reload FirewallD | Reads the saved rules again.
+% See whether everything needed is open
+- A web and mail server needs `80` and `443` for websites, `25`, `465`, `587`, `993` and `995` for mail, `53` for DNS, `22` for SSH and `10000` for this panel.
+- Close the others, unless you know what they are for.
+! Never close port 10000 or your SSH port. You would be locked out.
+~ Many providers have a **second** firewall in their own control panel. A port must be open in both.
+? A rule is there but the port is still closed | Look at the provider's firewall, at the right zone, and whether the program is running at all.
+> edit_port.cgi | Opens one port. A port is like a numbered door, behind which one program waits.
+* Allowed in zone | Usually `public`.
+* Port to allow | **Single port**, or a **Port range** such as `49152` to `65535`.
+* Network protocol | **TCP** for nearly everything. DNS needs both TCP and UDP.
+! Do not open databases (3306, 5432) or Redis (6379) to everybody.
+~ It works at once, and also after a restart.
+> edit_serv.cgi | Opens the doors that a well-known service needs, by its name.
+* Allowed in zone | Usually `public`.
+* Service to allow | For example `http`, `https`, `imaps` or `smtp-submission`.
+~ If the service is not in the list, open its port by number.
+> edit_forward.cgi | Sends what arrives at one port to another port, or to another computer behind this one.
+* Source port | Where it arrives.
+* Desintation port | Where it should go. **Same as original port** if only the computer is different.
+* Destination address | **This system**, or the address of the other computer.
+~ For websites, a proxy in the web server is nearly always better: visitors keep https, and logs show their real address.
+> list_rules.cgi | Rules that are more exact than "this port is open", for example single addresses that are shut out.
+* Rich | Rules in FirewallD's own words. Most come from Fail2Ban.
+* Direct | Rules that go straight to the system. Leave them.
+* Delete Selected Rules | For example to let in an address that was blocked by mistake.
+~ Release somebody whom Fail2Ban blocked in [Fail2Ban](/fail2ban/list_status.cgi) itself. Otherwise it blocks them again.
+> zone_form.cgi | Makes a further set of rules, for example for a second network card on an inner network.
+* Zone name | One short word.
+* Allowed ports and services | **Ports used for virtual hosting** suits a web and mail server. **Copy from zone** takes what another one has.
+! With **None (all traffic will be blocked)** you lock yourself out if you put your only network card in it.
+~ A zone does nothing until a network card uses it, at **Apply rules to**.
+> edit_manual.cgi | FirewallD's files as text. They are in the XML format, with angle brackets.
+! Copy the text first. If a bracket is missing, the zone is not read, and you may be locked out.
+~ Press **Reload FirewallD** on the first page afterwards.
+
+@ firewall
+> edit_rule.cgi | One rule of the firewall: **if** all these conditions are true, **then** do this with the traffic.
+* Action to take | **Accept** lets it in. **Drop** ignores it silently, and **Reject** refuses it with an answer.
+* Source address or network | Where it comes from, such as `203.0.113.5` or `192.168.1.0/24`.
+* Destination address or network | Where it is going. Usually **Ignored**.
+* Incoming interface | The network card. `lo` is the server talking to itself, and must always be allowed.
+* Network protocol | **TCP** for most services.
+* Destination TCP or UDP port | The port on this server, such as `443`. This is the one that you usually need.
+* Source TCP or UDP port | The port on the other side. It is nearly always **Ignored**.
+* Rule comment | Write down what the rule is for.
+% Open a port
+- Choose **Accept**, set the protocol to **Equals** TCP, and the **destination** port to **Equals** and the number.
+- Create it, and move it **above** the rule that refuses everything.
+- Press **Apply Configuration**, and try it.
+! The rules are read from top to bottom, and the first that fits decides. A rule in the wrong place does nothing.
+! Always keep the rules for SSH and for port 10000.
+~ If the server uses [FirewallD](/firewalld/), change its rules there and not here.
+> save_policy.cgi | Changes a whole list of rules, a **chain**: its name, or which list the chosen rules belong to.
+* New name | The new name of the chain.
+* Modify other rules that jump to this chain? | **Yes**, or those rules no longer find it.
+* Destination chain | Where the selected rules should go.
+* Delete Now | Removes the rules for good.
+~ Press **Apply Configuration** afterwards.
+> cluster.cgi | Other servers that should have the same firewall rules as this one.
+* Add server | Choose from the [Webmin Servers Index](/servers/). A server must be entered there first, with a name and password.
+* Remove Selected | Takes them off the list. Their rules stay as they are.
+! The same rules must suit all of them. A server with SSH on another port would lock you out.
+
+@ fail2ban
+> edit_jail.cgi | One guard, called a **jail**. It reads a log, and shuts out an address after too many failed tries.
+* Currently enabled? | Whether it is working.
+* Filter to search log for | The pattern for a failed try. See **Log Filters**.
+* Actions to apply | How the address is shut out. Normally the default.
+* Log file paths | The log that it reads.
+* Matches before applying action | How many failures are allowed. `5` is good.
+* Max delay between matches | Within how many seconds they must happen. `600` is ten minutes.
+* Time to ban IP for | How long the address stays out. `3600` is an hour. Newer versions also take `1h` or `1d`.
+* Increase repeat-offender ban times? | Those who come back stay out longer each time.
+* IP addresses to never ban | Your own address, so that you cannot lock yourself out.
+% Protect the sign-in of this panel
+- Open the jail `webmin-auth` and switch it on.
+- Enter your own address at the last field, and save.
+- Restart Fail2Ban on the first page.
+~ Who is shut out now is under [Jails Status](/fail2ban/list_status.cgi).
+? It never blocks anybody | The log path is wrong, or the system keeps this log in its journal. Then choose **systemd** at **Check for log file updates using**.
+> edit_jaildef.cgi | The values for every jail that has none of its own. Change them here once instead of in each.
+* IP addresses to never ban | Your office and home. Separate them with spaces.
+* Default notification email | Who hears about it, if an action sends mail.
+* Default action to apply | It must suit your firewall: `firewallcmd-…` with FirewallD, `iptables-…` or `nftables-…` otherwise.
+* Maximum increased ban time | The longest that somebody stays out when the time grows with each return.
+~ Your address at home usually changes from time to time.
+> list_filters.cgi | The patterns by which Fail2Ban recognises a failed try in a log.
+* Filter name | Click it to see the pattern.
+* Regular expression | What a line must look like.
+~ A filter alone does nothing. A **jail** has to use it.
+! Do not delete those that came with the system.
+> edit_filter.cgi | One pattern for finding failed tries in a log.
+* Filter name | One word with small letters.
+* Regular expressions to match | What the line looks like. Put `<HOST>` where the address stands.
+* Regular expressions to ignore | Lines that should not count, although they fit.
+% Write one for your own program
+- Copy a line of the log that shows a failed try.
+- Replace the address with `<HOST>` and everything that changes, such as the time, with `.*`.
+- Test it in the [Terminal](/xterm/): `fail2ban-regex /path/to/log /etc/fail2ban/filter.d/name.conf`.
+- Then make a jail that uses it.
+> list_actions.cgi | What Fail2Ban can do with an address: shut it out in the firewall, or send a message.
+* Ban command | What is run to shut somebody out.
+~ An action alone does nothing. A **jail** or the defaults have to use it.
+> edit_action.cgi | The commands that Fail2Ban runs to shut somebody out and to let them in again.
+* Command to run on Fail2Ban startup, Command to run on Fail2Ban shutdown | Prepares the firewall, and tidies up.
+* Command to ban an IP | Shuts the address out. `<ip>` stands for the address.
+* Command to un-ban an IP | Lets it in again. It must undo exactly what the ban did.
+* Command to run before banning an IP | Checks that everything is still in place.
+! The commands run as the system's administrator. Better copy one that exists than write a new one.
+> edit_config.cgi | Settings of Fail2Ban itself, not of single jails.
+* Minimum logging level | How much it writes about its own work. **Info** is good.
+* Write logs to | Its own log, usually `/var/log/fail2ban.log`.
+* Socket for communication with server | Leave **Default**.
+* Age at which bans should be purged from the database | How long it remembers. It must be **longer** than your longest ban, or people are let in after a restart.
+> edit_manual.cgi | Fail2Ban's files as text.
+* File to edit: | Choose it and press **OK**.
+! Write your own changes in `jail.local`. The file `jail.conf` is replaced with every update.
+~ Restart Fail2Ban on the first page afterwards.
+
+@ sshd
+> edit_users.cgi | How people prove who they are when they connect over SSH. This is one of the most important protections of the server.
+* Allow authentication by password? | **No** is safest, but only when your key works.
+* Allow public key authentication? | **Yes**.
+* Allow login by root ? | **Yes, key-based only** or **No, disable root login completely**.
+* Permit logins with empty passwords? | Always **No**.
+* Maximum login attempts per connection | `3` to `6`.
+* User authorized keys file | Leave the default.
+% Allow only keys
+- Put your public key in your account, and sign in with it in a **new** window.
+- When that works, set **Allow authentication by password?** to **No**, save and press **Apply Changes**.
+- Keep the old window open, and try once more with a new one.
+! If you do this without a working key, you are locked out. This panel is then your way back.
+? It still asks for a password | Another file, such as those in `/etc/ssh/sshd_config.d/`, says something else and wins.
+> edit_access.cgi | Which people may use SSH at all.
+* Only allow users | Only these may come in. Separate the names with spaces. If something stands here, everybody else is out.
+* Only allow members of groups | The same for groups.
+* Deny users, Deny members of groups | Everybody but these.
+! Do not forget your own name.
+~ SFTP goes through SSH, so people who upload files that way are concerned too.
+> edit_net.cgi | Where SSH waits for connections, and for how long.
+* Listen on address | **All addresses**.
+* Listen on port | `22` is usual. Another number keeps many robots away, but does not replace good passwords.
+* Time to wait for login | How long somebody may take to sign in.
+* Allow TCP forwarding? | Lets people reach other services through SSH. Switch it off if nobody needs it.
+% Change the port
+- Open the new port in the [firewall](/firewalld/) first.
+- Change it here, save and apply.
+- Sign in through the new port in a second window before you close the first one.
+- Close the old port, and tell [Fail2Ban](/fail2ban/) the new one.
+> edit_host.cgi | How **this** server connects to another one as a visitor, for example for backups. It has nothing to do with people who connect to you.
+* Options for host | The name or address of the other server.
+* Real hostname to connect to | Its true name, if the one above is a nickname.
+* Login as user | Your name there.
+* Port to connect to | If it is not 22.
+* Add host to known_hosts file? | Remembers the other server, so that you are warned if somebody pretends to be it.
+* Compress SSH traffic? | **Yes** only for slow lines.
+* Forward authentication agent? , Forward X11 connections? | **No**, unless you need it and trust the other server.
+> edit_misc.cgi | Rare settings of the SSH server.
+* Allow X11 connection forwarding? | Shows windows of programs from the server on your computer. **No** if you do not use it.
+* System log facility, Logging level | How much is written in the log, and where. Leave the defaults, as Fail2Ban reads it.
+* Use separate unprivileged process? | **Yes**.
+* Server key size, Server key regeneration interval | Only for the very old version 1.
+> edit_manual.cgi | The settings of the SSH server as text.
+! Copy the text first, and keep an SSH window open while you apply. If a line is wrong, nobody can connect any more.
+~ Check your text with `sshd -t` in the [Terminal](/xterm/). No answer means that it is right.
+> edit_sync.cgi | Makes an SSH key by itself for each new user of the server.
+* Setup SSH key for new Unix users? | Whether it is done.
+* Copy new identify.pub to authorized_keys ? | Then the user can go from one server to another with the same home folder.
+* Use password as key passphrase? | Protects the key with their password.
+* Key type | `ed25519` is best, or `rsa`.
+~ Most people make a key on their own computer, and give you only the public half. Then you do not need this page.
+
+@ cron
+> edit_cron.cgi | One command that runs by itself at the times you choose.
+* Execute cron job as | The account it runs under. Use the owner of the website, not `root`, for anything in a website.
+* Active? | **No** keeps the job but does not run it.
+* Command | The full path of the program and what belongs to it, such as `/usr/bin/php /home/example/public_html/cron.php`.
+* Input to command | Only for programs that ask something.
+* Description | What it is for. You will be glad of it in a year.
+* When to execute | A simple schedule, or exact minutes, hours and days.
+* Date range to execute | Only between two dates.
+* Run Now | Tries it at once and shows what it says.
+% Set it up safely
+- Try the command in the [Terminal](/xterm/), or with **Run Now** after saving.
+- Choose a time at night, and not exactly on the hour, when everything else starts.
+~ Everything it prints is sent by email to the account. Add `>/dev/null` at the end to silence it. Errors are still sent then.
+? It works by hand but not on the schedule | Cron knows fewer folders. Write the full path of every program.
+? It does not run at all | Look at **Active?**, at the clock and time zone in [System Time](/time/), and in the log for `cron`.
+> edit_env.cgi | A value for the jobs below it, such as the address for their messages.
+* Variable name | For example `MAILTO` or `PATH`.
+* Value | For example an email address. An empty `MAILTO` sends no messages at all.
+~ It holds only for jobs of the same user that stand below it.
+> edit_allow.cgi | Who may have scheduled commands of their own.
+~ The usual choice is everybody. If you limit it, do not forget the owners of domains: many websites need a job.
+> edit_manual.cgi | One person's scheduled commands as text.
++ Each line has: minute, hour, day of the month, month, day of the week, command. A `*` means every one.
++ `30 3 * * 1` is Mondays at 3:30.
+! A wrong line stops all jobs of this person.
+> kill_cron.cgi | Asks whether a job that is running now should be stopped.
+! A backup or an update that is stopped in the middle can leave half a result. Wait if you can.
+~ It starts again at its next time. To prevent that, set **Active?** to **No**.
+
+@ at
+> edit_job.cgi | A command that is waiting to run once, at a certain time.
+* Run as user | The account that it will run under.
+* Command to execute, Full script to execute | What it will do. The full script also contains the surroundings that were saved with it.
+* Run Now | Does it at once instead of waiting.
+* Cancel this command | Removes it. It will not run.
+~ It cannot be changed. Cancel it and make a new one.
+~ For something that repeats, use [Scheduled Cron Jobs](/cron/).
+
+@ init
+> edit_action.cgi,edit_systemd.cgi | One service, which is a program that works in the background, such as the web server or the mail server.
+* Start at boot time? | Whether it starts by itself after a restart of the server.
+* Current status | Whether it is running now.
+* Commands to run on startup, Commands to run on shutdown | What starts it and what stops it.
+* Systemd unit configuration | Its description as text. Do not change it for programs from your system, because an update writes it anew.
+* Start Now, Restart Now, Stop Now | Work at once, and do not change what happens at the next restart.
+% A service has stopped
+- Press **Start Now** and read the answer.
+- If it stops again, open [System Logs](/logviewer/) and look at its last lines.
+- Mend the cause, usually a mistake in its settings or a full disk.
+! Never stop `ssh`, the network or `webmin` unless you have another way in.
+> edit_rc.cgi | One service on FreeBSD and similar systems.
+* Bootup command, Shutdown command, Status command | How it is started, stopped and asked.
+* Start at boot time? | Whether it starts after a restart.
+* Start Now, Stop Now | Work at once.
+> edit_upstart.cgi | One service on older Ubuntu systems that use **Upstart**.
+* Server program and parameters | What is run.
+* Server forks into the background? | Whether the program goes to the background by itself. Its manual tells you.
+* Start at boot time? | Whether it starts after a restart.
+~ Systems from the last ten years use systemd instead.
+> edit_launchd.cgi | One service on a Mac.
+* Server command | What is run.
+* Start at boot time? | Whether it starts with the computer.
+* Launchd configuration | Its description as text.
+> edit_hostconfig.cgi | One service on a very old Mac system. `-YES-` and `-NO-` in its setting say whether it starts.
+! Do not use quotation marks, except where the page allows them.
+
+@ systemd
+> dropins.cgi | Your changes to services, all in one list. A **drop-in** is a small file that changes one or two settings of a service and leaves the original alone.
+* Unit name | The service that it belongs to.
+* Drop-in file | Where it is.
+* View only | It cannot be changed here.
+~ This is the right way to change a service: updates replace the original, but not your drop-in.
+? A service behaves differently than its file says | Look here first.
+
+@ software
+> edit_pack.cgi | One program package that is installed: what it is, its version and where it came from.
+* List Files | Everything that it put on the disk.
+* Uninstall | Removes it. Read what else would go with it before you say yes.
+~ To update it, use [Software Package Updates](/package-updates/).
+> delete_pack.cgi | Asks once more before a package is removed from the server.
+! Read the whole list. Other programs may need this package, and are then removed with it. If you see `apache`, `mariadb`, `postfix`, `openssh` or `systemd` in it, stop.
+~ Settings and data often stay behind. Make a backup of them first anyway.
+> delete_packs.cgi | Asks once more before several packages are removed.
+! Read the whole list. If one of them is needed by something else, that goes too.
+> file_info.cgi | What a certain file is and which package brought it.
+* Package | Click it to see the whole package. **None** means that somebody put the file there by hand.
+? No package owns a program file | That is normal for things you installed yourself. Otherwise find out where it came from.
+> install_pack.cgi | What is about to be installed.
+* Package(s) to be installed | Check the name and version.
+* Install | Begins. Wait until the page is finished.
+! Install packages only from places that you trust. They run with all rights.
+> list_pack.cgi | All files that a package put on the disk.
+* Status | **OK** means that the file is as it was delivered. Changed settings files are normal. A changed **program** file is a warning.
+~ Click a path to see what it is.
+> search.cgi | The packages that fit your search.
++ Click one to read about it.
+* Uninstall selected packages | Removes the ticked ones. Read the next page carefully.
+? Nothing was found | It searches only what is **installed**. Look for new ones in [Software Package Updates](/package-updates/).
+> tree.cgi,ipkg-tree.cgi | All installed packages, sorted by subject.
+* Open all. , Close all. | Shows or hides everything.
+* Filter Packages | Shows only names that contain your text.
+~ Click a package to read about it or remove it.
+
+@ package-updates
+> index.cgi | Keeps the programs of this server up to date. Most break-ins use holes for which there was already an update.
+* States to display: | Choose updates only, or security updates only.
+* Update Selected Packages | Installs the ticked ones.
+* Refresh Available Packages | Asks the sources for the newest list.
+* Scheduled Upgrades | Looks by itself, and tells you or installs.
+* Package Repositories | The places that packages come from.
+% Update the server
+- Make sure that there is a backup.
+- Press **Refresh Available Packages**, select all and update.
+- Read the next page: what is new, and whether something is removed.
+- Look at your websites and send a test mail afterwards.
+- If a new kernel came, restart the server at a quiet time.
+~ A good middle way for the schedule: check every day, install security updates by itself, and send an email about the rest.
+? It says that packages are "held" | Somebody pinned that version on purpose. Find out why before you release it.
+> view.cgi | One package: which version you have, which is available, and what changed.
+* Changelog for available version | What is new. Look here for "security".
+* Update Package | Installs the new version.
+* Hold Package | Keeps the present version. It then gets **no** security updates either, so do this only for a while.
+* Unhold Package | Lets it be updated again.
+* Manage Package | Shows its files, and removes it.
+
+@ net
+> list_ifcs.cgi | The network cards of the server and the addresses they have.
+* Active Now | What counts at this moment. It is lost at the next restart.
+* Activated at Boot | What counts after a restart. Change things here.
+* Virtual | A further address on the same card.
+% Add a second address
+- Get it from your provider first. You cannot invent one.
+- On **Activated at Boot**, click the card, then **Add virtual interface**.
+- Enter the address and the netmask, and save and apply.
+! If you change the address of the card that you are connected through, the connection breaks. Have your provider's console ready.
+~ With Virtualmin, give a domain its own address in the domain. It is then added here by itself.
+? Changes disappear after a restart | On servers at large providers, the provider sets the network. Change it in their control panel.
+> edit_bifc.cgi,edit_aifc.cgi | One network card and its address.
+* Activate at boot? | **Yes**.
+* From DHCP | The address is handed out by the network. Usual at many providers.
+* Static configuration | You enter it yourself.
+* IPv4 address | The address of the server.
+* Netmask | How large the network is. The provider tells you, for example `255.255.255.0`.
+* Broadcast, MTU | **Automatic** and **Default**.
+* IPv6 addresses | The same for the newer kind.
+! A wrong address or netmask cuts you off at once. Note the old values, and have your provider's console ready.
+> list_routes.cgi | The way out: through which address the server reaches the rest of the internet.
+* Default Route | The **gateway**: the next station for everything that is not in the own network. Your provider tells you its address.
+* Active configuration | What counts now.
+* Boot time configuration | What counts after a restart.
+! Without the right gateway, nobody can reach the server, and neither can you.
+? The server can reach nothing at all | First see whether there is a default route.
+> list_dns.cgi | The name of this server, and whom it asks when it needs the address of another one.
+* Hostname | The full name, such as `server1.example.com`. Mail servers check it.
+* DNS servers | Two of them, for example your provider's.
+* Search domains | What is added to short names. Usually nothing.
+* Resolution order | **Hosts** first, then **DNS**.
+* Update hostname in host addresses if changed? | **Yes**.
+~ With Virtualmin, press **Re-Check Configuration** after you changed the name.
+? The server suddenly finds no names | Try another DNS server here. On newer systems another program manages this and overwrites your entry.
+> list_hosts.cgi | Names and addresses that this server knows by itself, before it asks DNS. The list holds only for this server.
+* Add a new host address. | A name and its address.
+% See a website here before the domain points to it
+- Do this on **your own** computer, not here: add the server's address and the domain to its `hosts` file.
+! Never remove the lines with `localhost`. Many programs need them.
+> edit_host.cgi | One address and the names that belong to it, only for this server.
+* Enabled? | **No** keeps the line without using it.
+* IP Address | Such as `127.0.0.1`.
+* Hostnames | One or more names. The full name comes first.
+~ It works at once. For the rest of the world, you need a record in DNS.
+> list_ipnodes.cgi | The same list of names for addresses of the newer kind (IPv6), on systems that keep it separately.
+* Add a new IPv6 host address. | A name and its address.
+> edit_ipnode.cgi | One IPv6 address and its names, only for this server.
+* IPv6 Address | Such as `::1`.
+* Hostnames | One or more names.
+> edit_range.cgi | Gives a network card many addresses in a row at once, instead of one by one.
++ Enter the first and last address, and the number at which the names of the virtual cards begin.
+! All of these addresses must really be yours. Otherwise you disturb other servers.
+> interface_chooser.cgi | A small window for choosing network cards. Move them from **All Interfaces...** to **Selected Interfaces**, and press **OK**.
+
+@ mount
+> edit_mount.cgi | One disk or network folder, and the place where its files appear. In Linux, a disk has no letter: it is **mounted** on a folder.
+* Mounted as | The folder, such as `/backup`. It should exist and be empty.
+* Save mount? | **Save and mount at boot** makes it appear after each restart.
+* Mount now? | Whether it should appear at once.
+* Check filesystem at boot? | **Check second** for ordinary disks, and **No** for network folders.
+* Mount Options | Special wishes, such as **Use Quotas?** for limits on disk space.
+% Add a new disk for backups
+- Make a partition and a filesystem in [Partitions on Local Disks](/fdisk/) first. That deletes what is on it.
+- Add a mount of that kind here, enter `/backup` and choose the disk.
+- Choose **Save and mount at boot** and **Mount**, and create it.
+! If the disk is missing at the next restart, some systems stop and wait. For a disk that is not always there, look for the option that ignores this.
+? It says that the disk is busy | A program is using a file on it. **List Users** shows which.
+> save_mount.cgi | The disk could not be taken away or changed, because something is using it.
+* Force Un-Mount | Takes it away anyway. Files that are being written can be lost.
+* Apply To Permanent List | Changes only what happens at the next restart. This is the careful choice.
+~ See who is using it with **Search**, **Using filesystem** in [Running Processes](/proc/index_search.cgi).
+
+@ proc
+> index_search.cgi | Finds running programs by their owner, their name, their use of the processor or the port they hold.
+* Owned by | Everything of one account.
+* Matching | A part of the command, such as `php`.
+* Using port | Which program holds a port, such as `80`. Very useful when a service does not start because the port is taken.
+* Using more CPU than | In percent.
+* Using filesystem, Using file | Who is using a disk or a file.
+* Terminate Processes | Asks them to stop. Try this first.
+* Kill Processes | Stops them at once, without saving anything.
+! Look at the list before you press one of these. It acts on **all** that were found.
+> index_tree.cgi | All running programs, set in below the one that started them.
++ Useful to see where an unknown program came from.
+* PID | The number of the program. Click it to see more.
+~ [CPU](/proc/index_cpu.cgi) and [Memory](/proc/index_size.cgi) sort the same list by what is used most.
+> index_user.cgi | All running programs, sorted by account.
++ With Virtualmin, the programs of a website run under the owner of its domain. So you can see here which customer is keeping the server busy.
+* CPU | How much of the processor it uses now.
+? An account runs something with a strange name | It may have been put there through a hole in the website. Look at its command and folder before you end it.
+> open_files.cgi | Which files and connections one program has open.
+* Path | The files. Its logs and settings are among them.
+* Open network connections | The ports on which it waits and with whom it is talking.
+? The disk is full although large files were deleted | A program still holds them open. They are free when that program restarts.
+
+@ logrotate
+> edit_log.cgi | How one log file is kept small. After a while it is put aside, a new one is begun, and the oldest is deleted.
+* Log file paths | One or more files. A `*` stands for several.
+* Rotation schedule | **Daily**, **Weekly** or **Monthly**.
+* Number of old logs to keep | How many old ones stay. With weekly and `4`, you can look back a month.
+* Maximum size before rotating | Also begins a new one when the file is too large.
+* Compress old log files? | **Yes** saves a great deal of space.
+* Re-create log file after rotation? | **Yes**, with the same owner as before.
+* Commands to run after rotation | Tells the program to use the new file. If this is missing, it goes on writing in the old one.
+! Old logs are deleted for good. Some laws ask you to keep them for a certain time, or to delete them after one.
+~ With Virtualmin, each domain's logs are entered here by themselves.
+> edit_sched.cgi | When the tidying up of log files happens. Once a day is right.
+* Disabled | Then logs grow until the disk is full.
+? It says that it cannot be adjusted | The system runs it itself every day. There is nothing for you to do.
+
+@ syslog
+> edit_log.cgi | One target for the system's messages, and which messages go there.
+* Log to | **File** is usual. **Syslog server on** sends them to another computer.
+* Logging active? | **No** keeps the line without using it.
+* Facilities | The part of the system the message comes from, such as `mail` or `auth`.
+* Priorities | How serious it is. **At or above..** `warning` leaves out the everyday ones.
+* Sync after each message? | Safer in a crash, but slow. **No** for mail.
+* Only for program | Messages of one program.
+~ Press **Apply Changes** on the first page.
+~ If you add a new file, enter it in [Log File Rotation](/logrotate/) too, or it grows for ever.
+> save_log.cgi | The last lines of this log. The newest is at the bottom.
+* Only show lines with text | Leaves out everything else, for example only one email address.
+* Refresh | Reads it again.
+
+@ logviewer
+> view_log.cgi | The newest lines of a log. A log is the diary of a program, and the first place to look when something does not work.
+* Lines of | How many lines to show.
+* Filter lines with text | Shows only lines with this word, such as an address or `error`.
+* With context | Also shows the lines around them.
+* Use regex | Treats the word as a pattern.
+* since | How far back to look.
+% Find the cause of a fault
+- Do again what does not work, and note the time.
+- Open the log of that service, and look at the lines from that minute.
+- Look for `error`, `failed` or `denied`. The **first** one is usually the cause, and those after it are results.
+- Copy the line into a search engine, without names, addresses and passwords.
+~ For websites: the domain's error log. For mail: `mail.log` or `maillog`. For signing in: `auth.log` or `secure`.
+
+@ webmin
+> edit_access.cgi | From which addresses this panel can be opened. Even a stolen password is then of no use elsewhere.
+* Allow from all addresses | Everybody can see the sign-in page.
+* Only allow from listed addresses | Safest, if your address never changes.
+* Deny from listed addresses | Shuts out a few.
+* Resolve hostnames on every request? | Needed for names of dynamic DNS in the list.
+* Trust level for proxy headers | Leave it, unless this panel is behind another web server.
+! If your own address is not in the list, or changes later, you are locked out. Then the file `/etc/webmin/miniserv.conf` has to be changed over SSH.
+~ If your address changes often, use [two-factor authentication](/webmin/edit_twofactor.cgi) instead.
+> edit_bind.cgi | The address and port of this panel.
+* Bind to IP address | **Any address**.
+* Listen on port | `10000` is usual. Another number keeps many robots away.
+* Open new ports on firewall? | **Yes**, or you cannot get in after the change.
+* Accept IPv6 connections? | **Yes** if the server has such an address.
+* Web server hostname | Leave **Work out from browser**.
+% Change the port
+- Choose a number between 1024 and 65535 that nothing uses, and save.
+- Open the panel with the new number at the end of the address.
+- If your provider has its own firewall, open the port there first.
+> edit_session.cgi | How signing in to this panel works, and what happens to people who guess passwords.
+* Enable password timeouts | Keep it on. After several failures, the address has to wait.
+* Failed login blocks | How many failures, and how long the wait is.
+* Also lock users with failed logins | Shuts the account too. Then a stranger could lock **you** out, so leave it off.
+* Auto-logout after | Signs people out when they do nothing for a while. Good for shared computers.
+* Allow forgotten password recovery? | Sends a link by email. Only as safe as that mailbox.
+~ Use it together with [Fail2Ban](/fail2ban/) and [two-factor authentication](/webmin/edit_twofactor.cgi).
+> edit_twofactor.cgi | Chooses the method for a second step at sign-in: a code from an app on your phone. A stolen password alone is then not enough.
+* Authentication provider | **TOTP Authenticator** works with all the usual apps, such as Google Authenticator. It needs no account anywhere.
+% Switch it on
+- Choose the provider and save.
+- Open [Webmin Users](/acl/), then **Two-Factor Authentication**, and scan the picture with your app.
+- Test the code there before you sign out.
+! Each person switches it on for themselves. This page only makes it possible.
+? The codes are never right | The clock of the server or the phone is wrong. See [System Time](/time/).
+> edit_ssl.cgi | The secure connection of this panel. It keeps your password secret on the way.
+* Enable SSL? | **Yes**, always.
+* Private key file, Certificate file | The certificate and its secret half.
+* SSL protocol versions to reject | Everything older than TLS 1.2.
+* Allowed SSL ciphers | **Only strong ciphers with perfect forward secrecy**.
+% Get rid of the browser's warning
+- The server needs a real name, such as `server1.example.com`, that points here.
+- With Virtualmin, copy the certificate of a domain to Webmin on its [certificate page](/virtual-server/cert_form.cgi).
+- Otherwise open **SSL Provider** here, enter the name and request one.
+- Then open the panel with that name, and not with the number.
+~ A warning on a new server is normal: the certificate is one it made itself. The connection is still secret.
+> edit_upgrade.cgi | Brings Webmin itself up to date.
+* Upgrade Webmin from | **Latest version from webmin.com**. If Webmin came from your system's package source, use [Software Package Updates](/package-updates/) instead.
+* Upgrade options | Leave them.
+* New module grants | Who gets modules that are new.
+~ Your settings and the theme stay.
+~ Old versions have known holes. Webmin should never be more than one version behind.
+> edit_mods.cgi | Adds and removes parts of Webmin, called **modules**. Each looks after one thing, such as a game server or a backup program.
+* Install from | A file, an address on the web, or the standard list.
+* Grant access to | Who may use it.
+* Clone Module | A second copy with its own settings, for example for a second Apache.
+* Delete | Removes the module, not the program that it looks after.
+! A module can do everything on the server. Install only those from people whom you trust.
+> edit_log.cgi | What this panel writes down about its visitors and their actions.
+* Logging active? | Keep it on.
+* Log changes made to files by each action? | **Yes** lets you see later what was changed, and undo it.
+* Periodically clear log files? | **Yes**, for example every 168 hours, so that they do not grow for ever.
+~ Read what was done in the [Webmin Actions Log](/webminlog/).
+> edit_proxy.cgi | How Webmin reaches the internet for updates, when the server is not allowed to go there directly.
+* HTTP proxy | The address of the go-between. **None** if you have not been given one.
+* No proxy for | Names that are reached directly.
+> edit_ui.cgi | Small choices about how pages look, for themes that use them.
+* Prepend hostname to page titles? | Useful if you have several servers open in tabs.
+* Send feedback to | Leave the default.
+~ Colours and layout of this theme are in its own settings.
+> edit_os.cgi | Which system Webmin believes it is running on. It decides where Webmin looks for files.
+* Update Webmin to use detected OS | Press it after the server's system was brought to a new major version.
+* Program search path | Where programs are looked for. Only add folders.
+? Modules say that something is not installed, although it is | Look at whether both lines name the same system.
+> edit_lang.cgi | The language of this panel for everybody.
+* Language | Choose it here.
+* Include machine translations | More languages, but not always well translated.
+* Use language specified by browser? | Everybody sees the language of their own browser.
+* Dates format | How dates are written.
+~ Each person can choose their own in [Change Language and Theme](/change-user/).
+> edit_startpage.cgi | What people see first, in themes that use these settings.
+* After login, always go to module | For somebody who only ever needs one.
+* Go direct to module if user only has one? | **Yes** saves a click.
+> edit_descs.cgi | Gives modules other names in the menu.
+* Module | Which one.
+* New title | What the menu should say.
+> edit_assignment.cgi | Puts modules under another heading in the menu.
++ Choose the heading beside each module, and press **Change Categories**.
+> edit_categories.cgi | Renames the headings of the menu, and adds new ones.
+* ID | A short name for inside.
+* Displayed description | What people see.
+~ Then put modules under it in **Reassign Modules**.
+> edit_themes.cgi | How this panel looks for everybody.
+* Current theme | Choose it and press **Change**.
+* Install theme | From a file or an address. Installing an existing one again brings it up to date.
+* Delete themes | Do not delete the one that you are using.
+~ Each person can choose their own in [Change Language and Theme](/change-user/).
+? The new theme does not work | Open `/webmin/edit_themes.cgi` directly in the address line, and choose another one.
+> edit_referers.cgi | Protects against links on other websites that would make this panel do something in your name.
+* Referrer checking enabled? | **Yes**.
+* Trusted websites | Names of your own sites that link to this panel. Without `https://`.
+* Trust links from unknown referrers | Leave it off.
+? A page says "Security Warning" and asks about a link | You came from another site or an old bookmark. If you meant to go there, it is harmless.
+> edit_anon.cgi | Opens certain pages of this panel to people who do **not** sign in.
+* URL path | The module, such as `/custom`.
+* Webmin user | Whose rights the stranger gets.
+! Nearly nobody should use this. Make a user with few rights instead.
+> edit_lock.cgi | Keeps two people or programs from changing the same file at the same moment.
+* Lock all files | The right choice.
+* Terminate Selected Locks | Ends the script that has held a file for a long time.
+? A page hangs while saving | Look at the list here. If something has been held for hours, end it.
+> edit_mobile.cgi | Another look for phones.
+* Theme for mobile browsers | Leave the default: this theme fits itself to small screens.
+> edit_blocked.cgi | Who is shut out of this panel at the moment after too many wrong passwords.
+* Clear All Blocks | Lets all of them try again. It restarts Webmin for a moment.
+~ How soon somebody is shut out is under [Authentication](/webmin/edit_session.cgi).
+~ [Fail2Ban](/fail2ban/list_status.cgi) has a list of its own. Look there too.
+> edit_status.cgi | Whether Webmin collects figures in the background, for the charts and warnings on the dashboard.
+* Collect system status in background? | Every 5 minutes is good.
+* Collect available package updates? | **Yes**, so that the dashboard shows new updates.
+* Collect drive temperatures? | On real machines only. Rented virtual ones have none.
+? The charts stay empty | It is set to **Never**, or has not run long enough.
+> edit_advanced.cgi | Rare settings of Webmin. Leave them unless you were told to change one.
+* Temporary files directory | Where short-lived files go. Change it if `/tmp` is too small for uploads.
+* Umask for new files | The rights of new files.
+* Pre-load Webmin functions library? | Makes pages open faster, for a little memory.
+> edit_debug.cgi | Writes down exactly what Webmin's scripts do. Only for finding a fault, usually together with a developer.
+* Events to log | What is written down.
+* Modules to write debug logs for | Better only the one with the fault.
+! Switch it off afterwards. The file grows fast and may contain private things.
+> edit_web.cgi | Details of the small web server that shows this panel.
+* Redirect host, Redirect port, Redirect prefix, Redirect SSL | Only if this panel is reached through another web server.
+* Gzip compress static files? | Leave the default. It makes pages open faster.
+* Show stack trace for error messages? | Only while looking for a fault.
+> edit_webmincron.cgi | Things that Webmin does by itself, such as collecting figures. Modules make these entries, not people.
+* Run Selected Functions Now | Does it at once, for example to try it.
+* Delete Selected Functions | Only if the module that made it is gone.
+~ Your own scheduled commands are in [Scheduled Cron Jobs](/cron/).
+> view_webmincron.cgi | One thing that Webmin does by itself, and when.
+* Webmin module, Function name | Who made it and what it does.
+* Regular interval | Every so many seconds.
+* Specific times | At certain minutes, hours and days.
+~ You can change the time, but it is better to do it in the module that made it.
+> edit_ca.cgi | Makes this server hand out certificates that let people sign in to this panel **without** a password.
+* Create new CA certificate | The seal with which the others are signed. Fill in your own names.
+! If you make it again, all certificates that were handed out are worthless.
+~ Two-factor authentication is easier for most people.
+> edit_ipkey.cgi | A certificate for one name or address of this panel, when it is reached by several.
+* For IP addresses and hostnames | The names, such as `panel.example.com`.
+* Private key file | The full path of the secret half.
+* Certificate file | The full path of the certificate, or **Same file as private key**.
+~ Virtualmin enters these by itself for its domains.
+> edit_sendmail.cgi | How this panel sends its own mail, such as reports about backups.
+* Send email using | **Local mail server** if this server sends mail. Otherwise choose **Via SMTP to remote mail server** and enter a mailbox elsewhere.
+* Use SMTP SSL encryption? | Yes for a server elsewhere.
+* SMTP port | Usually `587` or `465`.
+* From address for email from Webmin | An address that exists. Otherwise the message may land in spam.
+% Try it
+- Save, and send a message to an address outside this server with the test at the bottom.
+? Nothing arrives | Look in the [Mail Queue](/postfix/mailq.cgi) and in the spam folder.
+> cache.cgi | Pages that Webmin fetched from the web and keeps for a while, such as lists of updates.
+* Find URLs containing: | A part of the address.
+* Flush Selected From Cache | Throws them away, so that they are fetched anew.
+~ Use it when a list of updates or scripts looks old.
+> delete_mod.cgi | Asks once more before modules are removed from this panel.
+* Remove from users and reset access control settings? | **No** if you mean to install it again later.
+~ The program that the module looked after stays on the server.
+
+@ acl
+> edit_user.cgi | One account for this panel, and what it may do.
+* Username | The name for signing in.
+* Password | **Set to** a long one, or **Unix authentication** to use the one of the system's user.
+* Member of group | Then the group decides what the person may do.
+* Available Webmin modules | Only tick what this person needs.
+* Permissions for all modules | Limits that hold everywhere, such as which folder they can see.
+* IP access control | From where they may sign in.
+* Inactivity logout time | After how many minutes without a click they are signed out.
+% Make an account for a helper
+- Create a user with a password of its own, and tick only the modules that they need.
+- Save. Then click the name of each module beside the user, and limit what may be done in it.
+- Sign in as that user in a private window and look around.
+! Modules such as **Terminal**, **File Manager**, **Cron** and **Webmin Users** give away the whole server, whatever else you forbid.
+~ With Virtualmin, owners of domains have their own accounts already. Change what they may do in the domain.
+> edit_acl.cgi | What this person may do inside one module.
+* Can edit module configuration? | **No** for helpers.
+* Reset To Full Access | Takes away all limits.
++ Begin with everything on **No**, and allow what is needed.
+~ Sign in as that person in a private window and try it. That is the only sure check.
+> edit_group.cgi | A group for this panel. Everybody in it has the same modules, so you change them once and not for each person.
+* Group name | One word.
+* Available Webmin modules | What the members get.
+* Member users and groups | Who is in it.
+~ A person joins at **Member of group** in their own account.
+> list_sessions.cgi | Who is signed in to this panel now, and from where.
+* IP address | Where the person is.
+* Last active ago | When they last clicked.
+* Disconnect | Signs them out at once.
+* View logs | What they did.
+! If you see your own name from an address you do not know: disconnect it, change your password and switch on two-factor authentication.
+> twofactor_form.cgi | Adds a second step to **your** sign-in: a code from your phone.
+% Switch it on
+- Install an app for such codes on your phone, for example Google Authenticator, Aegis or 2FAS.
+- Press the button to enrol, and scan the picture.
+- Test the code on the next page before you sign out.
+- Keep the secret text under the picture in a safe place. It helps you if the phone is lost.
+? It says that it has not been enabled on this system | An administrator must choose a method first, in [Webmin Configuration](/webmin/edit_twofactor.cgi).
+? The phone is lost | Somebody with full rights can switch it off for you, or `/etc/webmin/miniserv.users` has to be changed over SSH.
+> save_twofactor.cgi | The second step is set up. Test it now, **before** you sign out.
+* Two-factor token | The six digits that the app shows at this moment.
+* Validate Token | Checks them.
+! If the test fails and you sign out anyway, you cannot get in again.
+> test_twofactor.cgi | Whether your code was right.
+? The test failed | The clock of the phone or the server is wrong, or you took too long. Try the next code. If it fails again, press **Disable Two-Factor Now** and start afresh.
+> edit_unix.cgi | Lets the server's own users sign in to this panel with their normal password.
+* Only allow Webmin users to log in | The safest choice.
+* Allow the users and groups mapped below to log in | For each user or group you say whose rights they get.
+* Mapped Webmin user | The account with those rights. Never one with full rights for ordinary people.
+~ With Virtualmin, mail users should use Usermin instead.
+> cert_form.cgi | Gives your browser a certificate that opens this panel without a password.
+* Your name, Department | What the certificate says about you.
+* Key size | The larger one.
+* Issue Certificate | Makes it. The browser keeps it.
+! Everybody who can use this browser can then get in. Protect the computer with a password of its own.
+~ An administrator must set up the **Certificate Authority** first. Newer browsers often no longer support this, and two-factor authentication is the better choice.
+> convert_form.cgi | Makes accounts for this panel from the server's own users.
+* Users to convert | **Only users** with a few names. **All users** is hardly ever right.
+* Assign new users to Webmin group | What they may do. Make a group with few rights first.
+* Sync password with Unix user in future? | **Yes** keeps one password for both.
+~ With Virtualmin, do not do this for the owners of domains. They have accounts already.
+> convert.cgi | What was done with each user.
+* Action taken | Whether an account was made, or why not.
+~ They are in the list of [Webmin Users](/acl/) now. Look at one, to see that it may do only what you meant.
+> edit_pass.cgi | Rules for the passwords of this panel.
+* Minimum password length | `12` letters or more.
+* Regular expressions passwords must match | A pattern. A long password is better than a complicated rule.
+* Days before password must be changed | **Change never required** is what experts advise today, if passwords are long.
+* Days before un-changed password locks account | **Account is never locked** keeps you from shutting yourself out.
+* Disallow passwords containing username? , Disallow dictionary word passwords? | **Yes**.
+~ It holds for new passwords. Old ones stay until they are changed.
+> edit_sql.cgi | Keeps the accounts of this panel in a database, so that several servers can share them.
+* Use only local files to store users and groups | Right for a single server.
+* Hostname, Username, Password, Database name | Where the database is, and how to get in.
+* Add new users to local files | Keeps at least one account here, for when the database is away.
+! Keep one administrator in the local files. Otherwise nobody can sign in when the database is down.
+> save_sql.cgi | The database is there, but the tables for the accounts are missing.
+* Create Tables, Create DN | Makes what is missing. Nothing that exists is changed.
+~ Go back and check the name of the database if you expected them to be there.
+> edit_sync.cgi | Makes and removes accounts for this panel together with the server's own users.
+* Create a Webmin user when a Unix user is created. | Every new user can then sign in here.
+* Delete the matching Webmin user when a Unix user is deleted. | Sensible if the first is on.
+* Assign new users to Webmin group | What they may do. Choose one with few rights.
+~ Leave everything off with Virtualmin: it makes the accounts that are needed.
+> forgot_form.cgi | Makes a link with which somebody can choose a new password for this panel.
+* Reset password for user | Whose password.
+* Display link in Webmin | You see it, and pass it on yourself.
+* Send link via email to | Sends it. Type the address carefully.
+! Whoever has the link can take over the account. Send it only to an address that you are sure of.
+
+@ usermin
+> edit_configs.cgi | Settings of one part of Usermin, for everybody who uses it. Usermin is the panel for mail users: they read mail and change their password there.
+* Configurable options for | On the first tab: how the part works, and where its files are.
+* Default user preferences | What people have as long as they choose nothing themselves.
+* Users can edit preferences? | Whether they may choose for themselves.
+~ The most used one is **Read Mail**: folders, signature and how many messages are on a page.
+> edit_acl.cgi | Which parts of Usermin people can see.
++ Tick what they need. For mail users, that is reading mail, changing the password, mail filters and perhaps the file manager.
+! Take away the parts for commands and shells, unless you trust everybody.
+~ With **Module Restrictions** you can give different people different parts.
+> edit_restrict.cgi | One rule about who sees which parts of Usermin.
+* Applies to | Everybody, one person, a group, or a list in a file.
+* Modules | **Only selected ..** shows just these. **Add selected ..** and **Remove selected ..** change what they have already.
+~ The rules are used from top to bottom, one after the other.
+> list_restrict.cgi | Which people see which parts of Usermin.
+* Add a new user or group restriction | Makes a rule.
+* Move | Changes the order. They are used from top to bottom.
+~ Without any rule, everybody sees what is ticked in **Available Modules**.
+> edit_access.cgi | From which addresses Usermin can be opened.
++ People read their mail from everywhere, so normally everybody is allowed.
+~ To protect it, use **Authentication** and [Fail2Ban](/fail2ban/) instead.
+> edit_bind.cgi | The address and port of Usermin.
+* Listen on port | `20000` is usual. It must be open in the [firewall](/firewalld/).
+* Bind to IP address | **Any address**.
+~ Tell people the new address if you change it.
+> edit_users.cgi | Who may sign in to Usermin.
+* Allow all users | Everybody with an account on the server.
+* Only allow listed users .. | Just these. A group is written with `@` in front.
+* Deny listed users .. | Everybody but these. `root` belongs in this list.
+* Deny users whose shells are not in file | Careful: mail users often have no real shell, and are then shut out.
+> edit_session.cgi | How signing in to Usermin works, and what happens to people who guess passwords.
+* Enable password timeouts | Keep it on.
+* Offer a remember-me option for permanent logins? | Handy at home, risky on shared computers.
+* Authentication method | **Use PAM for authentication, if available** is right.
+* Allow forgotten password recovery? | People can ask for a new password by themselves.
+~ The same choices for this panel are in Webmin's [Authentication](/webmin/edit_session.cgi).
+> edit_logout.cgi | After how long without a click people are signed out of Usermin.
+* Type | Everybody in a group, one person, or a list in a file.
+* Timeout | In minutes. `0` means never.
+> edit_ssl.cgi | The secure connection of Usermin.
+* Enable SSL? | **Yes**, always. People type their mail password here.
+~ With Virtualmin, copy a domain's certificate to Usermin on its [certificate page](/virtual-server/cert_form.cgi).
+> edit_twofactor.cgi | Makes a second step at sign-in possible for users of Usermin.
+* Authentication provider | **TOTP Authenticator** works with all the usual apps.
+~ Each person then switches it on for themselves in Usermin.
+> edit_blocked.cgi | Who is shut out of Usermin now after too many wrong passwords.
+* Clear All Blocks | Lets all of them try again.
+? A mail user says that nothing works any more | Look here, and in [Fail2Ban](/fail2ban/list_status.cgi). A phone with an old password often causes it.
+> list_sessions.cgi | Who is signed in to Usermin now, and from where.
+* Session ID | Click it to sign that person out.
+* Switch to Usermin user: | Opens Usermin as that person, without their password, so that you can help. Ask them first.
+> edit_log.cgi | Whether Usermin writes down its visits.
+* Logging active? | **Yes**, so that Fail2Ban and you can see failed sign-ins.
+* Periodically clear log files? | **Yes**.
+> edit_ui.cgi | Small choices about how Usermin looks.
+* Hostname to display in Usermin | What people see. You can hide the real name.
+* Allow sending of feedback? | **No**, or your own address.
+> edit_themes.cgi | How Usermin looks for everybody.
+* Current theme | Choose it and press **Change**.
+* Install Theme | From a file or an address. Meridian works here too.
+~ Users can choose their own, unless you take that part away.
+> edit_lang.cgi | The language of Usermin for everybody.
+~ Each person can choose their own in Usermin.
+> edit_descs.cgi | Gives parts of Usermin other names in the menu.
+* New title | What the menu should say.
+> edit_assignment.cgi | Puts parts of Usermin under another heading in the menu.
++ Choose the heading beside each, and press **Change Categories**.
+> edit_categories.cgi | Renames the headings in Usermin's menu, and adds new ones.
+* Displayed description | What people see.
+> edit_mods.cgi | Adds, copies and removes parts of Usermin.
+* Install Module | From a file or an address.
+* Ignore module dependencies when installing | Leave it off.
+! Install only parts from people whom you trust.
+~ Whether people see it is under **Available Modules**.
+> delete_mod.cgi | Asks once more before parts are removed from Usermin for everybody.
+~ To hide a part, take its tick away in **Available Modules**. That is easier to undo.
+> edit_upgrade.cgi | Brings Usermin itself up to date.
++ **Latest version from webmin.com** is usual. If Usermin came from your system's package source, use [Software Package Updates](/package-updates/).
+~ People who are signed in may have to sign in again.
+> edit_os.cgi | Which system Usermin believes it is running on.
+* Update Usermin to use detected OS | Press it after the server's system was brought to a new major version.
+> edit_advanced.cgi | Rare settings of Usermin.
+* Make password available to Usermin programs? | Leave it off, unless a part of Usermin asks for it.
+> edit_anon.cgi | Opens certain pages of Usermin to people who do **not** sign in.
+! Nearly nobody should use this. The stranger gets the rights of the **Unix user** that you enter.
+> edit_defacl.cgi | What people may do in Usermin in general, such as which folder the file choosers begin in.
++ Keep people in their own home folder.
+> edit_referers.cgi | Protects against links on other websites that would make Usermin do something in a person's name.
+* Yes | Keep it on, and enter only your own websites as trusted ones.
+> edit_mobile.cgi | Another look of Usermin for phones.
++ Leave the default, if the theme fits itself to small screens.
+> edit_web.cgi | Details of the small web server that shows Usermin. Leave the defaults.
+> edit_ipkey.cgi | A certificate for one name of Usermin, such as `webmail.example.com`.
++ Enter the names, the file with the secret key and the file with the certificate.
+~ Virtualmin enters these by itself for its domains.
+
+@ webminlog
+> index.cgi | Finds out what was done in this panel, by whom and when.
+* By user | One person, or everybody.
+* In module | Where it was done.
+* At any time | Or today, yesterday, or between two dates.
+* That modified file | Everything that changed one file, such as `/etc/postfix/main.cf`.
+* Email notification | Sends you a message when certain things are done.
+% Something stopped working yesterday
+- Choose everybody, all modules and **For yesterday only**, and search.
+- Look at the changes in the module that stopped working.
+- Click one to see exactly which lines were changed.
+~ It only knows about this panel. What somebody did over SSH is not here.
+? No changes to files are shown | Switch it on in [Logging](/webmin/edit_log.cgi). It works from then on, and not for the past.
+> search.cgi | What was done in this panel, the newest first.
++ Click an action to see its details and the changes in files.
+? Nothing was found | Take away one condition after the other, first the time.
+> view.cgi | One action: who did it, from where, and what it changed.
++ In the changes, lines with `-` were removed and those with `+` were added.
+* Roll Back Selected Files | Puts the old version back, for the files that you tick.
+~ The list of raw commands and files helps when you ask somebody for advice. Take out names and passwords first.
+> rollback.cgi | Puts files back as they were **before** this action.
+! Everything that was changed in these files since then is lost too. Look at the date first.
+% Undo a change
+- Read the list of files, and make a copy of the present ones if you are not sure.
+- Confirm.
+- Restart or apply the service that uses them. The old file alone changes nothing yet.
+
+@ status
+> index.cgi | Watches the services of this server, and tells you when one stops working.
+* Add monitor of type: | Choose what to watch, such as **Apache Webserver**, **Disk Space** or **HTTP Request**.
+* Scheduled Monitoring | How often to look, and who gets the message. Without it, nothing is looked at by itself.
+* Edit Email Templates | The words of the message.
+* Refresh Status | Looks at everything now.
+% Watch the most important things
+- Set up **Scheduled Monitoring** first: every 5 minutes, with your email address.
+- Add **HTTP Request** for your most important website. It notices more than a monitor that only looks at whether Apache is running.
+- Add **Disk Space** for the main disk, and **SSL Certificate** for the website.
+- Stop a harmless service for a moment to see whether a message comes.
+! If the whole server is down, it cannot send a message. Watch it from another server, or use a service on the web for that.
+> edit_mon.cgi | One thing that is watched, and what happens when it fails.
+* Description | What it is, as it should stand in the message.
+* Check on schedule? | Whether it is looked at by itself, and when it is reported.
+* Failures before reporting | `2` or `3` avoids messages about a short hiccup.
+* Notification methods | Usually **Email**.
+* Also send email for this service to | A further address, only for this one.
+* If monitor goes down, run command | For example `systemctl restart apache2`, to help itself.
+* Don't check if monitor is down | Saves you ten messages when only the network is gone.
+* Run monitor on hosts and groups | **Local**, or other servers from the [Webmin Servers Index](/servers/).
+~ A command that restarts a service hides the cause. Look in the log too.
+> edit_sched.cgi | How often the services are looked at, and who hears about it.
+* Scheduled checking enabled? | **Yes**.
+* Check every | `5` minutes is good.
+* Run monitor during hours, Run monitor on days | All of them, unless you do not want to be woken.
+* Send report when | **When a service changes status** tells you when it stops and when it works again.
+* Send mail via | **Local mail server**. Better another **SMTP server**, because a broken mail server cannot report itself.
+* From address for the email | An address that exists.
+! Send the messages to a mailbox that is **not** on this server.
+> list_tmpls.cgi | The words of the messages, if you do not like the usual ones.
+* Add a new email template. | Makes one.
+~ It is used by a monitor when you choose it there at **Template for messages**.
+> edit_tmpl.cgi | One text for the messages.
+* Template description | Its name in the list.
+* Alert email template messages | The text. Words such as `${DESC}` and `${HOST}` are filled in. The page lists all of them.
+* SMS message | A short one.
+~ Write in it what should be done. You will be glad of it at night.
+
+@ servers
+> edit_serv.cgi | One other server with Webmin, so that you can open it from here or let the two work together.
+* Hostname or IP address | Its address.
+* Port | Usually `10000`.
+* SSL server? | **Yes**.
+* Check remote SSL certificate? | **Yes** if it has a real certificate for that name.
+* Description | Its name in the list.
+* Link type | **Normal link to server** just opens it. **Login via Webmin with** a name and password lets this server work there by itself.
+* Make fast RPC calls? | Leave the default.
+% Connect two servers
+- On the other one, make a Webmin user just for this, that may be used from here only.
+- Enter it here with that name and password, and save.
+- Use it in **Cluster Slave Servers**, monitors or the cluster modules.
+! The password is kept on this server. Whoever breaks in here can then get in there too.
+~ The ports from 10000 to 10100 must be open between the two for all functions.
+> edit_auto.cgi | Looks for other Webmin servers in the network by itself, again and again. Only for large networks of your own.
+* Check for new servers? | How often.
+* IP network to scan | Only your own network.
+* Username for new servers, Password for new servers | With what this server tries to get in.
+* Remove registered servers that are not found? | **No**, or a server that is off for a moment is gone.
+! It sends the name and password to every Webmin that it finds. Never use it on a network with strangers.
+> link.cgi | Asks for your name and password on the **other** server.
+* Username, Password | Those of a Webmin user there, not of this server.
+~ To stop being asked, enter them in the server's settings.
+
+@ custom
+> edit_cmd.cgi | Turns a command into a button that others can press, without giving them a terminal.
+* Description | What the button says.
+* Command | What is run. A value that the person enters is written as `$name`.
+* Run in directory | Where it begins.
+* Run as user | The account. Use one with as few rights as possible.
+* Command parameters | Fields that the person fills in, with a name and a kind, such as text, date or a menu.
+* Quote? | Always **Yes**. Otherwise a person could add commands of their own.
+* Maximum time to wait for command? | Stops it when it hangs.
+* Available in Usermin? | Whether ordinary users see it too.
+% Make a button that shows the free disk space
+- Enter the description, and the command `df -h`.
+- Choose an ordinary user at **Run as user**, not `root`.
+- Create it, and press it once yourself.
+! Be very careful with commands that delete. A person who presses the button cannot see what it does.
+~ Who sees it is set in [Webmin Users](/acl/), in the rights for this module.
+> edit_file.cgi | Turns one file into a page where others can change it, without seeing the rest of the disk.
+* File to edit | The full path.
+* File ownership, File permissions | **Leave as is**.
+* Command to run before saving | For example a check.
+* Command to run after saving | For example the restart of the service that reads it.
+> edit_sql.cgi | Turns a question to a database into a button.
+* Type of database, Database name | Where to ask.
+* SQL command to execute | The question, such as `select count(*) from orders`.
+* Login as user, With password | An account that may only read.
+~ Better only questions that change nothing.
+> form.cgi,sqlform.cgi | Asks for what the command needs before it runs.
++ Fill in the fields, and press the button at the bottom. The answer appears on the next page.
+? You do not know what to enter | Ask the person who made this button. The description comes from them.
+> view.cgi | One file that you may change.
+% Change it
+- Copy the text somewhere first.
+- Change what you need, and press **Save**.
+~ Some files only count after a service was restarted. The person who made this page may have set that up already.
+
+@ filemin
+> edit_file.cgi | The text of one file.
+* Save | Saves and stays here.
+* Save and close | Saves and goes back to the folder.
+% Change a website's file safely
+- Make a copy of the file in the folder first, for example with `.old` at the end.
+- Change one thing, save and look at the website at once.
+! There is no undo after you close it.
+? It cannot be saved | The disk is full, or the file belongs to somebody else.
+> config.cgi | How the file manager looks for you.
+* Columns to display | What stands beside each name.
+* Items to display per page | More makes large folders slower.
+* Show hidden files | Shows names that begin with a full stop, such as `.htaccess`.
+* Bookmarks | Folders that you often need, one on each line.
+
+@ backup-config
+> index.cgi | Saves the **settings** that Webmin looks after, such as those of Apache, mail and users. Websites, mail and databases are not in it.
+* Modules to backup | Select all, if you are not sure.
+* Backup destination | A file here, or better on another server.
+* Include in backup | Webmin's own settings and the files of the services.
+* Restore now | Puts settings back.
+* Just show what will be restored? | Tries it out without changing anything.
+% Save the settings every night
+- Open **Scheduled backups**, and add one.
+- Choose all modules, a place on another server, and a time.
+- Enter your email address, and create it.
+~ With Virtualmin, its own [backups](/virtual-server/list_sched.cgi) save the domains. You need both.
+> edit.cgi | A backup of settings that runs by itself.
+* Modules to backup | Select all, if you are not sure.
+* Backup destination | A file on this server or, better, on another one by SSH or FTP.
+* Include in backup | Webmin's settings and the services' files.
+* Pre-backup command, Post-backup command | Something to run before and after. Usually empty.
+* Scheduled backup enabled? | **Yes, at times selected below ..**
+* Email result to address | So that you notice when it fails.
+* Save and Backup Now | Tries it at once. Do this the first time.
+! A copy on the same disk is lost with the disk.
+? Each backup overwrites the one before | Write the date in the name, such as `config-%Y-%m-%d.tar.gz`, and allow that in the settings of this module.
+> restore.cgi | What was put back, and what failed.
+? A module failed | Read its line. Often the program is not installed on this server yet.
+~ If the services were not restarted, do it now, or restart the server at a quiet time.
+
+@ time
+> index.cgi | The clock of the server. If it is wrong, codes for signing in fail, certificates look invalid and jobs run at the wrong time.
+* Set time | Changes the clock by hand.
+* Change timezone | Where the server's day begins. It decides when scheduled jobs run.
+* Time server sync | Keeps the clock right by asking another server.
+* Hardware Time | The clock inside the machine, which runs while it is off.
+% Keep the clock right
+- Open **Time server sync**, and enter `pool.ntp.org`.
+- Choose a schedule, and press **Sync and Apply**.
+~ Many systems do this already with `chrony` or `systemd-timesyncd`. Then leave this page alone.
+~ After changing the time zone, restart `cron`, and look at [PHP's time zone](/phpini/) too.
+? The clock is wrong again and again | On a rented virtual server the time comes from the provider. Tell them.

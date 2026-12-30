@@ -1,4 +1,8 @@
 ## Changelog
+#### Version 26.90-12 (December 30, 2026)
+* Add a guide of their own to 400 more pages of Webmin: disk quotas, Apache, Nginx, BIND, Postfix, Dovecot, SpamAssassin, MySQL/MariaDB, PostgreSQL, PHP, ProFTPD, users and groups, firewalls, Fail2Ban, SSH, scheduled jobs, network, disks, LVM, RAID, logs, backups, monitoring, and the settings of Webmin and Usermin themselves
+* Add more detail to the short guides that these modules already had
+
 #### Version 26.90-11 (December 30, 2026)
 * Add a full guide to every page of Virtualmin: what it is for, what to put in each field, the steps, how it fits with other pages and what to do when something goes wrong
 * Fix help about a whole module being shown as if it were about the open page. A page without a guide of its own now says so

@@ -4,7 +4,7 @@ use strict; use warnings; use FindBin;
 my $W = shift || die "Usage: check-help.pl /path/to/webmin\n"; my $T = "$FindBin::Bin/.."; $ENV{'THEME_ROOT'} = $T;
 require "$T/extensions/help/help-lib.pl"; my $bad = 0; my (%has, $pages);
 my $is = sub { my ($m, $f) = @_; return -r "$W/$m/$f" || $m eq '_' && (-r "$W/$f" || -r "$T/$f") };
-foreach my $n ('webmin', 'virtualmin', 'start', 'more-servers', 'more-system', 'more-network', 'pages-virtualmin') {
+foreach my $n ('webmin', 'virtualmin', 'start', 'more-servers', 'more-system', 'more-network', 'pages-virtualmin', 'pages-web', 'pages-mail', 'pages-system', 'pages-more') {
 	my $g = &help_guides($n);
 	foreach my $m (sort keys %{$g->{'mods'}}) {
 		$has{$m} = 1; my $x = $g->{'mods'}->{$m};

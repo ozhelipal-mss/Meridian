@@ -1,0 +1,645 @@
+# Page guides for disk quotas, Apache and BIND. Format: see help-lib.pl
+
+@ quota
+> list_users.cgi | Shows how much each person stores on one disk, and lets you set limits, called **quotas**. A limit stops one account from filling the disk for everybody.
++ The page has several parts: **User list**, **Default quotas** for people who are added later, **Email notifications** and **Check quotas**.
+* Used | What the person stores now.
+* Soft Limit | A warning line. It may be passed for a few days, the **grace** time, and after that nothing more can be saved.
+* Hard Limit | The line that can never be passed.
+* Grace | How much of the grace time is left for somebody who is over the soft limit.
+* Files | The number of files, which has its own limits. Leave these unlimited unless you have a reason.
+* New User Quotas | On **Default quotas**: the limits that a new user gets without your doing anything.
+* Warn when usage reaches | On **Email notifications**: a percentage, such as `90`. An email goes out when it is passed.
+% Limit one person
+- Click the name in the list.
+- Set the soft limit, and the hard limit a little higher.
+- Press **Update**. It works at once.
+% Limit many people alike
+- Tick the names, then press **Update Selected Users**.
+~ The same list for groups is behind **List Groups** on the module's first page. With Virtualmin, a group is one whole domain.
+~ With Virtualmin, set limits in the domain, in **Edit Users** or in an [account plan](/virtual-server/edit_newplan.cgi). Virtualmin writes its own values here again when you save there.
+? Too many users to show | Type the exact name in the field that appears instead of the list.
+? The figures cannot be right | Open **Check quotas** and have everything counted again.
+> list_groups.cgi | Shows how much each group stores on one disk, and lets you limit it. With Virtualmin every domain has its own group, so one line here is one whole domain with all its mailboxes.
+* Used | What all members of the group store together.
+* Soft Limit | A warning line that may be passed for the grace time.
+* Hard Limit | The line that can never be passed.
+* New Group Quotas | On **Default quotas**: the limits that a new group gets.
+% Limit a group
+- Click its name, set both limits, and press **Update**.
+~ A file counts for its owner **and** for its group. Whichever limit is reached first stops the next save.
+~ With Virtualmin, change a domain's limit in **Edit Virtual Server**, so that both places say the same.
+> edit_user_quota.cgi | The limits of one person on one disk.
+* Soft kilobyte limit | The warning line, in kilobytes: 1 GB is `1048576`. It may be passed for the grace time.
+* Hard kilobyte limit | The line that can never be passed. Set it 5 to 10 % higher than the soft one, so that people are warned before they are stopped.
+* Soft block limit, Hard block limit | The same limits, shown in blocks when the server does not know the size of a block.
+* Soft file limit, Hard file limit | How many files the person may have. Unlimited is right for most.
+* Kilobytes used, Available space on disk | What the person has now, and what is free for everybody. Do not promise more than there is.
+% Give somebody more space
+- Raise both limits, not only one.
+- Press **Update**. The person can save again at once.
+~ **List All Quotas** shows the same person on every disk.
+? The person still cannot save | Look at the file limit too, and at the limit of their group. In Virtualmin the group is the domain.
+> edit_group_quota.cgi | The limits of one group on one disk. All files that belong to the group count together.
+* Soft kilobyte limit | The warning line, in kilobytes: 1 GB is `1048576`.
+* Hard kilobyte limit | The line that can never be passed.
+* Soft file Limit, Hard file Limit | How many files the group may have. Unlimited is right for most.
+* Available space on disk | What is still free for everybody.
+~ With Virtualmin this is the limit of a whole domain. Change it in the domain's **Edit Virtual Server** page instead.
+> edit_user_mass.cgi | Changes the limits of all the people whom you ticked, in one go.
+* Leave unchanged | Keeps what each of them has now. This is what you want for every limit that you do not mean to touch.
+* Set to unlimited | Takes the limit away.
+* Set to | The same new limit for all of them.
+! It works at once and has no undo. Look at the number of selected users before you press **Update Users**.
+~ To give these limits to people who are added later, use **Default quotas** on the page before.
+> edit_group_mass.cgi | Changes the limits of all the groups that you ticked, in one go.
+* Leave unchanged | Keeps what each of them has now.
+* Set to unlimited | Takes the limit away.
+* Set to | The same new limit for all of them.
+! It works at once and has no undo.
+> user_filesys.cgi | One person's space and limits on every disk of the server. Use it when you know the person but not the disk.
+* Filesystem | A disk or a part of one. Click it to change the limits there.
+* Used, Soft Limit, Hard Limit | What is stored, the warning line and the final line.
+* Copy Quotas | Gives this person's limits to others.
+? It says that there are no quotas on any filesystem | Quotas are switched on for each disk on the first page of [Disk Quotas](/quota/).
+> group_filesys.cgi | One group's space and limits on every disk of the server.
+* Filesystem | A disk or a part of one. Click it to change the limits there.
+* Copy Quotas | Gives this group's limits to other groups.
+> copy_user_form.cgi | Gives one person's limits to other people, on every disk. Set up one person well, then copy.
+* All users on your system | Everybody, including the accounts of programs. This is hardly ever what you want.
+* Selected users | Only the names that you choose.
+* Members of selected groups | Everybody in those groups.
+! The old limits of these people are overwritten, and there is no undo.
+> copy_group_form.cgi | Gives one group's limits to other groups, on every disk.
+* All groups on your system | Every group, including those of programs. Rarely what you want.
+* Selected groups | Only those that you choose.
+* Groups containing users | The groups in which these people are members.
+! The old limits of these groups are overwritten, and there is no undo.
+> user_grace_form.cgi | How long people may stay over their **soft limit** before they can save nothing more. The time holds for everybody on this disk.
+* For block quota | The time for disk space. Seven days is usual.
+* For file quota | The time for the number of files.
+* Default | The system's own value, usually seven days.
+~ The hard limit has no grace time. Nobody can pass it, not even for a second.
+~ Send a warning too, on **Email notifications** in the user list. Otherwise people first notice when saving fails.
+> group_grace_form.cgi | How long a group may stay over its **soft limit** before its members can save nothing more.
+* For block quota | The time for disk space. Seven days is usual.
+* For file quota | The time for the number of files.
+> list_btrfs.cgi | Limits on a disk with the **Btrfs** format. Here the limit is for a part of the disk, a **subvolume**, and not for a person.
+* Status | Whether limits are counted at all on this disk.
+* Accounting mode | **Full accounting** knows how much would be freed by deleting a subvolume, but it slows a busy disk. **Simple accounting** is quicker and tells you less.
+* Accounting state | If it says that a rescan is recommended, press **Rescan quotas**.
+* Referenced usage | What the subvolume holds.
+* Referenced limit | How much it may hold. Click a line to change it.
+~ Disks with the ext4 or xfs format have limits for users and groups instead.
+> edit_btrfs.cgi | The limit of one part (a **subvolume**) of a Btrfs disk.
+* Subvolume path | The folder that the limit is for.
+* Referenced usage | What it holds now.
+* Referenced limit | The most it may hold. Set it above what is used now, or nothing more can be written there.
+
+@ apache
+> virt_index.cgi | One website as Apache sees it: a **virtual host**. The tiles hold its settings by subject. What you change here applies only to this site.
+* Per-Directory Options | Rules for one folder of the site. Click the folder to change them.
+* Create Per-Directory, Files or Location Options | Adds rules for a folder on the disk (**Directory**), for file names (**Files**) or for an address in the browser (**Location**).
+* Virtual Server Details | Where the site listens, its folder and its name.
+* Address, Port | Port `80` is ordinary http, and `443` is https. The same site often has one entry for each.
+* Document Root | The folder with the site's files.
+* Server Name | The name the site answers to.
+% Change one setting safely
+- Click the tile with that subject, and note the old value.
+- Change it, and press **Save**.
+- Go back to the first page and press **Apply Changes**. Until then visitors see no difference.
+~ With Virtualmin, the name, address and folder are changed in the domain and cannot be changed here.
+? The change works with http but not https | They are two entries. Make the same change in the one with port 443.
+? Every website stopped after a change | Undo the change, or put the old text back, and press **Apply Changes** again. The reason is in the error log, under [System Logs](/logviewer/).
+> edit_virt.cgi | One subject of a single website's settings. A field on **Default** follows the settings for all sites.
+~ Press **Apply Changes** on Apache's first page afterwards. Visitors see no difference before that.
+> edit_virt.cgi?type=3 | Where Apache writes down the visits to this website, and its errors.
+* Error log to | The file for errors. It is the first place to look when a page shows an error.
+* Error log level | How much is written. **Warning conditions** is a good choice. **Debug-level messages** fills the disk quickly.
+* Access log files | The file with one line for every page and picture that is fetched. Reports such as AWStats read it.
+* Named log formats, Default log format | What a line contains. Leave it alone if reports are made from the file.
+! If you move a log, reports and the rotation of old logs may lose it. With Virtualmin, leave the files where they are.
+~ Read the logs in [System Logs](/logviewer/), and see how old ones are removed in [Log File Rotation](/logrotate/).
+> edit_virt.cgi?type=5 | Which folder the website shows, and what may be done in it.
+* Document root directory | The folder with the site's files. Everything in it can be reached by visitors.
+* User WWW directory | Whether every user of the server gets a site of their own under `/~name`.
+* Per-directory options file | The name of the files with extra rules inside the folders, usually `.htaccess`.
+* Error message footer | Whether error pages show Apache's version. Switch it off: it helps attackers and nobody else.
+* Virtual server path | For very old browsers. Leave it empty.
+~ With Virtualmin, change the folder in the domain's **Website Options**, so that both know about it.
+? "Forbidden" after changing the folder | Apache must be allowed to enter every folder on the way there, and the folder needs rules that allow visitors.
+> edit_virt.cgi?type=7 | What visitors see when something goes wrong, for example when a page does not exist.
+* Error code | The number of the error: `404` page not found, `403` not allowed, `500` a script failed.
+* Response | **Goto URL..** shows one of your pages, and **Show message..** shows a short text.
+* URL or message | The page, beginning with `/`, such as `/404.html`, or the text itself.
+% Show a friendly "page not found"
+- Make a page `404.html` in the site's folder.
+- Enter `404`, choose **Goto URL..** and type `/404.html`. Save.
+- Press **Apply Changes** on the first page and open an address that does not exist.
+! Give a page of the same site, not a full `http://` address. Otherwise search engines think that the page exists.
+> edit_virt.cgi?type=8 | The user and group that scripts of this website run as.
+* Run as Unix user, Run as Unix group | Keeps the scripts of one site away from the files of the others.
+! With Virtualmin this is already the owner of the domain. If it is changed, the site can no longer write its files.
+> edit_virt.cgi?type=10 | Sends visitors from one address to another, and shows folders that lie outside the website.
+* Document directory aliases | Shows a folder from somewhere else as part of the site. **From** is the address, such as `/photos`, and **To** the folder.
+* URL redirects | Sends the visitor to another address. **Status** says for how long.
+* Permanent URL redirects | For an address that has moved for good (301). Search engines and browsers remember it.
+* Temporary URL redirects | For a while only (302). Use this one while you are still trying it out.
+* Regexp URL redirects | Patterns for many addresses at once. For people who know regular expressions.
+* Map local to remote URLs | Passes part of the site to another program or server, such as an app on port 3000.
+% Send an old page to a new one
+- At **Temporary URL redirects**, enter the old path, such as `/old.html`, and the full new address.
+- Save, press **Apply Changes** and try it.
+- When it works, move the line to **Permanent URL redirects**.
+~ With Virtualmin, the page **Website Redirects** of the domain does the same with fewer fields.
+? The browser says that there are too many redirects | Two rules send the visitor back and forth. Look for a second one in the `.htaccess` file.
+? The browser still goes to the wrong place | It remembers permanent redirects. Try a private window.
+> edit_virt.cgi?type=11 | Which files of the website are programs that the server runs. The older kind of programs is called **CGI**.
+* CGI directory aliases | A folder whose files are all run as programs, usually `/cgi-bin/`.
+* CGI Script log | Writes down failed programs. Only for looking for a fault, as it gets large.
+! Never make a folder with uploads from visitors a program folder. Anybody could then run programs on your server.
+~ PHP does not need this page. Its settings are in [PHP Configuration](/phpini/).
+> edit_virt.cgi?type=12 | What visitors see when they open a folder instead of a page.
+* Directory index files | The files that are shown by themselves, in this order, such as `index.php index.html`.
+* Directory index options | How the list of files looks when there is no such file.
+* Files to ignore in directory index | Names that the list leaves out.
+~ Whether a list is shown at all is **Generate directory indexes**, in the folder's own **Document Options**. Most sites should have it off.
+? Visitors see a list of files | There is no index file in that folder, or its name is missing here.
+> edit_virt.cgi?type=13 | Lets Apache fetch pages from another server or program and hand them on.
+* Act as proxy server? | Keep **No**. With **Yes**, strangers can use your server to hide where they come from.
+* Requests to pass to another proxy | Only for a network where everything has to go through a proxy.
+* Block requests to domains | Names that must not be fetched.
+~ To put an app on port 3000 behind your domain, use **Map local to remote URLs** under **Aliases and Redirects**. With Virtualmin, use **Proxy Paths**.
+> edit_virt.cgi?type=14 | The secure connection (https) of this website.
+* Certificate/private key file | The certificate, which shows visitors that this is really your site.
+* Private key file | The secret half that belongs to it. It must never leave the server.
+* SSL protocols | Which versions are accepted. Only TLS 1.2 and 1.3 are safe today.
+! If a file is missing or the two do not belong together, Apache does not start, and every site is away.
+~ With Virtualmin, never change the files here. The domain's [certificate page](/virtual-server/cert_form.cgi) gets free ones and renews them.
+> edit_virt.cgi?type=1 | How Apache talks to the visitors of this website: names, time limits and the kind of connection.
+* Server admin email address | Shown on some error pages.
+* Server hostname | The name of the site, such as `example.com`.
+* Alternate virtual server names | Other names for the same site, such as `www.example.com`.
+* HTTP protocols to use | **HTTP/2 encrypted** makes pages with many pictures load faster.
+* Lookup hostnames | Keep it off. It slows down every visit.
+* Request timeout | How many seconds Apache waits for a slow visitor.
+~ With Virtualmin, add another name for a site as an alias domain or in **Website Options**.
+? One of the names shows the wrong site | It is missing at **Alternate virtual server names**, so the first site in the list answers.
+> edit_virt.cgi?type=4 | Who may see this website.
+* Restrict access | Rules by address: who is let in and who is turned away.
+* Restrict access by login | Asks for a name and password.
+~ A folder with a password is easier to make in [Protected Web Directories](/htaccess-htpasswd/).
+> edit_dir.cgi | One subject of the rules for a single folder of a website. A field on **Default** follows the folder above it.
+~ Press **Apply Changes** on Apache's first page afterwards.
+> edit_dir.cgi?type=4 | Who may see this folder of the website.
+* Authentication realm name | The words the browser shows when it asks for the password.
+* Authentication type | **Basic** is usual. Use it only with https, because otherwise the password can be read on the way.
+* Restrict access by login | **All valid users** lets in everybody in the password file.
+* User text file | The file with names and passwords. Keep it outside the website's folder. **Edit users** opens it.
+* Clients must satisfy | Whether both the address and the password must be right, or one of the two is enough.
+* Restrict access | Rules by address, such as only your office.
+* Rule type | On newer systems: **Allow all requests**, **Deny all requests**, **Request from IP or network** or **All valid users**.
+% Put a password on a folder
+- The simpler way is [Protected Web Directories](/htaccess-htpasswd/). It makes the file and the rules for you.
+? You locked yourself out | Your address has probably changed. Remove the rule here: this panel is not affected by it.
+> edit_dir.cgi?type=5 | What is allowed in this folder of the website.
+* Directory options | **Selected below..** opens a list of things to switch on or off for this folder.
+* Execute CGI programs | Runs files as programs. Only for folders that need it.
+* Follow symbolic links | Lets a shortcut lead to files elsewhere. **Follow symbolic links if owners match** is the safer choice on a shared server.
+* Generate directory indexes | Shows visitors a list of files when there is no index page. Switch it off for most sites.
+* Options file can override.. | What a `.htaccess` file in this folder may change. WordPress and many others need it for their addresses.
+? Only the front page of WordPress works | Its `.htaccess` is being ignored. Allow it at **Options file can override..**
+> edit_dir.cgi?type=12 | What visitors see when they open this folder instead of a page.
+* Directory index files | The files that are shown by themselves, in this order.
+* Directory index options | How a list of files looks: icons, sizes and dates.
+* Files to ignore in directory index | Names that the list leaves out.
+> edit_files.cgi | One subject of the rules for files with a certain name or address, such as `wp-login.php`.
++ These rules win over those of the folder that the file is in.
+~ Press **Apply Changes** on Apache's first page afterwards.
+> edit_files.cgi?type=4 | Who may open the files with this name.
+* Restrict access | Rules by address, such as only your own.
+* Restrict access by login | Asks for a name and password as well.
+> dir_index.cgi | The rules for one folder of a website. The tiles hold them by subject. They apply to everything inside the folder.
+* Options apply to .. | What kind of place it is, and which one.
+* Type | **Directory** is a folder on the disk, **Files** a file name, and **Location** an address in the browser.
+* Regexp? | **Match regexp** treats the path as a pattern. Keep **Exact match** if you do not know what that is.
+* Path | The full path of the folder, such as `/home/example/public_html`.
+* Show Directives | The same rules as text.
+! **Delete** removes the rules, not the folder. Visitors may then be let in or kept out differently.
+~ When two rules disagree, the one for the deeper folder wins, and **Location** wins over both.
+> files_index.cgi | The rules for certain files inside one folder. The tiles hold them by subject.
+* Path | The file name, such as `config.php`, without a folder.
+* Regexp? | **Match regexp** treats it as a pattern, for example for every file that ends in `.log`.
+~ These rules win over those of the folder.
+> edit_global.cgi | One subject of the settings that hold for the whole of Apache, and so for every website.
+! A mistake here affects all sites. Note the old value, change one thing at a time and press **Apply Changes**.
+> edit_global.cgi?type=0 | How many visitors Apache serves at the same time, and how much memory that may take.
+* Server processes at startup | How many helpers are started first. The default is fine.
+* Minimum spare server processes, Maximum spare server processes | How many wait for new visitors.
+* Server process limit, Maximum concurrent requests | The most visitors at one moment. The others wait.
+* Maximum requests per server process | How many visits one helper serves before it is replaced. This keeps memory from growing slowly.
+* CPU resource limit, Memory resource limit | Limits for programs that Apache starts.
+% Find a good highest number
+- Look in [Running Processes](/proc/index_size.cgi) at how much memory one Apache or PHP process uses.
+- Divide the memory that you can spare by it. Do not go above the result.
+! Too high a number is worse than too low a one. When the memory runs out, the system stops programs, often the database.
+? The error log says that MaxRequestWorkers was reached | Many visitors, slow pages, or robots. Look at the log of visits before you raise the number.
+> edit_global.cgi?type=1 | The addresses and ports where Apache listens, and its time limits. They hold for every website.
+* Listen on addresses and ports | Usually port `80` for http and `443` for https, on all addresses.
+* Multiple requests per connection | Lets a browser fetch several files over one connection. Keep it on.
+* Keep-alive timeout | How long such a connection waits for the next request. `5` seconds is good.
+* Request timeout | How long Apache waits for a slow visitor.
+! If you remove port 80 or 443, all sites lose http or https.
+? Apache does not start and says "Address already in use" | Another program, such as Nginx, has the port. Find it with **Search** in [Running Processes](/proc/index_search.cgi).
+> edit_global.cgi?type=3 | Where Apache keeps its own logs, for everything that has no log of its own.
+* Error log to | The general error log. Look here when Apache does not start.
+* Error log level | **Warning conditions** is a good choice.
+~ With Virtualmin each domain has its own two logs, under **Logs and Reports**.
+> edit_global.cgi?type=6 | What kind of file each ending means, such as `.jpg` for a picture. Browsers need this to show a file properly.
+* Type | The kind, such as `image/webp`. Click it to change the endings.
+* Add a new MIME type. | For a new kind of file.
+? The browser downloads a file instead of showing it | Its ending is missing here.
+> edit_global.cgi?type=8 | The user that Apache itself runs as.
+* Run as Unix user, Run as Unix group | Usually `www-data` or `apache`.
+! Never choose `root`, and leave this alone on a working server. Everything Apache has to read depends on it.
+> edit_global.cgi?type=9 | Rare settings for the whole of Apache.
+* Server HTTP header | How much Apache tells about itself. **Product only** is best, because the version helps attackers.
+* Server PID file, Server lock file, Server root | Used by the system. Leave them.
+> edit_global.cgi?type=14 | Settings for https that hold for all websites.
++ Leave everything as it is, unless you were told to change one line.
+~ The certificate of a site is chosen at the site itself, and in Virtualmin on its [certificate page](/virtual-server/cert_form.cgi).
+> edit_gmime_type.cgi | One kind of file and the endings that belong to it.
+* MIME Type | The official name of the kind, such as `image/webp` or `font/woff2`. Look it up, do not invent it.
+* Extensions | The endings without a full stop, one on each line or with spaces.
+~ Press **Apply Changes** on the first page. This holds for every site.
+> edit_mods.cgi | Switches parts of Apache on and off. Each **module** adds one ability, such as https, redirects or PHP.
+* Module | Its name. Tick those that should be on.
+* Current state | Whether it is in use, switched off or not installed yet.
+* Enable Selected Modules | Saves exactly the ticks that you see: what has no tick is switched off.
+! If a module is switched off while a site still uses its commands, Apache does not start, and every site is away.
+% Switch one on
+- Tick it, and leave all other ticks as they are.
+- Press **Enable Selected Modules**, then **Apply Changes**, and open a website to check.
+~ Usual ones: `rewrite` for WordPress addresses, `ssl` for https, `headers`, `expires`, `proxy` and `proxy_http` for apps, `proxy_fcgi` for PHP.
+? Apache does not start afterwards | Switch the module on again. The error log names the command that it did not know.
+> edit_defines.cgi | Names that were given to Apache when it was started with `-D`. Parts of the configuration are only used if such a name exists, and Webmin must know them to show you the right parts.
+* Defined parameters | One name on each line or with spaces between them.
+~ You hardly ever need this page. Most systems start Apache without any.
+> reconfig_form.cgi | Tells Webmin which modules Apache has, so that it offers only settings that work. It changes nothing in Apache.
+* Configure | Takes over the list. Webmin has already found the right ones and ticked them.
++ The page comes up by itself the first time, and after Apache was updated.
+~ To switch modules on or off, use **Configure Apache Modules** instead.
+> htaccess.cgi | Lists the files with extra rules, usually called **.htaccess**, that lie in the folders of your websites. Such a file changes how its folder behaves, without any change to Apache's own configuration.
+* Existing options files | Those that Webmin knows. Click one to change it.
+* Create Options File | Makes one in the folder that you give.
+* Find Options Files | Looks for more. **Automatically** looks in the folders of all sites, and **From directory** in one.
+~ They work at once, without **Apply Changes**.
+~ They only work where **Options file can override..** allows it in the folder's **Document Options**.
+? A site shows error 500 after a change | There is a mistake in the file. Rename it for a moment: if the site comes back, look at your last change.
+> htaccess_index.cgi | One file with extra rules for a folder. The tiles hold its settings by subject.
+* Per-File Configuration | Rules in this file for single files.
+* Create Per-File Options | Adds such rules, for example to protect `config.php`.
+* Show Directives | The same file as text.
+* Delete File | Removes the whole file and all its rules.
+! WordPress and other programs write in this file too. Keep the parts between their `# BEGIN` and `# END` lines.
+~ Changes work at once.
+> edit_htaccess.cgi | One subject of the rules in a `.htaccess` file. They hold for its folder and everything below it.
+~ They work at once. **Apply Changes** is not needed.
+? The setting has no effect | The site's **Options file can override..** does not allow this kind of rule.
+> list_authusers.cgi | The people in one password file. A website's folder asks for one of these names before it lets a visitor in.
+* Add a new user | Makes a name and password.
+* Add a user when a Unix user is added | Keeps this list the same as the server's own users. Leave these off for a list of visitors.
+~ These names are only for the website. They cannot sign in to the server or read mail.
+~ [Protected Web Directories](/htaccess-htpasswd/) shows folder and people together.
+> edit_authuser.cgi | One name and password for a protected folder of a website.
+* Username | What the visitor types. No spaces and no colon.
+* Password | Choose **Plain text..** and type the new one. Webmin saves it in scrambled form, so that nobody can read it back.
+~ It works at once. A person who is already in stays in until the browser is closed.
+> edit_authgroup.cgi | A group of people from the password file. A folder can let in a group instead of naming everybody.
+* Group name | One word.
+* Members | Names that are in the password file. Writing a name here does not make it exist.
+> show.cgi,show_dir.cgi,show_files.cgi,show_htaccess.cgi,show_virt.cgi | The rules of this website or folder as they stand in the configuration, line by line. Use it to see exactly what applies.
+* Directives | The lines. Click a name to open the page where it is changed.
+* Manually edit directives | Opens the lines as text.
++ Looking changes nothing.
+> manual_form.cgi | The settings of this website or folder as text.
+% Change a line safely
+- Copy all the text somewhere safe first.
+- Change one thing, and save.
+- Press **Apply Changes** and open the website at once.
+? Apache does not start | Put the old text back and apply again. The message names the file and the line.
+~ With Virtualmin, some lines are written again when the domain changes. Lasting additions for new domains belong in its [Server Templates](/virtual-server/edit_newtmpl.cgi).
+
+@ bind8
+> edit_master.cgi | One **zone**: everything the internet can ask about one domain name. Your server holds the original of it. Each tile is one kind of record.
+* Address | Which server a name leads to. This is the one for websites.
+* Mail Server | Where the domain's email goes. The lowest number is tried first.
+* Name Alias | One name that follows another, such as `www`.
+* Text | Notes for other services: SPF, DKIM, DMARC and proofs that the domain is yours.
+* Name Server | The DNS servers that answer for the domain. They must be the same as at your registrar.
+* Edit Zone Records File | All records as text.
+* Edit Zone Parameters | How long answers are remembered, and how copies are kept fresh.
+* Check Records | Looks for mistakes. Use it before you apply.
+% Add a name such as shop.example.com
+- Click **Address**, type `shop` and the address of the server, and create it.
+- Press **Check Records**, then **Apply Zone**.
+- Wait. Others remember the old answer for as long as its time-to-live says.
+~ With Virtualmin, change records on the domain's **DNS Records** page. It keeps them in step with email and certificates.
+? A change is not seen | Was **Apply Zone** pressed? Is this server really the domain's name server at the registrar? If not, change the record at the company that is.
+> edit_recs.cgi | All records of one kind in this zone. The form at the top adds a new one, and a click on a line changes it.
+* Name | Only the first part, such as `shop`. Leave it empty for the domain itself.
+* TTL | How long others may remember the answer. **Default** is right. Make it short, such as 300 seconds, a day before you move something.
+* Address | The server's address.
+* Comment | A note for yourself.
+* Delete Selected | Removes the ticked ones. **Delete reverses too?** also removes the matching entries that turn an address into a name.
+~ Press **Apply Zone** on the page before when you have finished.
+~ A name that has a **Name Alias** record can have no other records.
+? The name became much too long | A full name needs a full stop at its end: `www.example.com.` Or type only `www`.
+> master_form.cgi | Makes a new **master zone**: this server becomes the original source for a domain name.
+* Zone type | **Forward** for names, which is what you nearly always want. **Reverse** turns addresses into names.
+* Domain name / Network | The domain, such as `example.com`, or for a reverse zone the start of the address, such as `192.168.1`.
+* Records file | Where it is kept. Leave **Automatic**.
+* Master server | The name of this server, such as `ns1.example.com`. Leave the tick for the NS record.
+* Email address | The person who looks after the zone. It is visible to everybody.
+* Also create on slave servers? | Makes the copies too, if you have a second DNS server under **Cluster Slave Servers**.
+* Use zone template? | Adds your usual records at once, from **Zone Defaults**, with the **IP address for template records**.
+* Refresh time, Transfer retry time, Negative cache time | Keep what is there.
+% Put a domain on this server
+- Fill in the name, the master server and the email address, and press **Create**.
+- Add an **Address** record for the domain and for `www`.
+- Press **Apply Zone**.
+- At your registrar, enter this server and at least one more as the name servers.
+~ With Virtualmin, a zone is made by itself with each new domain. You do not need this page for that.
+? The domain does not work | Two things are needed: the zone here, and the name servers at the registrar. A change there can take a day.
+> slave_form.cgi,stub_form.cgi | Makes a zone that is copied from another server. A copy goes on answering when the original is away. A **stub** copies only the list of name servers.
+* Zone type | **Forward** for names, **Reverse** for addresses.
+* Domain name / Network | Exactly the same name as on the original server.
+* Master servers | The address of the server with the original. This is the most important field.
+* Server port | Leave **Default**.
+* Server key | Only if the original asks for a key.
+* Records file | Where the copy is kept. **Automatic** is fine.
+% Make a second DNS server
+- On the original server, allow this one's address at **Allow transfers from..**, in the zone's options.
+- Create the zone here with the original's address, and press **Apply Configuration**.
+- Click the new zone. It should soon show when it was last transferred.
+~ You never change records in a copy. Change the original, and the copy follows.
+? It says "Never" at last transferred | The original refuses, or TCP port 53 is closed in a firewall. **Test Zone Transfer** in the zone tells you more.
+> forward_form.cgi | Makes a zone that sends questions about one domain on to other DNS servers. Use it for names that only an inner network knows.
+* Domain name / Network | The domain, such as `office.local`.
+* Master servers | The addresses of the servers that know the answers.
+~ To send **all** questions to other servers, use **Forwarding and Transfers** instead.
+> delegation_form.cgi | Makes a **delegation-only** zone. Your server then believes only pointers to other servers for this name, and no direct answers. It was used against providers that answered for names that do not exist.
+* Domain name / Network | The top-level name, such as `com`.
+! You almost certainly do not need it, and newer versions of BIND no longer have it.
+> hint_form.cgi | Makes the **root zone**: the addresses of the servers at the very top of the internet's naming system. Without it, BIND cannot find names that it does not hold itself.
+* Store root servers in file | Leave the name that is suggested.
+* Get root servers from | **Download from root FTP server** is best. Otherwise take **Use Webmin's older root server information**: the addresses hardly ever change.
++ You make it once. It is already there on most systems.
+> mass_form.cgi | Makes many zones at once from a list.
+* Local batch file, Uploaded batch file, Batch file text | Where the list is: on the server, on your computer, or typed in here.
+* Add template records? | **Yes** gives each new zone your usual records from **Zone Defaults**.
+* Create master zones on slave servers? | Makes the copies too.
+% Write the list
+- One zone on each line, with colons between the parts: name, type, file and master addresses.
+- The type is `master`, `slave`, `stub` or `forward`. The file can stay empty. The master addresses are needed for a slave.
+- For example: `example.com:master` or `example.net:slave::192.0.2.1`.
+- Try it with a single line first. Then press **Create Now**, and **Apply Configuration**.
+> mass_rcreate_form.cgi | Adds the same record to every zone that you ticked.
+* Record type to add | The kind, such as **Address** or **Text**.
+* New record name | The first part of the name. Enter `@` for the domain itself.
+* New record value | For example the address, or the text.
+* New record time-to-live | **Default** is right.
+* Create even if record already exists? | **No** leaves out zones that have it already.
+~ Useful after a move, or for giving all domains the same SPF text. Apply the configuration afterwards.
+> mass_rdelete_form.cgi | Deletes records from every zone that you ticked.
+* Record type to delete | The kind of record.
+* Name of record to delete | **Records named** and a name is much safer than **All records of this type**.
+* Value of records to delete | Limits it to records with this value.
+! There is no undo. Without a name and value, every record of that kind goes, in all of these zones.
+~ To change a value instead of deleting it, use **Update Records in Selected**.
+> mass_update_form.cgi | Changes the same value in every zone that you ticked. This is what you need when the server gets a new address.
+* Record type to update | For a new server address, **Address**.
+* Current value to change | The old address. Then only records that have it are changed.
+* Update all records | Changes every record of this kind, whatever it says. Dangerous.
+* New value | The new address.
+% Move all domains to a new address
+- A day before, shorten the time-to-live, so that others do not remember the old address for long.
+- Tick the zones, choose **Address**, enter the old and the new one and press **Change Records**.
+- Press **Apply Configuration**, and check two or three domains.
+~ With Virtualmin, use **Change IP Addresses** instead, because the websites change too.
+> edit_slave.cgi,edit_stub.cgi | A zone that is copied from another server. You can read its records here, but not change them.
+* Records | How many of each kind the copy holds.
+* View Records File | The whole copy.
+* Edit Zone Options | Where the copy comes from and who may ask for it.
+* Test Zone Transfer | Tries at once whether the original hands over the zone. Use it when the copy is old.
+* Convert to Master Zone | Makes this copy an original. For when the old server is gone for good.
+* Delete Zone | Removes only the copy. The original is not touched.
+? It has never been transferred | The original must allow this server's address, and TCP port 53 must be open between the two.
+> edit_forward.cgi | A zone whose questions are passed on to other DNS servers.
+* Master servers | The addresses of the servers that know the answers.
+* Try other servers? | **Yes** looks in the normal way when they do not answer.
+* Check names? | What happens with names that have forbidden characters. **Default** is fine.
+* Delete Zone | From then on, the names are looked up in the normal way.
+~ Press **Apply Configuration** afterwards.
+> edit_soa.cgi | The times that come with a zone. They tell other servers how long to remember answers, and how often copies look for changes.
+* Master server | The name of the server with the original.
+* Email address | The person who looks after it. Everybody can see it.
+* Refresh time | How often a copy asks whether there is something new.
+* Transfer retry time | How soon it tries again if that failed.
+* Expiry time | How long a copy goes on answering when the original is gone. One to four weeks is good.
+* Negative cache time | How long others remember that a name does **not** exist. An hour is good.
+* Default time-to-live for records | How long others remember an answer, unless a record says something else.
+* Zone serial number | Goes up with every change. If it does not, the copies notice nothing. Webmin does this for you.
+% Get ready for a move
+- A day before, set **Default time-to-live for records** to 5 minutes, save and apply.
+- Move, change the addresses, and set the old value again a day later.
+> edit_options.cgi | Who may do what with this zone.
+* Allow transfers from.. | The servers that may copy the whole zone. List only your own second server.
+* Allow queries from.. | Who may ask. Leave it empty for a public domain, so that everybody can.
+* Allow updates from.. | Who may change records from outside. Leave it empty if you do not know what that is.
+* Notify slaves of changes? | Tells the copies at once. Keep it on.
+* Also notify slaves.. | Copies that are not in the zone's list of name servers.
+* Check names? | **Default** is fine.
+! If everybody may transfer the zone, strangers get a full list of your servers.
+> edit_soptions.cgi | Where a copied zone comes from, and who may ask it.
+* Master servers | The address of the server with the original. Change it here when that server moves.
+* Server port | Leave **Default**.
+* Maximum transfer time | How long one copy may take before it is stopped.
+* Records file | The file with the copy.
+* Zone file format | **Plain text** can be read with **View Records File**. **Raw binary** is quicker for very large zones.
+* Allow transfers from.., Allow queries from.. | Who may copy it further, and who may ask.
+~ Press **Apply Configuration** afterwards.
+> edit_zonekey.cgi | Signs the zone with **DNSSEC**, so that nobody on the way can fake its answers. Webmin makes the keys and signs again by itself after each change.
+* Key algorithm | How strong the signature is. An ECDSA choice is modern and short.
+* DS record for parent zone | The text that you must give to your registrar. Without it, the signature has no effect.
+* Remove Key | Takes the signature away.
+% Switch DNSSEC on
+- Create the key, and press **Apply Zone**.
+- Copy the **DS record** to your registrar's DNSSEC page.
+- Wait a day, and check the domain with a DNSSEC test page on the web.
+! To switch it off, **first** remove the DS record at the registrar, wait a day or two, and only then press **Remove Key**. In the wrong order, the domain disappears for many people.
+~ The keys are renewed on the schedule in **DNSSEC Key Re-Signing**.
+? The domain works for some people and not for others | The DS record at the registrar does not match the key. Correct it, or remove it there.
+> edit_zonedt.cgi | DNSSEC for one zone, looked after by the program **DNSSEC-Tools**. It signs the zone and changes the keys on a schedule.
+* KSK record, DS record | What the registrar needs. The DS record is what most ask for.
+* Re-Sign Zone | Signs at once with the keys that are there.
+* Roll ZSK | Changes the small key, which nobody outside has to know.
+* Roll KSK | Changes the main key. The registrar needs a new DS record for it.
+* Resume KSK Roll | Press it only when the new DS record can be seen at the registrar.
+* Disable DNSSEC | Ends this. Remove the DS record at the registrar first, and wait a day or two.
+* Start Rollerd | Starts the helper that watches the times.
+> find_free.cgi | Looks for addresses in this network that no record uses yet. Handy before you give an address to a new machine.
+* From IP address, To IP address | The part of the network to look at.
+* Consider freeXXX hostnames as free IPs? | For networks where unused addresses have names such as `free12`.
+! It only looks at the records here. A machine without a record can still be using the address, so try a ping first.
+> find_zones.cgi | The zones that match your search. Click one to open it, or tick several.
+* Delete Selected | Removes the zones and all their records.
+* Update Records in Selected | Changes one value in all of them, such as an address.
+* Add Record to Selected | Adds the same record to all of them.
+? Nothing was found | Search for a smaller part of the name.
+> list_gen.cgi | Makes many similar records from a single line that counts up. For example, `pc1` to `pc50` with addresses that count along.
+* Type | The kind of record.
+* Range | The first and last number, and with **every** the step between them.
+* Record name pattern | The name, with `$` where the number goes: `pc$`.
+* Record value pattern | The value, also with `$`: `192.168.1.$`.
+* Show generated records | Shows what comes out, so that you can check before you apply.
+~ Meant for large networks. For a few names, ordinary records are clearer.
+> save_gen.cgi | The records that your generators make. Check here that the names and addresses are what you meant.
+* Name, Values | What each record says.
+* Config file line | The line that made it.
+> view_text.cgi | The copy of a zone as text, as it came from the original server. You can only read it.
+? It is empty or cannot be shown | Either it was never transferred, or it is kept in the raw binary format. Change **Zone file format** in the zone's options.
+~ To change a record, go to the server with the original.
+> whois.cgi | What the public register says about this domain: where it is registered, until when, and which name servers it has.
++ Compare the name servers here with this server. If they are different, changes that you make here have no effect on the internet.
+? It fails | The program `whois` is not installed, or its port 43 is closed. You can install it in [Software Packages](/software/).
+> conf_servers.cgi | Special treatment of certain other DNS servers. Most servers need nothing here.
+* IP address | The other server.
+* Ignore bogus server? | **Yes** never asks it, for a server that gives wrong answers.
+* Zone transfer format | **One at a time** is only for very old servers.
+* Maximum transfers | How many zones may be copied from it at once.
+* Use DNS keys | The key, from **DNS Keys**, for talking to it.
+> conf_logging.cgi | What BIND writes down, and where. This is useful when names are not found and you want to know why.
+* Logging channels | The places to write to: a file, the system log, or nowhere.
+* Logging categories | What is written, and to which channel.
+* Channel name | One word of your choice.
+* Log to | **File** needs a full path in a folder where BIND may write.
+* Minimum message level | How serious something has to be. Debug levels write a great deal.
+* Category | The subject, such as `queries` for every question or `security` for refused ones.
+% Write down every question for a while
+- Add a channel `querylog` with a file such as `/var/log/named/queries.log`, and save.
+- At **Logging categories**, choose `queries` and tick that channel. Save and apply.
+- Switch it off again when you have seen enough. The file grows fast.
+? BIND does not start afterwards | It may not write in that folder. Change the path, and look at [System Logs](/logviewer/).
+> conf_acls.cgi | Gives names to lists of addresses. You then use the name everywhere instead of typing the addresses again.
+* ACL Name | One word, such as `office`.
+* Matching addresses, networks and ACLs | One on each line: `192.168.1.10`, `192.168.1.0/24` or the name of another list.
+~ Use the name in **Allow recursive queries from**, **Allow transfers from..** and similar fields.
+~ These names exist already: `any`, `none`, `localhost` and `localnets`.
+! Before you delete a list, make sure that no page still uses its name. BIND does not start otherwise.
+> conf_files.cgi | Where BIND keeps some of its own files.
+* Statistics output file | Figures about questions and answers.
+* Database dump file | Everything that it remembers at the moment, if you ask for it.
+* Process ID file | Used to stop and start it. Do not change it.
++ **Default** is right for all of them.
+> conf_forwarding.cgi | Lets your DNS server ask other servers instead of finding every answer itself, and sets limits for copying zones.
+* Servers to forward queries to | For example your provider's servers or public ones. Leave it empty if everything works.
+* Lookup directly if forwarders cannot? | **Yes** finds the answer itself when those do not reply.
+* Maximum zone transfer time | How long one copy may take.
+* Zone transfer format | **Many** is quicker, and right for all but very old servers.
+* Maximum concurrent incoming zone transfers | How many zones are copied at once. Only matters with hundreds of zones.
+~ This is for questions about other people's names. Your own zones are always answered from here.
+? Some mail filters stop working | Lists of spammers refuse the questions of large public DNS servers. Remove the forwarders on a mail server.
+> conf_net.cgi | Where BIND listens for questions, and who may use it to look up names all over the internet.
+* Ports and addresses to listen on | **Default** listens on port 53 of all addresses. Choose **Listed below..** to limit it.
+* Allow recursive queries from | Who may ask about names that are **not** yours. This must be limited: `localhost` and your own network.
+* Source IP address for queries, Source port for queries | Leave the defaults.
+* Source IPv4 address for transfers | Only for servers with several addresses, when the original accepts just one.
+* SSL Key | For questions over a secure connection, with a key from **SSL Keys and Certificates**.
+! If everybody may ask everything, your server is misused for attacks on others, and your provider may block it.
+~ Your own domains are still answered for everybody. That is a different setting, **Allow queries from..**
+? Nobody outside gets an answer | Port 53 must be open for both UDP and TCP in the [firewall](/firewalld/), and BIND must listen on the public address.
+> conf_misc.cgi | Limits and habits of the DNS server. The defaults are right for almost everybody.
+* Maximum data memory usage, Maximum open files, Maximum stack memory usage, Maximum core dump size | Limits on memory and files. Leave them.
+* Interval between cleaning expired records | How often old answers are thrown away.
+* Interval between check for new interfaces | How often it looks for new addresses of this server.
+* Do full recursive lookups for clients? | Whether it finds answers about other people's names. **No** is best for a server that only answers for your own domains, unless this server uses itself to look up names.
+* Allow multiple CNAME aliases for one name? , Fetch glue records? , Set authorative AA bit on responses? | Old options. Leave them.
+~ To choose **who** may look up everything, use **Addresses and Topology**.
+> conf_controls.cgi | How BIND can be controlled while it runs. The program `rndc` uses this to reload a zone without a restart.
+* Allow control via network? | **Yes, on IP address** `127.0.0.1` port `953` lets only this server do it.
+* Client IP addresses to allow | `127.0.0.1` and nothing else.
+* DNS keys to allow | The key from the **Setup RNDC** page.
+* Allow control by Unix FIFO? | An old way. Keep **No**.
+! Never use a public address here.
+~ **Setup RNDC** fills this in for you.
+> conf_keys.cgi | Secret words that two DNS servers share, so that each knows it is really talking to the other.
+* Key ID | A name. It must be the same on both servers.
+* Algorithm | Choose `hmac-sha256`. Do not use `hmac-md5`.
+* Secret string | A long random text in base64, the same on both servers.
+~ A key does nothing until you use it, in **Other DNS Servers**, in a zone's **Allow transfers from..** or at **Server key** when you make a copy.
+? A transfer fails with "BADKEY" or "BADTIME" | The name or secret is different, or the clock of one server is wrong. See [System Time](/time/).
+> conf_zonedef.cgi | What a **new** zone contains by itself. Zones that exist already are not changed.
+* Refresh time, Transfer retry time, Expiry time, Negative cache time | The usual times. Keep them.
+* Template records | Records that every new zone gets, such as `www`. With **From form** the address is asked for each time.
+* Additional template file | A file with more records.
+* Email address | The person who looks after the zones.
+* Default nameserver for master domains | The name of this server, such as `ns1.example.com`.
+* Create DNSSEC key and sign new zones? | Signs them at once. Each then needs its DS record at the registrar.
+* Allow transfers from.. | In the part about default zone settings: your second DNS server and nobody else.
+~ With Virtualmin, the records of new domains come from its [Server Templates](/virtual-server/edit_newtmpl.cgi).
+> conf_rndc.cgi | Sets up the program `rndc`, with which Webmin tells BIND to read one zone again instead of restarting it all.
+* Yes, Setup RNDC | Makes a new secret key and enters it on both sides.
++ If the page says that it is set up already, leave it alone.
+> conf_trusted.cgi | Lets your DNS server check the signatures of other people's domains (**DNSSEC**), so that it is not fooled by forged answers.
+* DNSSEC enabled? | **Yes**.
+* DNSSEC response validation enabled? | **Yes (automatic mode)** looks after the main key by itself. This is the right choice.
+* Additional trusted keys | Only for a private network with signatures of its own.
+~ To sign your **own** domains, open the zone and choose **Setup DNSSEC Key**.
+? Many names can suddenly not be found | The clock of the server is wrong, so all signatures look too old. See [System Time](/time/).
+> conf_dnssec.cgi | Renews the signatures of your signed zones before they expire.
+* Automatic key re-signing enabled? | **Yes**, as soon as one of your zones is signed.
+* Period between re-signs? | How many days between two signatures. `21` is usual. It must stay well below 30 days, because a signature lasts only that long.
+! If this is off, signed domains stop working when the signature expires.
+~ Zones are signed one by one, with **Setup DNSSEC Key** in the zone.
+> conf_dnssectools.cgi | How the program **DNSSEC-Tools** makes and changes keys. It is only used by zones that you have given over to it.
+* Key Algorithm | The kind of key.
+* Key Signing Key Length, Zone Signing Key Length | How long the two keys are, in bits. Keep the suggestions.
+* KSK Rollover Interval | How often the main key changes. Each time the registrar needs a new DS record, so do not make it short.
+* ZSK Rollover Interval | How often the small key changes. Nobody has to do anything for it.
+* Period between re-signs? | How often the zone is signed again.
+~ For most people **DNSSEC Key Re-Signing** is simpler, and enough.
+> list_slaves.cgi | Other servers with Webmin that keep copies of your zones. A new zone is then made there too, by itself.
+* Add server | Choose from the servers in the [Webmin Servers Index](/servers/). They must be entered there first, with a name and password.
+* Create secondary on slave when creating locally? | **Yes** makes the copy with every new zone.
+* Create all existing master zones on slave? | Copies what you have already.
+* Name for NS record | The public name of that server, such as `ns2.example.com`.
+* Add to view | Leave it at the top level, unless you use views.
+% Set up a second DNS server
+- Install Webmin and BIND on the second server.
+- Enter it in the [Webmin Servers Index](/servers/) with a login and password.
+- Add it here, with both questions on **Yes**, and press **Add Now**.
+- Give your registrar both names.
+~ Virtualmin uses this list too, and makes the copies for new domains.
+? It fails to add the server | Port 10000 and the ports just above it must be open between the two.
+> list_tls.cgi | Certificates for answering DNS questions over a secure connection (DNS over TLS). This is only for servers that people use for all their questions.
+* Key name | Your own name for it. You choose it in **Addresses and Topology**.
+* Key file, Certificate file | The two halves of the certificate.
+~ Servers that only answer for your own domains do not need it.
+> edit_tls.cgi | One certificate for secure DNS questions.
+* Key name | One word without spaces.
+* Key file | The full path of the secret half. BIND must be able to read it.
+* Certificate file | The full path of the public half.
+* CA certificate file | **None required** is usually right.
+~ Then choose it at **SSL Key** in **Addresses and Topology**, with the port `853`.
+> view_form.cgi | Makes a **view**: the same server gives different answers to different people. For example, inside the office a name leads to an inner address, and outside to the public one.
+* View name | One word, such as `inside`.
+* DNS records class | Leave **Default**.
+* Apply this view to clients | **Listed addresses, networks and ACLs..** says who sees it.
+! As soon as there is one view, every zone has to be in a view. Have a copy of the configuration first.
+~ BIND takes the first view that fits. Put the one for all clients last.
+> edit_view.cgi | One view: who gets these answers, and what they may do.
+* Apply this view to clients | The addresses and networks that see it.
+* Do full recursive lookups for clients? | **Yes** only for your own network.
+* Allow transfers from.., Allow queries from.. | Who may copy or ask the zones in it.
+* Delete View | You can move its zones to another view, or delete them too.

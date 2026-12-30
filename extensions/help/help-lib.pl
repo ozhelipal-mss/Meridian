@@ -108,7 +108,7 @@ if (!$mods) {
 			$mods->{$m} = \%g;
 			}
 		}
-	foreach my $f ('virtualmin') {
+	foreach my $f ('virtualmin', 'web', 'mail', 'system', 'more') {
 		my $more = &help_guides("pages-$f")->{'mods'};
 		foreach my $m (grep { $mods->{$_} } keys %$more) {
 			&help_join_page($mods->{$m}->{'pages'}, $_) foreach (@{$more->{$m}->{'pages'}});
