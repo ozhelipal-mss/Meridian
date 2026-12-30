@@ -1,11 +1,13 @@
 Meridian release
 product=meridian
-version=26.90-18
+version=26.90-19
 date=December 30, 2026
 webmin=2.690
 file=meridian.wbt.gz
-size=6025561
-sha256=dbfff1fb5ef2fc1f708c4ca4e3e3f7288bde58848fca5e3d3922f686b702cbe3
+size=6024129
+sha256=c8879994db3da21a7f6626dbd21a27881a9a3080b077f302b72af87607c623d0
+# 26.90-19 | December 30, 2026
+* Add a button that takes you back to the top of a long page. It shows at the bottom right once you have scrolled down by more than a screen
 # 26.90-18 | December 30, 2026
 * Add clear warnings before risky actions. On pages that ask "are you sure?", a card says what is lost, what stays, what to do first and how to get it back
 * Show whether there is a good backup before a domain or its database is deleted, and warn if the backup is old, gone, or would be deleted too
@@ -51,16 +53,12 @@ sha256=dbfff1fb5ef2fc1f708c4ca4e3e3f7288bde58848fca5e3d3922f686b702cbe3
 # 26.90-8 | December 29, 2026
 * Add a _Help_ button to every page (or press ?), which opens a panel with a guide to the page and help for its fields
 * Add a _Help Center_ with step-by-step guides, a guide to every module, and all of Webmin's own help, which can be searched together
-# 26.90-7 | December 29, 2026
-* Fix no way to bring the menu back with the mouse once it was folded away in a wide window
-* Fix a click on _Webmin_ or _Virtualmin_ being ignored while a page is still loading
-* Fix the logo not leading to the dashboard when Virtualmin is installed
 -----BEGIN SIGNATURE-----
-oEVDDd8L4hR/YWisKShwn9hdGQ5Bv25InQzp/yIdBWTfWZq2b95qw0XFUgXdTGv6KY/mpTeuqmLO
-51jh9ePlejVuY4CgJyslAlwTtVzbG5kyZqpwMOkerrnGNczF9BpCr6dsC34kiD+XA2J29F6n84Gt
-5wjrAkY11fIQTBbVeGSYRIikP2tzVtAukFxplchjku1WpjOVcl7tJ4Df9rXAY7smZ6Dc+E9YXPGN
-3fOyjqMQ8B1iT/4fYC74qqkwMU5X+ZxcwaPF7sVyVd52N8dlPbV2YCU4AlPiaqcD2r8oe5rjbm/M
-O0Nz8WcJWQ7nSulzf7TAIIuyhCBcY64yJr1dtbAkJS4EB5XZZaycxB2ow7fmb0LVdwAvBkS5GZwA
-JjokBGpzhx4cW9Xf51c/YRzUy0Q5G/XeIgnuOZbZUODmlZMKXBFCfs5JljjxlKXpf+bBpUXxnjxR
-PwwxoPqlwv9w7sFFOzkWQcAM91SfB0X9pTxhRiR4ccfDlONo8NYF5cPB
+FEz5e69tycsqn8oFrAxycRB58HBHrbcgK4V8lggVG6+i7Du1gCRV30wLeZ4uSqD1iYEUDWkzq1Mb
+6HBmhGsXKsM6QMLp/zEvi5TlcfYhI7awE1xiCvLjp39fumNwk/GU6cbgOXEDwG+cD+q7eKOnB2ZV
+7/TTWPR0Wr/Y2mUZhyxFQ+5hwvO/cU85csk6HHabVrG1PL+SRClfYzzHceGOFdcTvKUgUmtNik/4
+JBItkrXEZ77Y6cGiJq9oHzCPLCihpzhVabF/eqYnKigbNG6V9gu+ephVQxgfaureXM0Dxl9/J/r1
+Ip0c679dQS7BfWhV0ARckB6WBnoa+g2ASVXBTUccT7alVy6i3n4PFPJNi4+DUkaouCm4woyeEG3A
+aASwsUf6nXDFnYXzXLmCIhj3xTgAGk1rt2EJ8rxDuHy/y9J/KhJaX6oty3jXW+pucHrOwId5plS9
+tLPB8K8ERayFvQ4kuwwn5GH7ozKkAHwprINoqr6oXFGBDN15+4jqq5ok
 -----END SIGNATURE-----

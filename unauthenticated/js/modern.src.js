@@ -999,6 +999,27 @@
     e.preventDefault(); e.stopImmediatePropagation();
     help((x) => x.field(a));
   }, true);
+  /* A button back to the top. It shows once a page has been scrolled by more than a screen */
+  function toTop() {
+    let area = null, wait = 0;
+    const calm = matchMedia('(prefers-reduced-motion: reduce)');
+    const b = h('button.m-top', { type: 'button', title: 'Back to the top', 'aria-label': 'Back to the top', hidden: '', onclick: () => {
+      const a = area && area.isConnected ? area : document.scrollingElement;
+      /* From far down it would glide for seconds */
+      if (a.scrollTop > a.clientHeight * 4) a.scrollTop = a.clientHeight;
+      a.scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' });
+      const c = $1('#content'); if (c) { if (!c.hasAttribute('tabindex')) c.tabIndex = -1; c.focus({ preventScroll: true }); }
+    } });
+    document.body.append(b);
+    const see = () => { wait = 0; const a = area && area.isConnected ? area : document.scrollingElement; b.hidden = a.scrollTop < a.clientHeight; const c = $1('#content'); if (c && !b.hidden) c.classList.add('m-long'); };
+    /* The page itself scrolls, or the panel that it is in, but not a box within it */
+    document.addEventListener('scroll', (e) => {
+      const t = e.target === document ? document.scrollingElement : e.target, c = $1('#content');
+      if (!c || !t.contains(c)) return;
+      area = t; if (!wait) wait = requestAnimationFrame(see);
+    }, { capture: true, passive: true });
+    if (window.jQuery) window.jQuery(document).on('pjax:end', () => { const c = $1('#content'); if (c) c.classList.remove('m-long'); if (!wait) wait = requestAnimationFrame(see); });
+  }
   /* Warnings before risky actions. Fetched once, when the first page is shown */
   let riskAsked = false;
   function risks() {
@@ -1116,6 +1137,7 @@
   function start() {
     if (!$1('#sidebar') || !$1('#content')) return;
     buildBar();
+    toTop();
     refresh();
     const kept = $1('.favorites-menu-content');
     if (kept) { favorites(); new MutationObserver(favorites).observe(kept, { childList: true, subtree: true }); }

@@ -1,4 +1,7 @@
 ## Changelog
+#### Version 26.90-19 (December 30, 2026)
+* Add a button that takes you back to the top of a long page. It shows at the bottom right once you have scrolled down by more than a screen
+
 #### Version 26.90-18 (December 30, 2026)
 * Add clear warnings before risky actions. On pages that ask "are you sure?", a card says what is lost, what stays, what to do first and how to get it back
 * Show whether there is a good backup before a domain or its database is deleted, and warn if the backup is old, gone, or would be deleted too

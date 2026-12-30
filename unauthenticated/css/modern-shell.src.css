@@ -362,3 +362,14 @@ html[data-m-shell]:not(#_):not(#__) body.file-manager #content .tabs-top > .nav-
 html[data-m-shell][data-navigation-collapsed="1"]:not(#_):not(#__) .m-bar .m-btn.m-i-menu { display: grid }
 /* A switch that was asked for while a page is still loading */
 html[data-m-shell]:not(#_):not(#__) #sidebar .switch-toggle label.m-wait { box-shadow: inset 0 0 0 1.5px var(--m-nav-text) !important; opacity: .8 }
+/* Back to the top */
+html[data-m-shell]:not(#_):not(#__) .m-top { position: fixed; z-index: 90; right: 30px; bottom: 26px; width: 46px; height: 46px; padding: 0; border: 1px solid var(--border-color); border-radius: 50%; background: var(--m-card); color: var(--m-accent); box-shadow: var(--m-float); cursor: pointer; animation: m-top .2s ease-out; transition: transform .15s ease, border-color .15s ease;
+  &[hidden] { display: none }
+  &::before { content: ''; display: block; width: 11px; height: 11px; margin: 5px auto 0; border: solid currentColor; border-width: 2.25px 0 0 2.25px; border-radius: 2px 0 0; transform: rotate(45deg) }
+  &:hover { transform: translateY(-3px); border-color: var(--m-accent) }
+  &:focus-visible { outline: 2px solid var(--m-accent); outline-offset: 3px } }
+/* Room below the last line, so that the button never covers it */
+html[data-m-shell]:not(#_):not(#__) #content.m-long::after { content: ''; display: block; clear: both; height: 72px }
+@keyframes m-top { from { opacity: 0; transform: translateY(10px) } }
+@media (prefers-reduced-motion: reduce) { html[data-m-shell]:not(#_):not(#__) .m-top { animation: none; transition: none } }
+@media print { html[data-m-shell] .m-top { display: none !important } }
