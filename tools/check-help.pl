@@ -4,7 +4,7 @@ use strict; use warnings; use FindBin;
 my $W = shift || die "Usage: check-help.pl /path/to/webmin\n"; my $T = "$FindBin::Bin/.."; $ENV{'THEME_ROOT'} = $T;
 require "$T/extensions/help/help-lib.pl"; my $bad = 0; my (%has, $pages);
 my $is = sub { my ($m, $f) = @_; return -r "$W/$m/$f" || $m eq '_' && (-r "$W/$f" || -r "$T/$f") };
-foreach my $n ('webmin', 'virtualmin', 'start', 'more-servers', 'more-system', 'more-network') {
+foreach my $n ('webmin', 'virtualmin', 'start', 'more-servers', 'more-system', 'more-network', 'pages-virtualmin') {
 	my $g = &help_guides($n);
 	foreach my $m (sort keys %{$g->{'mods'}}) {
 		$has{$m} = 1; my $x = $g->{'mods'}->{$m};
@@ -19,9 +19,14 @@ my ($all) = &help_all_guides();
 foreach my $m (sort keys %$all) {
 	next if ($m eq '_'); my $g = $all->{$m}; my $w = 0;
 	foreach my $t ($g->{'what'}, @{$g->{'do'}}, @{$g->{'care'}}, (map { @$_ } @{$g->{'terms'}}, @{$g->{'fixes'}}), map { ($_->{'title'}, @{$_->{'steps'}}) } @{$g->{'jobs'}}) { my @w = split(' ', $t || ''); $w += @w; }
-	foreach my $r (@{$g->{'terms'}}, @{$g->{'fixes'}}) { if (@$r != 2) { print "HALF A LINE $m: $r->[0]\n"; $bad++; } }
-	foreach my $j (@{$g->{'jobs'}}) { if (!@{$j->{'steps'}}) { print "NO STEPS $m: $j->{'title'}\n"; $bad++; } }
+	foreach my $r (@{$g->{'terms'}}, @{$g->{'fixes'}}, map { (@{$_->{'terms'}}, @{$_->{'fixes'}}) } @{$g->{'pages'}}) { if (@$r != 2) { print "HALF A LINE $m: $r->[0]\n"; $bad++; } }
+	foreach my $j (@{$g->{'jobs'}}, map { @{$_->{'jobs'}} } @{$g->{'pages'}}) { if (!@{$j->{'steps'}}) { print "NO STEPS $m: $j->{'title'}\n"; $bad++; } }
 	if ($w < 60 || !@{$g->{'terms'}} || !@{$g->{'jobs'}}) { print "THIN $m ($w words)\n"; $bad++; }
 	}
 foreach my $i (glob("$W/*/module.info")) { my ($m) = $i =~ /([^\/]+)\/module\.info$/; if (!$has{$m}) { print "NO GUIDE $m\n"; $bad++; } }
+open(my $dh, "<", "$T/extensions/help/docs.txt");
+while(<$dh>) {
+	next if (/^#/); my ($m, $f) = /^([\w\-]+)(?:\/([\w\-]+\.cgi))? [wv]:\S*$/;
+	if (!$m || !-d "$W/$m" || $f && !-r "$W/$m/$f") { print "NO DOCS PAGE $_"; $bad++; }
+	}
 print "$pages pages, ", scalar(keys %has), " modules, $bad problems\n"; exit($bad ? 1 : 0);

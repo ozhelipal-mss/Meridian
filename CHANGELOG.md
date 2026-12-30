@@ -1,4 +1,9 @@
 ## Changelog
+#### Version 26.90-11 (December 30, 2026)
+* Add a full guide to every page of Virtualmin: what it is for, what to put in each field, the steps, how it fits with other pages and what to do when something goes wrong
+* Fix help about a whole module being shown as if it were about the open page. A page without a guide of its own now says so
+* Add links from the help to the official documentation of Webmin and Virtualmin
+
 #### Version 26.90-10 (December 30, 2026)
 * Fix long names in the list of favorites, which ran out of the card: each now shows a short name, its place below it and the icon of its module
 

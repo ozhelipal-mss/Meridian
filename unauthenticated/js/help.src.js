@@ -34,6 +34,9 @@
     return r.json();
   }
 
+  /* The documentation by the makers of Webmin and Virtualmin, in a new tab */
+  const official = (u, cls) => (/^https:\/\/(webmin|www\.virtualmin)\.com\/docs\//.test(u || '') ? [h('a' + cls, { href: u, target: '_blank', rel: 'noopener noreferrer' }, 'Official documentation at ' + new URL(u).hostname.replace('www.', '') + ' ↗')] : []);
+
   /* **bold**, `code` and [label](/address) */
   function rich(tag, t) {
     const e = h(tag);
@@ -55,6 +58,19 @@
     return [...out, ...cares(g.care)];
   }
   const cares = (list) => list.map((c) => h('div.m-h-care', null, h('span.m-h-sr', null, 'Take care: '), rich('span', c)));
+
+  /* One page, for somebody who has never seen it: what it is for, what to fill in,
+     the steps, what can go wrong and which other pages belong to it */
+  function pageGuide(g) {
+    const out = guide({ ...g, care: [] }), head = (t) => out.push(h('h3', null, t));
+    const fold = (t, ...inner) => h('details.m-h-topic', null, h('summary', null, t), h('div.m-h-body', null, ...inner));
+    if ((g.terms || []).length) { head('What to fill in'); out.push(h('dl.m-h-terms.m-h-fields', null, ...g.terms.flatMap(([a, b]) => [rich('dt', a), rich('dd', b)]))); }
+    for (const j of g.jobs || []) { head(j.title); out.push(h('ol.m-h-steps', null, ...j.steps.map((x) => rich('li', x))), ...cares(j.care)); }
+    out.push(...cares(g.care));
+    if ((g.fits || []).length) { head('How it fits with the rest'); out.push(h('ul.m-h-do', null, ...g.fits.map((x) => rich('li', x)))); }
+    if ((g.fixes || []).length) { head('If something goes wrong'); out.push(h('div.m-h-topics', null, ...g.fixes.map(([a, b]) => fold(a, rich('p', b))))); }
+    return out;
+  }
 
   /* What is seen, how jobs are done, and what to do when something fails. In the
      panel each job folds, because there is little room beside the page */
@@ -140,17 +156,21 @@
     if (mine !== turn || !panel) return;
     const parts = [], own = fields(), about = g.about;
     if (g.failed) parts.push(h('p.m-h-dim', null, 'The help could not be loaded. Check your connection, then open this panel again.'));
-    if (g.page) parts.push(...guide(g.page));
+    /* Never pass a text about the whole module off as help for one of its pages */
+    const inner = g.mod && !/^\/[\w-]+\/(?:index\.cgi)?(?:\?|$)/.test(page);
+    if (g.page) parts.push(...pageGuide(g.page));
+    else if (inner && !g.failed) parts.push(h('p.m-h-none', null, 'There is no guide to this page itself yet. What follows is Webmin’s own help, and help about ' + (g.title || 'this module') + ' in general.'));
+    const top = parts.length;
     if (about) {
       const lines = [...guide(about), ...depth(about, true)];
-      if (g.page && lines.length) parts.push(h('details.m-h-about', null, h('summary', null, 'About ' + (g.title || 'this module')), h('div.m-h-body', null, ...lines)));
+      if ((g.page || inner) && lines.length) parts.push(h('details.m-h-about', null, h('summary', null, 'About ' + (g.title || 'this module')), h('div.m-h-body', null, ...lines)));
       else parts.push(...lines);
     }
-    if (own.length) parts.splice(g.page ? guide(g.page).length : guide(about).length, 0, h('h3', null, 'Fields on this page'), h('div.m-h-topics', null, ...own.map(([u, n]) => topic(u, n))));
+    if (own.length) parts.splice(top || guide(about).length, 0, h('h3', null, g.page && g.page.terms.length ? 'Webmin’s own notes on the fields' : 'Fields on this page'), h('div.m-h-topics', null, ...own.map(([u, n]) => topic(u, n))));
     if (!parts.length) parts.push(h('p.m-h-dim', null, 'There is no help about this page yet. The Help Center may have something about its subject.'));
     const links = [];
     if (g.mod) links.push(link(centerUrl({ mod: g.mod }), g.topics ? 'All help about ' + g.title + ' (' + g.topics + ')' : 'More about ' + g.title, '.m-h-link'));
-    links.push(link(centerUrl(), 'Open the Help Center', '.m-h-link'));
+    links.push(link(centerUrl(), 'Open the Help Center', '.m-h-link'), ...official(g.docs, '.m-h-link'));
     body.replaceChildren(...parts, h('div.m-h-links', null, ...links));
     body.scrollTop = 0;
   }
@@ -247,13 +267,13 @@
     const m = await ask({ mod: q.get('mod') });
     if (m.error) { out.replaceChildren(back(), h('p.m-h-dim', null, 'This module is not installed, or you cannot open it.')); return; }
     const parts = [back(), h('article.m-h-article', { 'data-m-mod': m.mod },
-      h('header', null, h('span.m-chip', { 'data-mod': m.mod, 'aria-hidden': 'true' }), h('h2', null, m.title), link(prefix() + '/' + m.mod + '/', 'Open this module', '.m-h-open')), ...guide(m.about)), ...depth(m.about)];
+      h('header', null, h('span.m-chip', { 'data-mod': m.mod, 'aria-hidden': 'true' }), h('h2', null, m.title), link(prefix() + '/' + m.mod + '/', 'Open this module', '.m-h-open')), ...guide(m.about), ...official(m.docs, '.m-h-official')), ...depth(m.about)];
     let target = null;
     const job = q.get('job');
     const want = q.get('page'), topicWanted = q.get('topic');
     const pages = m.pages.filter((p) => p.title || p.file === want);
     if (pages.length) parts.push(h('h2', null, 'Its pages'), h('div.m-h-topics', null, ...pages.map((p) => {
-      const d = h('details.m-h-topic', null, h('summary', null, p.title || m.title), h('div.m-h-body', null, ...guide(p)));
+      const d = h('details.m-h-topic', null, h('summary', null, p.title || m.title), h('div.m-h-body', null, ...pageGuide(p)));
       if (p.file === want) { d.open = true; target = d; }
       return d;
     })));

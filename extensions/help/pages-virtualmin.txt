@@ -1,0 +1,945 @@
+# Virtualmin's pages, for somebody who has never seen them. Format: see help-lib.pl
+
+@ virtual-server
+> edit_newquotacheck.cgi,quotacheck.cgi | Makes the server count again how much disk space everybody really uses. A **disk quota** is a limit on how much one person or one domain may store. The system keeps a running total for each of them, and after a crash, a restored disk or a full disk that total can be wrong. This page counts all the files and corrects the totals.
++ It changes no files, no passwords and no limits. Only the figure for "space used" is corrected.
++ You rarely need it. Use it when the space shown for a domain cannot be right, or when somebody is told that their space is full although it is not.
+* Check quotas for | Whose totals to count again. If you are not sure, keep **Both users and groups**.
+* Users | The total of each single person: the owner of a domain, and everybody with a mailbox or FTP access.
+* Groups | The total of each whole domain. Everybody in a domain belongs to the same group, so this is what the domain's **Total server quota** is measured with. This choice is only shown when the server uses group quotas.
+* Check Now | Starts the count. The page shows what it is doing and says when it has finished.
+% Check the quotas
+- Choose a quiet time. Files that change during the count can be counted wrongly, and a large disk can take many minutes.
+- Leave **Both users and groups** chosen, and press **Check Now**.
+- Wait until the page says that it is done. Do not close it before.
+- Open the domain's **Disk Usage** page, under **Logs and Reports**, and see whether the figures are right now.
+~ To change how much a domain may store, open the domain and choose **Edit Virtual Server**. The limits are under **Quotas and limits**.
+~ To change the limit of one mailbox, choose the domain, then **Edit Users**, and click the person.
+~ To see what fills the space, choose the domain, then **Logs and Reports**, **Disk Usage**.
+~ To be warned before a domain is full, use **Disk Quota Monitoring**, if your version of Virtualmin has it.
+~ Limits for many domains at once are kept in an [account plan](/virtual-server/edit_newplan.cgi).
+~ Whether the disk counts quotas at all is set in Webmin's [Disk Quotas](/quota/) module.
+? It says that checking is not required | Newer disks with the ext4 format keep the totals inside the disk itself, where they do not go wrong. There is nothing to do.
+? It says that quotas are not turned on | In [Disk and Network Filesystems](/mount/), open the disk that holds the home folders, choose **User and Group** at **Use Quotas?**, and save. Then press **Enable Quotas** in [Disk Quotas](/quota/). A disk with the xfs format needs a restart in between.
+? The figure is still higher than expected | It is probably right. Look for large log files, old backups and full spam or trash folders on the **Disk Usage** page. Databases are often kept outside the home folder, and are then not part of this count.
+> edit_newquotas.cgi | Sends an email when a domain has nearly used up its disk space, so that you can act before websites and email stop working. Disk space limits are called **quotas**.
+* Nobody, Addresses | Who is told. Choose **Addresses** and type your own email address.
+* Also notify admins who are over quota? | **Yes** also tells the owner of the domain.
+* Also check mail and FTP user quotas? | **Yes** also looks at the limit of every single mailbox.
+* Notify mail and FTP users? | **Yes** tells the people themselves, so that they can delete old mail.
+* Send warning when usage reaches | One or more percentages with spaces between them, such as `80 90 95`. A message is sent as each one is passed.
+* Time between notifications for a domain | How many hours to wait before the same domain is reported again. `24` gives at most one a day.
+* Check quotas on schedule | How often to look. Once a day is enough for most servers, and every hour for a busy one.
+* Template for email to mail and FTP users | The text of the message that people get. The standard text is fine.
+% Be warned in good time
+- Choose **Addresses** and type your email address.
+- Type `80 95` at **Send warning when usage reaches**.
+- Choose a daily schedule, and press **Save and Apply**.
+~ The limits themselves are set for each domain in **Edit Virtual Server**, or for many in an [account plan](/virtual-server/edit_newplan.cgi).
+~ If the figures look wrong, count them again with [Check Disk Quotas](/virtual-server/edit_newquotacheck.cgi).
+? No message comes | Check that the schedule is not **Disabled**, that the server can send email, and that the message is not in your spam folder.
+> index.cgi | Lists every domain on this server that you may manage. It is the place to find a domain, and to change several at once.
+* Domain name | Click it to open the domain. Names that are set in from the left belong to the one above them.
+* Tick boxes | Choose several domains for the buttons below the list: **Delete Selected**, **Update Selected** and **Disable Selected**.
+* Find servers where the | Appears when there are very many domains. Choose what to look at, type a part of it, and search.
+! **Delete Selected** deletes websites, email and databases for good. **Disable Selected** only switches them off.
+~ A new domain is made with [Create Virtual Server](/virtual-server/domain_form.cgi).
+> domain_form.cgi | Makes a new **virtual server**: one domain with its website, email, databases and an owner who can sign in and manage it. Most fields can stay as they are. Three matter: the name, the password and the features.
+* Domain name | The bare name, such as `example.com`. Leave out `www` and `http://`: visitors with `www` are looked after by themselves.
+* Description | A note for yourself, such as the customer's name. Visitors do not see it.
+* Administration password | The password of the domain's owner, for this panel, for FTP and for the database. Make it long and unique.
+* SSH public key | For people who sign in with a key. If you do not know what that is, keep **No default key**.
+* Server configuration template | A set of rules for how domains are made. Keep the default unless you made your own under [Server Templates](/virtual-server/edit_newtmpl.cgi).
+* Account plan | The limits for this domain, such as disk space and mailboxes. You make them under [Account Plans](/virtual-server/edit_newplan.cgi).
+* Administration username | The name that the owner signs in with. **Automatic** makes it from the domain name.
+* Advanced options | The owner's mailbox, group and the names used for people and databases. The automatic choices are right for nearly everybody.
+* Quotas and limits | The most disk space and traffic the domain may use. Without a limit, one domain can fill the disk for all of them.
+* Enabled features | What the domain gets. Website, SSL website, email, DNS and a database are usual. You can add or take away a feature later.
+* IP address and forwarding | Keep the shared address. A domain only needs its own address for special reasons.
+* Initial website content | A first page to show until you put your own files there.
+% Put a new domain online
+- Register the name with a registrar, if you have not done so yet.
+- Fill in the name, a description and a password, and tick the features you want.
+- Press **Create Server** and wait until the page has finished.
+- At your registrar, point the name to this server: either its name servers, or an **A** record with this server's address.
+- When the name works, open the domain's [certificate page](/virtual-server/cert_form.cgi) to get https.
+~ Everything you choose here can be changed later in **Edit Virtual Server**.
+~ To make many domains at once from a list, use **Batch Create Servers**.
+~ To bring a site from another server, use [Migrate Virtual Server](/virtual-server/migrate_form.cgi) or [Restore Virtual Servers](/virtual-server/restore_form.cgi).
+? It says that something already exists | A user, group, database or folder with that name is left from before. Choose another username under **Advanced options**, or remove the old one first.
+? The website does not open afterwards | The name probably does not point here yet. That can take from minutes to a day after you change it at the registrar.
+> domain_form.cgi?add1 | Makes a **sub-server**: another domain that belongs to the same owner. It has its own website and can have its own email and databases, but it shares the owner's sign-in, password and limits.
+& Create Sub-Server
+* Domain name | A new name, such as `another.com`, or one below the parent, such as `shop.example.com`.
+* Description | A note for yourself.
+* Enabled features | What this domain needs. It can have fewer than its parent.
+~ Choose this when one person has several websites. If somebody else should manage the site, make a top-level server with its own sign-in instead.
+~ Its files are inside the parent's home folder, under `domains`, and count towards the parent's disk space.
+> domain_form.cgi?to | Makes an **alias**: a second name that shows the same website as another domain, such as `example.net` for `example.com`. It has no files of its own.
+& Create Alias Server
+* Domain name | The extra name. It must be registered and point to this server too.
+* Enabled features | Email makes addresses at the new name work as well, such as `info@example.net`.
+~ To send visitors on to the main name instead of showing the site under both, open the alias's **Edit Virtual Server** page and look at **Redirect alias domain to target?**.
+~ The certificate of the main domain must include the alias. Ask for a new one on its **SSL Certificate** page.
+> summary_domain.cgi,view_domain.cgi | A short overview of one domain: who owns it, where its files are and what it may use. Nothing can be changed here.
+* Administration username | The name the owner signs in with, here and for FTP.
+* Home directory | The folder that holds everything of this domain. The website is in `public_html` inside it.
+* Total server quota | The most space that the whole domain may use.
+* Server administrator's quota | The most space that the owner's own files may use.
+* IP address | Where the domain is found on the network. Most domains share one address.
+* Parent virtual server | The domain it belongs to, for a sub-server.
+~ To change any of this, open **Edit Virtual Server**.
+> edit_domain.cgi,save_domain.cgi | The main settings of one domain. This is where you change its owner's password, how much space it may use, and which parts it has.
+* Description | A note for yourself, shown in lists.
+* Account plan | Another set of limits for this domain. With **Apply limits from new plan if changed**, the limits below are replaced by those of the plan.
+* Administrator's mailbox | Where messages for the owner go. It can be an address elsewhere.
+* Administration password | Keep **Leave unchanged**, or choose **Set to** and type a new one. The database password can change with it, and web apps then need the new one.
+* Prevent deletion or disabling? | **Yes** makes it impossible to delete or disable the domain by mistake. Good for important sites.
+* Total server quota | The most space for the whole domain: website, email and all its people together.
+* Server administrator's quota | The most space for files that belong to the owner alone. It cannot help to make it larger than the total.
+* Bandwidth limit | The most traffic in a period. It only works when [Bandwidth Monitoring](/virtual-server/edit_newbw.cgi) is on.
+* Enabled features | The parts this domain has. Tick one to create it.
+~ The owner's rights, such as how many mailboxes they may make, are under **Server Owner Limits**.
+~ The name itself is changed with **Change Domain Name**, and its address with **Change IP Address**.
+? People are told that the disk is full | Raise **Total server quota**, or look at **Disk Usage** to see what can go.
+? The site stopped after the password was changed | The web app still uses the old database password. Put the new one in its settings, such as `wp-config.php` for WordPress.
+> list_users.cgi | Everybody who belongs to this domain. A person here can have a mailbox, FTP access to the files, access to databases, or several of these.
+* Add user | Makes a person with a mailbox, and more if you want.
+* Add FTP user | Makes somebody who can only put files on the website.
+* Add database user | Makes a sign-in for a database only.
+* Batch create users | Makes many people at once from a list.
+* Edit New User Defaults | What new people get when you do not choose otherwise.
+* Show Email Client Settings | What to type in a phone or a mail program.
+~ An address that only passes mail on needs no person. Make a **Mail Alias** for it.
+? Somebody cannot sign in | Open the person, set a new password, and check that the login is not disabled. Mail programs need the full username as it is shown in this list.
+> edit_user.cgi,save_user.cgi | One person in this domain, new or existing. Fill in the name and the password. The rest is for special wishes.
+* Username | A short name in small letters, without spaces, such as `anna`. It also becomes the address, such as `anna@example.com`. The full sign-in name can be longer, and is shown in the list of users.
+* Password | At least twelve characters, and used nowhere else.
+* Password recovery address | An address elsewhere, where the person can be reached when they forget the password.
+* Login permissions | What the person may do on the server. **Email only** is right for most people. Give more only to those who work on the website.
+* Home directory quota | The most space for this person's mail and files. Mail is refused when it is full.
+* Primary email address enabled? | **Yes** gives the person a mailbox.
+* Additional email addresses | More addresses that arrive in the same mailbox.
+* Check email for spam and viruses? | Keep **Yes** if the domain has filtering.
+* Email forwarding destinations | Where else the person's mail goes, or an automatic answer while they are away.
+* Allow access to databases | Databases that this person may open.
+% Create a mailbox
+- Press **Add user** in the list of users.
+- Type the username, the person's real name and a password.
+- Leave the other parts as they are, and press **Create**.
+- Give the person the username, the password and the details from **Show Email Client Settings**.
+~ Mail for this person stops at two limits: their own quota here, and the total quota of the domain.
+> edit_defaults.cgi | What new people in this domain get when you do not choose anything else. People who exist already do not change.
+* Home directory quota | The space each new person gets.
+* Login permissions | What new people may do. **Email only** is the safest.
+* Email forwarding destinations | Where a copy of everybody's mail should go, if anywhere.
+* Allow access to databases | Databases that new people may open. Usually none.
+* Secondary group membership | An extra group on the system. Leave it empty if you do not know that you need it.
+~ To change people who exist already, tick them in **Edit Users** and press **Modify Selected Users**.
+> mass_form.cgi | Changes the same thing for all the people you ticked in the list of users. Whatever you leave at **Don't change** stays as it is.
+* Home directory quota | A new limit for each of them. It is the amount for one person, not for all together.
+* Login permissions | What they may do on the server.
+* Temporary lock password | **Disable user** keeps them out without deleting anything. **Enable user** lets them in again.
+* Send email to updated users? | Tells them about the change.
+~ It is a quick way to lock out everybody who left, before you decide about their mail.
+> delete_users.cgi | Asks once more before the chosen people are deleted. Read the names carefully.
+! Their mail and files are deleted too, and cannot be brought back without a backup.
+~ To keep somebody's mail but stop them signing in, go back, tick them, and use **Modify Selected Users** to disable them.
+> edit_mailusers.cgi | Sends one message to all the people in this domain, or to those you choose. Useful to announce maintenance or new settings.
+* Mailboxes to email | **All**, or **Only selected** and then the people.
+* Email subject | The title of the message.
+* Email sender's address | The address that answers go to. Use one that you read.
+* Body of email message | The text. Words that begin with a dollar sign, as explained at the top of the page, are filled in for each person, such as their own username.
+* Optional attached file | A file to send along. Keep it small.
+~ To write to the owners of all domains instead, use **Email Server Owners**, if your version has it.
+! Send it to yourself first. A message cannot be called back.
+> mailclient.cgi | What to type in Outlook, Thunderbird, a phone or any other mail program for the people in this domain. You can copy it into a message to them.
+* IMAP server hostname | For **incoming mail**. IMAP keeps mail on the server, so that every device shows the same. Choose it before POP3.
+* POP3 server hostname | An older way that takes the mail off the server to one device.
+* SMTP server hostname | For **outgoing mail**.
+* The ports and SSL | Type them exactly as shown. The password is always sent safely when SSL or STARTTLS is on.
+~ The username is the one in the list of users, and is not always the email address.
+~ [Mail Client Configuration](/virtual-server/edit_newautoconfig.cgi) lets many programs find all of this by themselves.
+? The program warns about the certificate | The name you typed is not in the certificate. Use the hostname shown here, and copy the domain's certificate to the mail services on its **SSL Certificate** page.
+> list_databases.cgi,save_dbname.cgi,save_dbpass.cgi,save_dbhosts.cgi | The databases of this domain. A database holds the content of a web app, such as the pages and comments of WordPress, in tables.
+* Create a new database | An empty one for a new app.
+* Manage | Opens the database to see its tables.
+* Usernames, Passwords | The sign-in that apps use. If you change it, change it in every app as well.
+* Associate Database | Tells Virtualmin that a database that is already there belongs to this domain, or no longer does.
+* Remote Hosts | Computers elsewhere that may connect. Leave it closed unless you need it.
+~ Databases are saved together with the domain in a [backup](/virtual-server/backup_form.cgi).
+~ The server programs themselves are looked after in [MariaDB or MySQL](/mysql/) and [PostgreSQL](/postgresql/).
+? A web app says that it cannot connect to its database | Compare the name, username and password in the app's settings with those on this page.
+> edit_database.cgi,save_database.cgi,delete_databases.cgi | One database: a new one to make, or an existing one with its size and number of tables.
+* Database name | Small letters, digits and underscores, such as `shop`. The page may put the domain's name in front of it.
+* Database server type | MySQL or MariaDB for most web apps, WordPress among them. PostgreSQL only if the app asks for it.
+* Used by web apps | The installed apps that need this database. Look here before you delete it.
+* Disassociate With Server | Keeps the database, but Virtualmin no longer counts it as part of this domain.
+* Delete This Database | Deletes it with everything in it.
+% Make a database for a new app
+- Type a name, choose MySQL or MariaDB, and press **Create**.
+- In the app's own setup, use this database name, and the username and password from the **Edit Databases** page.
+~ When you install an app from [Manage Web Apps](/virtual-server/list_scripts.cgi), its database is made for you.
+> list_scripts.cgi | Web apps are ready-made programs for a website, such as WordPress for pages and blogs, or phpMyAdmin for databases. Virtualmin can install, update and remove them.
+* Available Web Apps | Everything that can be installed. Type a part of the name to find one.
+* Installed Web Apps | What this domain has, with the version and where it is. Click one to open or update it.
+* Install Un-Supported Version | For a version that Virtualmin has not tested. Avoid it unless you must.
+~ Which apps are offered on this server is chosen in [Web App Installers](/virtual-server/edit_newscripts.cgi).
+> script_form.cgi,script_install.cgi | Asks what it needs to know before it installs or updates a web app.
+* Version to install | The newest one, unless you have a reason.
+* Install sub-directory under | Where visitors find the app. The top of the site shows it at `example.com`. A folder such as `blog` shows it at `example.com/blog`.
+* Database for | Keep the choice to make a new one, so that apps do not get in each other's way.
+* Initial login for web app | The first administrator of the app. Write down the name and the password.
+% Install an app
+- If the site has pages already, make a [backup](/virtual-server/backup_form.cgi) first.
+- Choose the folder and the database, and press **Install Now**.
+- When it has finished, open the address that is shown and sign in.
+~ The app and its database count towards the domain's disk space, and are part of its backups.
+> edit_script.cgi | One installed web app: which version it has, where it is, and buttons to update or remove it.
+* Installed URL | Click it to open the app.
+* Installation directory | Where its files are.
+* Uses database | Where its content is. It can be deleted together with the app.
+* Upgrade To Version | Installs a newer version over this one. Your content stays.
+* Un-Install Web App | Removes the app with its files, and its database if it was made for the app.
+~ Some apps, WordPress among them, can also update themselves. Then the version shown here can be behind.
+> unscript_install.cgi,mass_uninstall.cgi | Asks once more before a web app is removed. It lists the folder and the database that go with it.
+! If the app is at the top of the website, **everything** in the website's folder is deleted, and not only the app. Read the warning on the page.
+! Make a backup of the domain first. The content of the app is lost otherwise.
+> mass_upgrade.cgi | Asks once more before the chosen web apps are updated. It shows which version each has now and which it will get. Apps that are up to date stay as they are.
+! Make a backup of the domain first. A new version can clash with extensions or a changed design.
+~ Afterwards, open each app and see that it works.
+> edit_exclude.cgi | What to leave out when this domain is backed up. That makes backups smaller and faster.
+* Directories under home to skip | One on each line, seen from the home folder, such as `public_html/cache`. No slash at the beginning.
+* Databases and tables to skip | One on each line: a database, or `database.table` for a single table.
+! What you leave out here is lost if you ever have to restore the domain. Leave out only what can be made again, such as caches.
+~ It counts for every backup of this domain, by hand or [on a schedule](/virtual-server/list_sched.cgi).
+> rename_form.cgi,rename.cgi | Gives a domain another name and keeps its website, email and databases.
+* New domain name | The new name without `www`. Register it first.
+* Change administration username? | **Leave as** is the simplest, since passwords and programs go on working. Another name means that the owner signs in differently.
+* Change home directory? | The folder on the disk. If it changes, apps that have the old path in their settings must be told.
+% Change the name safely
+- Make a [backup](/virtual-server/backup_form.cgi) of the domain.
+- Type the new name and press **Rename Now**.
+- Point the new name to this server at your registrar.
+- Ask for a new certificate on the **SSL Certificate** page.
+- Change the address in your web app, and in people's mail programs.
+~ If the old name should still work, make it an alias of the new one afterwards.
+> newip_form.cgi,save_newip.cgi | The network address, and the ports, that this domain answers on. Most domains share one address, and need no change.
+* New IPv4 address | Another shared address, or one for this domain only.
+* External IPv4 address | The address seen from outside, if this server is behind a router. It goes into the DNS records.
+* New HTTP port | `80` is the normal one. With another number, visitors must type it in the address.
+* New HTTPS (SSL) port | `443` is the normal one.
+! If the domain's DNS is elsewhere, change its **A** record there at the same time, or the website and email stop.
+~ To change the address of all domains at once, use [Change IP Addresses](/virtual-server/edit_newips.cgi).
+~ More shared addresses are added in [Shared IP Addresses](/virtual-server/edit_newsharedips.cgi).
+> clone_form.cgi,clone.cgi | Makes a full copy of this domain under another name: files, people, databases and settings. Good for trying out changes without touching the real site.
+* New domain name | The name of the copy, such as `test.example.com`.
+* New username | The owner of the copy. It must be a new one.
+* New password | A new one, or **Same as original**.
+* IP address for clone | Keep the shared address unless the original has its own.
+! Web apps in the copy still use the **original's** database until you change their settings. Do that first, or your test changes the real site.
+~ The copy needs its own DNS record and certificate.
+> assoc_form.cgi | Changes only what Virtualmin **believes** a domain has. It creates and deletes nothing. It is a repair tool for when something was changed outside of Virtualmin.
+* Features known to Virtualmin | Tick what the domain really has now. Take away the tick from what is no longer there, or what Virtualmin should leave alone.
+* Require successful validation before saving? | Keep **Yes**. Virtualmin then checks that what you ticked is really there.
+~ To create or delete a feature for real, use **Edit Virtual Server**.
+~ To find out what does not agree, run [Validate Virtual Servers](/virtual-server/edit_newvalidate.cgi) first.
+> edit_limits.cgi | What the owner of this domain may do when they sign in. It has no effect on you as the main administrator.
+* Maximum allowed users | How many mailboxes and people the owner can make.
+* Maximum allowed databases | How many databases.
+* Maximum allowed aliases | How many extra names, and in the same way for sub-servers and email aliases.
+* Can choose database names? | **No** makes every database name begin with the domain's name, so that they do not clash.
+* Can rename domains? | **No** keeps the owner from changing the name.
+* Allow sub-servers not under this domain? | **No** means that only names below their own are allowed, such as `shop.example.com`.
+* Allowed capabilities and features | Which pages the owner sees, such as DNS or PHP settings. Take away what they should not touch.
+* Limit to read-only demo mode? | **Yes** lets the owner look at everything and change nothing.
+* Allowed login type | Whether the owner can use a command line, only FTP, or neither.
+~ Disk space is not here. It is under **Quotas and limits** in **Edit Virtual Server**.
+~ To give many owners the same rights, set them in an [account plan](/virtual-server/edit_newplan.cgi).
+> list_admins.cgi | More people who can help to manage this domain, each with their own name and password. So nobody has to share the owner's password.
+~ An extra administrator manages the domain in this panel. A person who only needs email or FTP is made in **Edit Users**.
+> edit_admin.cgi | One extra administrator: their sign-in, and exactly what they may do.
+* Administrator username | The name they sign in with. The page may add the domain's own name to it.
+* Password for username | A password of their own.
+* Real name or description | Who it is, or why they have access.
+* Can create virtual servers? | **Yes** lets them make more domains for this owner. Usually **No**.
+* Can rename domains? | Usually **No**.
+* Can configure server features? | **Yes** lets them change the website, DNS and similar settings.
+* Can access other Webmin modules? | **Yes** also lets them use pages that are not about the domain, such as reading mail.
+* Allowed functions | Tick only what they need, such as people and email aliases for an office manager.
+* Administrator's virtual servers | All of the owner's domains, or only those you select.
+~ Nobody can get more rights here than the owner has under **Server Owner Limits**.
+! When somebody no longer helps you, delete them here at once.
+> move_form.cgi,move.cgi | Changes who a domain belongs to. The website, email and address stay the same, but another owner manages it, and it counts towards that owner's limits.
+* New parent server | The domain whose owner takes over. Or choose to make this domain stand by itself.
+* Username if converting to parent | The sign-in name of the new owner, when the domain will stand by itself.
+* Password if converting to parent | Their password.
+* New alias origin | For an alias: the domain whose website it should show from now on.
+! A domain that becomes a sub-server loses its own sign-in. Its owner's password no longer works.
+~ To take a domain to another machine, use **Transfer Virtual Server** instead.
+> transfer_form.cgi,transfer.cgi | Copies this domain to another server that also has Virtualmin. It makes a backup, sends it over, and restores it there.
+* Hostname of destination system | The name or address of the other server.
+* SSH, Webmin RPC | How to connect. **SSH** is the usual way.
+* Login for destination system | A sign-in on the other server with full rights, normally `root`, and its password.
+* Action after transfer | **Do nothing** is the safest: the domain stays here as well. Delete it later.
+* Over-write existing domain? | **Yes** replaces a domain with the same name over there.
+* Show detailed output when backing up? | **Yes** helps to see where it stops, if it fails.
+% Move a domain without losing visitors
+- Lower the waiting time of its DNS records some days before. This page has a button for that, if the DNS is kept here.
+- Transfer with **Do nothing** as the action.
+- Test the site on the new server.
+- Point the domain to the new server's address.
+- Wait a few days, then disable the domain here, and delete it later.
+> cert_form.cgi,letsencrypt.cgi,copy_cert_all.cgi,default_cert.cgi | The certificate that lets this domain use **https**, so that browsers show it as safe. It can also be used for email. The tabs are different ways to get one, and you normally need only **SSL Providers**.
+* Current Certificate | What is used now: for which names, from whom, and when it runs out. The buttons below it use it for email and other services as well.
+* SSL Providers | Asks for a free certificate, for example from Let's Encrypt. This is the right tab for nearly everybody.
+* Create Signing Request | Only if you **buy** a certificate: it makes the text that the seller asks for.
+* Apply Signed Certificate | Where you put the certificate that the seller sends back.
+* Create Self-Signed Certificate | Only for tests. Browsers warn about it.
+* Update Certificate and Key | For a certificate and key that you already have as text or files.
+% Get a free certificate
+- See that the website opens with `http` and the domain's name. The provider checks that.
+- Open **SSL Providers**, and leave the list of names as it is.
+- Turn on automatic renewal, since such a certificate lasts only about three months, and press the button to request it.
+- Open the website with `https`.
+! Do not send visitors to `https` before you have the certificate. The provider must be able to open the site with `http`.
+~ To send every visitor to `https`, use **Redirect all requests to SSL site?** in **Website Options**.
+? The request fails | One of the names does not point to this server, or port 80 is closed. If the domain also has an IPv6 address (an **AAAA** record), that one must be right too. Take names that you do not use out of the list, and check the [firewall](/firewalld/).
+? The mail program complains about the certificate | Use the buttons under **Current Certificate** to copy it to the mail services.
+> edit_spf.cgi | How the world treats this domain's name in DNS, and above all who may send email with it. The right settings keep your mail out of spam folders.
+* Hosting for DNS records | Where the records are kept: on this server or at a cloud provider.
+* Action for other senders | Part of **SPF**: what others should do with mail that claims to be from you but comes from a server that is not listed. **Discourage** is a careful choice, **Disallow** a strict one.
+* DMARC record enabled? | **Yes** adds a rule for mail that fails the checks.
+* DMARC policy for emails that fail SPF or DKIM | Begin with **Take no action**. Go on to **Quarantine email** when all your real mail passes, and to **Reject email** last.
+* Percentage of messages to apply policy | How much of the mail the rule is for. Leave it empty for all.
+* Add DomainKeys Identified Mail records? | **DKIM** is a signature on your mail. **Use default behavior** follows the server's setting.
+* DNSSEC signature enabled? | Protects the records from being forged. It only works when you also give the **DS records** on this page to your registrar.
+* TLSA records enabled? | Tells others which certificate to expect. It needs DNSSEC.
+~ The records that come from these choices are shown under **DNS Records**.
+~ DKIM itself is turned on for the server in [DomainKeys Identified Mail](/virtual-server/dkim.cgi).
+? The whole domain disappeared after DNSSEC was changed | The registrar still has an old DS record. Remove it there, or put the present one there.
+> list_records.cgi | The domain's entries in **DNS**, the address book of the internet. They tell the world where its website is and where its email goes. Virtualmin makes the usual ones for you.
+* Record name | The name that is asked for, such as `www.example.com`.
+* Type | What sort of answer it is: **A** for an address, **AAAA** for a newer IPv6 address, **MX** for email, **CNAME** for "the same as", **TXT** for proofs and rules.
+* Value | The answer itself.
+* Create Record of Type | Choose a type, and press the button to add one.
+* Manually Edit Records | All of them as text, for people who know the format.
+* Reset Records | Makes the standard records again. Your own additions can be lost.
+% Prove to another service that the domain is yours
+- The service gives you a text, such as `google-site-verification=…`.
+- Choose **TXT** and create a record with the name it says, or the domain itself.
+- Paste the text as the value, and save.
+- Wait some minutes, then press the check button at the service.
+> edit_record.cgi,save_record.cgi | One entry in the domain's address book. What you fill in depends on the type.
+* Record name | Only the part before the domain, such as `shop` for `shop.example.com`. Choose **Same as domain** for the domain itself.
+* Cache time | How long others may remember the answer. **Domain default** is fine. A short time helps just before a move.
+* Address, for A and AAAA | The number of a server, such as `203.0.113.10`.
+* Mail server and priority, for MX | The **name** of a mail server, never a number. The lowest priority is tried first.
+* Value, for TXT | The text exactly as the other service gave it, without extra spaces.
+* Record comment | A note why it is there. Write one: you will be glad of it later.
+~ Certificates, email and websites all depend on these entries. After a change, test each of them.
+> manual_records.cgi | All DNS records of this domain as one text, in the format of the BIND name server. It is for people who know that format. The normal list is easier and safer.
+* Validate new records? | Keep it on. Mistakes are then found before they are saved.
+! One missing dot at the end of a name can stop the website or the email of the whole domain. Copy the text to a safe place before you change it.
+~ To change a single record, go back to **DNS Records**.
+> view_records.cgi | The records that this domain should have, for a domain whose DNS is kept somewhere else. Nothing here is active by itself.
+% Use these records
+- Sign in where the domain's DNS is kept, such as your registrar or Cloudflare.
+- Make each record there with the same name, type and value.
+- Wait until it is seen everywhere, then test the website and the email.
+~ When the address, the certificate or the DKIM key of the domain changes, look here again and change the copy.
+> edit_phpmode.cgi,save_phpmode.cgi | How PHP works for this domain. PHP is the language of WordPress and most other web apps.
+* PHP script execution mode | **FPM** is right for nearly every site. **Disabled** shows PHP files as plain text, so use it only for sites without PHP.
+* PHP service maximum sub-processes | How many visitors PHP can serve at the same moment. More is faster under load but needs more memory.
+* PHP-FPM process manager mode | Whether PHP keeps programs waiting or starts them when they are needed. **ondemand** saves memory on small sites, **dynamic** is good for busy ones.
+* Maximum PHP script run time | The longest a page may take before it is stopped. Raise it for large imports.
+* PHP error log file | Where errors are written. Look there when a page is blank.
+* PHP scripts can send email? | **No** stops the website from sending mail, for example after it was broken into.
+* PHP version | The version for the whole site. A different one for a single folder is only possible in the **CGI** and **FCGId** modes, and not with **FPM**.
+% Change the PHP version
+- Look in the app's documentation which versions it works with.
+- Make a [backup](/virtual-server/backup_form.cgi).
+- Choose the version, save, and open the website.
+- If it fails, change back to the old version, and update the app first.
+~ To install more PHP versions, use the server's software packages. They appear here by themselves.
+~ Limits such as upload size are in [PHP Configuration](/phpini/).
+> edit_website.cgi,save_website.cgi | Details of how the website is served. The normal choices are right for most sites.
+* Website documents sub-directory | The folder that holds the pages, normally `public_html`. Some apps want `public_html/public`.
+* Redirect all requests to SSL site? | **Yes** sends every visitor to `https`. Get a certificate first.
+* Redirect to canonical domain | Sends everybody to one form of the name, with or without `www`.
+* Website matches all sub-domains? | **Yes** shows this site for any name in front of the domain.
+* Default website for IP address? | **Yes** shows this site to people who type only the number of the server.
+* Allow use of server-side includes? | For old sites with pages that end in `.shtml`. Otherwise **No**.
+* CGI script execution mode | For old programs in `cgi-bin`. Otherwise disabled.
+* Enable HTTP2 protocol support? | Makes sites with many pictures faster. It needs https.
+~ Single addresses are sent elsewhere with **Website Redirects**. PHP has its own page, **PHP Options**.
+? The site shows another domain's pages | The domain's name points to the server, but this website is missing or disabled. Look at its features in **Edit Virtual Server**.
+> list_redirects.cgi | Addresses on this website that send visitors somewhere else. Each line says from where and to where.
+* URL path | The part after the domain. `/` is the whole site.
+* Destination | Where visitors end up.
+* Protocols | Whether it is for `http`, `https` or both.
+~ To send everybody to `https`, the switch in **Website Options** is simpler.
+> edit_redirect.cgi,save_redirect.cgi | Sends visitors from one address on this website to another. Use it when a page moves, so that old links still work.
+* Redirect from | The part after the domain, such as `/old-page`.
+* Redirect to | A path on this site, such as `/new-page`, or a full address with `https://`.
+* HTTP redirect type | **Permanent (301)** when it will stay so: search engines learn the new address. **Temporary (302)** while you try it out.
+* Sub-path handling | **Keep sub-paths** sends `/old/a` to `/new/a`. **Ignore sub-paths** sends everything to one page. **Only redirect exact source path** leaves pages below it alone.
+* Query string handling | What happens to the part after a question mark. Keep it if you are not sure.
+* Enable redirect for | `http`, `https` or both.
+* Hostname filter | Only for one of the site's names, such as `www`. Leave it at **Any hostname** otherwise.
+! When you redirect `/`, the whole site, to another page of the same site, choose **Only redirect exact source path**. Otherwise it goes round in circles.
+! Browsers remember a permanent redirect for a long time. Test with a temporary one first.
+? The browser says that there are too many redirects | Two rules point at each other. Look in the list, in **Website Options**, and in the web app's own settings.
+> list_balancers.cgi | Paths of this website that are answered by another program, such as an app that runs on its own port. Visitors do not notice.
+* URL path | The part of the site that is passed on.
+* Destination | The program that answers.
+* Used by | The web app that made the entry. Leave those alone.
+> edit_balancer.cgi,save_balancer.cgi | Passes a part of this website on to another program. You need it for apps that run as their own server, such as those made with Node.js or Python.
+* Local URL path | `/` for the whole site, or a part such as `/app/`.
+* Destination URLs | Where the program listens, such as `http://localhost:3000`. With several, the visitors are shared among them.
+* Don't proxy for this path and serve locally instead | An exception: this part comes from the normal files again.
+* Proxy WebSockets | **Yes** if the app shows live changes, such as a chat.
+~ The program must be running. Start it as a service in [Bootup and Shutdown](/init/), so that it also starts after a restart.
+? The page says 503 or Bad Gateway | The program is not running, or it listens on another port than you typed.
+> list_aliases.cgi | Email addresses without a mailbox of their own. Each passes its mail on to one or more people, or answers by itself.
+* Name | The part before the @. **All users** is every address that does not exist otherwise.
+* Alias destinations | Where the mail goes.
+* Show special aliases | Also shows those that Virtualmin made for itself.
+~ A person's own mailbox is in **Edit Users**. More addresses for the same mailbox can be set there too.
+> edit_alias.cgi,save_alias.cgi | One address that passes its mail on, such as `info@example.com` to a person.
+* Name | The part before the @, such as `info`. **All users** catches every address that does not exist. It brings a lot of spam and more work for the server, so make single addresses instead if you can.
+* Description | Why it is there.
+* Alias destinations | An address here or elsewhere. Add several to send a copy to each.
+* Basic mode | A few simple choices: pass on, deliver, or answer automatically. **Advanced mode** shows all kinds of destinations.
+% Give info@ to two people
+- Type `info` as the name.
+- Type the address of the first person, and of the second on the next line.
+- Press **Create**, and send a test message.
+~ Mail that is passed on to a service such as Gmail can be refused as spam. A mailbox here, read with a mail program, is more reliable.
+> edit_afile.cgi | A list of addresses in a file. Mail to the alias goes to everybody in it.
+* The text | One email address on each line.
+~ For a real mailing list, where people can join and leave by themselves, use the Mailman plugin, if it is installed.
+> edit_ffile.cgi | Rules that send mail to different people, depending on what is in it. The rules are read from the top, and the first one that fits is used.
+* If the field | Choose the part of the message to look at, such as **Subject** or **From**, whether it should match, and the words to look for.
+* then forward to | Where a message that fits should go.
+* Otherwise forward to | Where all other mail goes. Always fill it in, or mail can get lost.
+! Do not send mail back to the address that this rule belongs to. It would go round in circles.
+> edit_rfile.cgi | The text that is sent back automatically, for example while somebody is on holiday.
+* The text | Your answer. `$SUBJECT` and `$FROM` are replaced with those of the message that came in. A first line such as `Subject: On holiday` sets the title.
+* Track replies to prevent mail loops? | Keep **Yes**, so that two machines do not answer each other for ever.
+* Minimum interval between replies | How long the same sender has to wait for another answer. One day is `86400` seconds.
+% Write a holiday message
+- Say until when you are away, and whom to ask in the meantime.
+- Save it, and send yourself a message from another address.
+- Take the automatic answer away on your return, on the page of the person or alias.
+> edit_mail.cgi,save_mail.cgi | Settings for all email of this domain.
+* BCC outgoing email to | Keeps a hidden copy of everything that is sent, for example for an archive. Tell people that you do so: in many countries you must.
+* BCC incoming email to | The same for everything that arrives.
+* Mail aliases mode | For an alias domain: whether it has copies of the addresses, or passes everything to the main domain.
+* Send outgoing email for domain from IP | Keep the system's address unless the domain has its own.
+* Cloud mail filtering provider | A service that checks mail before it reaches you. It gives you the details to fill in.
+* Cloud mail delivery provider | A service that sends your mail for you, when mail from your own server is often refused.
+* Enable MTA-STS for this domain? | **Yes** asks other servers to send mail to you only over a safe connection. It needs a valid certificate.
+~ People and their mailboxes are in **Edit Users**, and signing is in [DomainKeys Identified Mail](/virtual-server/dkim.cgi).
+> edit_spam.cgi,save_spam.cgi | What happens to spam and infected mail in this domain. The checks themselves are set for the whole server.
+* Destination for spam emails | A spam folder in each mailbox is the best choice. People can look there for a message that they miss.
+* Destination for virus emails | Throwing them away is right: nobody needs them.
+* Delete spam if score is above | Every message gets points for looking like spam. `10` or higher is almost certainly spam and can go at once.
+* Always allow mail from users in domain? | **Yes** never treats colleagues as spam.
+* Automatically delete spam? | Empties old messages from the spam folder. `30` days is usual. It saves disk space.
+* Automatically delete trash? | The same for the trash folder.
+* Create spamtrap and hamtrap email aliases? | **Yes** makes two addresses that teach the filter. Forward missed spam to `spamtrap@`, and good mail that was caught to `hamtrap@`.
+~ Which programs do the checking is chosen in [Spam and Virus Scanning](/virtual-server/edit_newsv.cgi).
+~ The domain needs the spam and virus features, in **Edit Virtual Server**.
+> usage.cgi | Shows what fills the disk space of this domain. The tabs show it by folder, by person, by sub-server and by database.
+* Total disk quota | The most this domain may use.
+* Disk quota used | What it uses now.
+* Size of databases | Often stored elsewhere on the disk, so they may not be part of the quota.
+* Home directory | The largest folders. Look at `logs`, `backup` folders and old copies of the site first.
+* By user | The people with the largest mailboxes.
+% Free some space
+- Find the largest item in the tabs.
+- Look at what is in it with the [File Manager](/filemin/), and delete what is not needed.
+- For mail, ask people to empty their spam and trash.
+~ The limit is changed in **Edit Virtual Server**, under **Quotas and limits**.
+~ If the used figure cannot be right, run [Check Disk Quotas](/virtual-server/edit_newquotacheck.cgi).
+> bwgraph.cgi | How much data the domains sent and received, as bars. It includes websites, email and FTP, as far as they are counted.
+* Display mode | By domain, by day or by month.
+* Limit | The most a domain may use in the period. **Unlimited** if none is set.
+~ It is empty until [Bandwidth Monitoring](/virtual-server/edit_newbw.cgi) is on and has run for a while.
+? A domain suddenly uses far more | Look at its **AWStats** report or its log for one visitor or one large file. Other sites may be showing your pictures.
+> bwreset_form.cgi | Counts the traffic again from the log files. Use it only when the figures in the graph are wrong or have gaps.
+* Date to re-compute from | From when on to count again. Choose a day for which the log files still exist.
+* Features to re-compute for | Websites, email and FTP. Leave all of them on unless only one is wrong.
+* Servers to re-compute for | All domains, or only those you select.
+! For days whose logs are gone, the figures are lost and cannot be made again. Look first how old the oldest log file is.
+~ Counting is turned on in [Bandwidth Monitoring](/virtual-server/edit_newbw.cgi), and shown in the [graph](/virtual-server/bwgraph.cgi).
+> delete_domain.cgi | Deletes a domain with everything in it: website, databases, mailboxes, people and settings. The page lists what will go, so read it to the end.
+* Preserve features hosted remotely | Keeps the parts that are on other servers.
+% Delete a domain safely
+- Make a [backup](/virtual-server/backup_form.cgi), and copy it to another machine.
+- Disable the domain first and wait a week or two, in case somebody still needs it.
+- Then delete it, and check the name at the top before you confirm.
+~ Its sub-servers and aliases are deleted with it.
+> disable_domain.cgi | Switches a domain off without deleting anything. Visitors see a short notice, and its people cannot sign in.
+* Reason for disabling | A note for yourself, such as "bill not paid since May".
+* Also disable sub-servers? | **Yes** also switches off the domains that belong to it.
+* Schedule Disable | Does it by itself after a number of days.
+~ What exactly is switched off is chosen in the module's [settings](/config.cgi?virtual-server).
+~ **Enable Virtual Server**, in the same menu, brings everything back.
+> enable_domain.cgi | Switches a disabled domain on again. Its website, email and sign-ins come back as they were.
+* Also enable sub-servers? | **Yes** also switches on the domains that belong to it.
+~ If it was switched off because of too much traffic, raise its limit first in **Edit Virtual Server**.
+> edit_api_access.cgi | An account for another **program**, such as a billing system, that should give Virtualmin commands. People do not use it.
+* Username, API password | What the program signs in with. Use it for this program only.
+* Client IP addresses | From where it may connect. Fill in the program's own address, so that a stolen password is of no use elsewhere.
+* Virtual server commands | Allow only those the program needs.
+* Server-wide commands | These can affect everything here, and some give full control. Leave them out if you can.
+* Assigned virtual servers | The domains it may manage. With none chosen it can reach none.
+> edit_newplan.cgi | Account plans are ready-made sets of limits: disk space, traffic, mailboxes and more. Give a domain a plan, and you need not fill in the numbers each time.
+* Set Default Plan | The plan that new domains get if you do not choose another.
+~ A plan holds **limits**. How a domain is **built**, such as its PHP and DNS, is in a [server template](/virtual-server/edit_newtmpl.cgi).
+> edit_plan.cgi | One plan, such as "Small" or "Shop", with the limits for every domain that has it.
+* Plan name | A name that tells you what it is for.
+* Quota for entire server | The most disk space for a whole domain.
+* Quota for server administrator user | The most for the owner's own files. Make it the same or less.
+* Maximum bandwidth | The most traffic in a period. It needs [Bandwidth Monitoring](/virtual-server/edit_newbw.cgi).
+* Default available features | What domains with this plan can have. **Automatic** follows the features they begin with.
+* Default editing capabilities | What the owners may change.
+* Save | Changes the plan for new domains only.
+* Save and Apply | Also changes every domain that has the plan now.
+! **Save and Apply** replaces limits that you changed by hand for single domains.
+> edit_newbw.cgi | Counts how much traffic each domain causes, and can warn you or switch a domain off when it is too much. You need it if your provider charges for traffic.
+* Bandwidth monitoring active? | **Yes** starts the counting. The first figures come after some hours.
+* Accounting period | The time a limit is for. **Monthly** is what most providers use.
+* Number of days to keep bandwidth data | How far back the graph goes.
+* Send email to server owners when over limit? | **Yes** tells the owners themselves.
+* Send warning email? | Tells them before the limit is reached, for example at 80 %.
+* Disable servers that exceed limit? | **Yes** takes the website and email offline. Prefer a warning.
+* Include outgoing email in bandwidth usage? | Also counts mail that is sent.
+~ The limit is set for each domain in **Edit Virtual Server**, or in an [account plan](/virtual-server/edit_newplan.cgi).
+~ The result is shown in the [bandwidth graph](/virtual-server/bwgraph.cgi).
+> edit_newmysqls.cgi | The database servers that Virtualmin may use. Nearly everybody has just one, on this machine, and needs to change nothing.
+* Remote host | The name of another machine that runs MySQL or PostgreSQL.
+* Connect to TCP port | `3306` for MySQL and `5432` for PostgreSQL are normal.
+* Login with username, Login with password | An administrator of that database server.
+* Connect using SSL? | **Yes** if the connection leaves your own network.
+* Make Selected Default | New domains get their databases there.
+~ Domains that exist keep their databases where they are.
+> edit_newfeatures.cgi | The parts that domains on this server can have, such as websites, email, DNS and databases. Untick what nobody uses: every page becomes simpler.
+* The first tick box | Whether the feature can be used at all.
+* Default? | Whether new domains get it without your choosing it.
+* Domains | How many use it now. A feature in use cannot simply be turned off.
+* Configure | Opens the module behind it.
+~ What one domain really has is chosen in its **Edit Virtual Server** page.
+? It says that something is missing | The program for that feature is not installed. Install it, then run [Re-Check Configuration](/virtual-server/check.cgi).
+> check.cgi | Checks whether this server has everything Virtualmin needs, one line for each part. It changes nothing in your domains.
+% Read the result
+- Go through the lines from the top. Most say that a part is installed and works.
+- If it stops with a problem, the last line says what and often where to put it right.
+- Put it right, and run the check again until it says that the system is ready.
+~ Run it after you install or remove server programs, or change [features](/virtual-server/edit_newfeatures.cgi).
+> edit_newtmpl.cgi | Server templates are the rules for **building** new domains: which PHP, which DNS records, which first page. The default template is enough for most servers.
+* Default Settings | What every new domain gets, and what other templates start from.
+* Settings For Sub-Servers | The same for domains that belong to another one.
+* Set Default Top-Level Template | The template that is chosen when you do not choose.
+~ Limits such as disk space are not here but in [account plans](/virtual-server/edit_newplan.cgi).
+> edit_tmpl.cgi | One template. It has many parts, and you choose one with the menu **Edit template section** at the top. Save each part before you go to the next.
+* Template name | A name that says what it is for, such as "WordPress sites".
+* For use by | Which kinds of domains can choose it.
+* From default settings | The part follows the default template. Leave it so for whatever need not differ.
+! A template counts for domains made **from now on**. Domains that exist do not change.
+> edit_tmpl.cgi?editmode=mail | What new domains get for email.
+& Server template: mail for domain
+* Email message to send upon server creation | The welcome message to a new owner, with their sign-in.
+* Mail aliases for new domains | Addresses that every new domain should have, such as `postmaster` and `abuse`.
+* Default quota for mail users | The space each new mailbox gets.
+* Format for usernames that include domain | How sign-in names are made when the short name is taken, such as `anna@example.com` or `anna.example`. Choose it once and keep to it.
+* Enable MTA-STS for new domains? | Asks other servers to deliver only over a safe connection.
+~ It is only for new domains. For an existing one, use **Email Settings** and **Edit Users**.
+> edit_tmpl.cgi?editmode=dns | Which DNS records new domains get.
+& Server template: DNS domain
+* BIND DNS records for new domains | Your own extra records. Leave it empty to get the usual ones only.
+* Default TTL for DNS records | How long others may remember an answer.
+* Create new DNS zones on | This server, or a provider that you set up under [Cloud DNS Providers](/virtual-server/dnsclouds.cgi).
+* Primary DNS server hostname | The full name of this server, as the world knows it.
+* Additional manually configured nameservers | The names of your second name servers.
+* Add SPF DNS record? | **Yes**. It says who may send mail for the domain.
+* Add DMARC DNS record? | **Yes**, and begin with the policy **Take no action**.
+* Create DNSSEC key and sign new domains | Leave it off unless you will give every key to the registrar.
+> edit_tmpl.cgi?editmode=php | Which PHP new websites get.
+& Server template: PHP options
+* Default PHP execution mode | **FPM** is right for nearly everybody.
+* Default PHP version | The newest that your web apps support.
+* Default PHP service maximum sub-processes | How many visitors PHP serves at once, for each site. Many sites with a high number can use up the memory.
+* PHP configuration variables | Settings for every new site, such as a larger `upload_max_filesize`.
+~ An existing website is changed in its own **PHP Options**.
+> edit_tmpl.cgi?editmode=web | How the websites of new domains are set up in Apache.
+& Server template: website for domain
+* Directives and settings for new Apache websites | Lines for people who know Apache. A mistake here breaks every new website.
+* Website default HTML page | The first page of a new site.
+* Disabled website HTML | What visitors see when a domain is switched off.
+* Redirects for new websites | Rules that every new site gets.
+* Enable HTTP2 protocol for new websites? | Faster pages over https.
+> edit_tmpl.cgi?editmode=ssl | How new domains get their certificate for https.
+& Server template: SSL website for domain
+* Request SSL certificate from provider at domain creation time? | **Yes** asks for a free one straight away. It only works if the name points here already.
+* Exclude unverifiable domain names? | **Yes** leaves out names that do not work yet, so that the others succeed.
+* Configure Webmin to use same SSL cert? | Uses the certificate for this panel too.
+* Create TLSA DNS records for SSL certificates? | Only useful together with DNSSEC.
+> edit_tmpl.cgi?editmode=mysql | How databases of new domains are made.
+& Server template: databases for domain
+* Default database name | Normally made from the domain's name.
+* Prefix for additional databases | Keeps the names of different owners apart.
+* Create initial database? | **Yes** if most of your sites are web apps.
+* Database password for new domains | The same as the owner's, or a random one, which is safer.
+* Default MySQL character set | `utf8mb4` is right for all languages and signs.
+> edit_tmpl.cgi?editmode=unix | The owner that is made on the system for each new domain, and how disk space is limited.
+& Server template: administration user
+* Disk quotas type | How strictly the space is limited. With a **hard** limit, nothing more can be saved once it is reached. A **soft** limit can be passed for some days, the **grace** time. After that it counts like a hard one.
+* Initial Unix shell | What the owner may do. Leave out a full command line for customers.
+* Chroot jail new domain Unix users? | **Yes** locks owners into their own folder when they use a command line.
+* Store clear text passwords? | **No** is safer: only a scrambled form is kept.
+* Hashed password types to store | The forms that other programs need, such as databases.
+~ How **much** space a domain gets is in its [account plan](/virtual-server/edit_newplan.cgi).
+> edit_tmpl.cgi?editmode=dir | The first files that a new domain finds in its folder.
+& Server template: home directory
+* Skeleton directory for files | A folder on this server whose content is copied into each new domain.
+* Substitute variables in contents? | **Yes** fills in the domain's name and similar where the files say so.
+* Directories to exclude from backups | Folders that new domains leave out of their backups, such as caches.
+> edit_tmpl.cgi?editmode=spam | What new domains do with spam.
+& Server template: spam filtering
+* Automatically delete old spam? | After how many days the spam folders are emptied.
+* Automatically delete old trash? | The same for the trash.
+* Create spamtrap and hamtrap aliases? | Two addresses that people can forward mail to, to teach the filter.
+~ Existing domains are changed in **Spam and Virus Delivery**.
+> edit_tmpl.cgi?editmode=newuser | The welcome message that a new mailbox receives.
+& Server template: new mailbox email
+* Email message to send on mailbox creation | Your text. Words with a dollar sign are filled in, such as the username. Say how to set up a mail program.
+! Do not put the password in the message.
+> edit_newlinks.cgi | Your own links in the menu of each domain, for example to a customer's record or to a statistics page.
+* Link title | The words in the menu.
+* Destination URL | The address it opens. It can hold the name of the domain that is open.
+* Window | Whether it opens here or in a new window.
+* Visible to | Who sees it: you, resellers or owners.
+* Category | The group in the menu. Make the groups in the form at the end of the page.
+~ Click a link in the list to change it.
+> edit_link.cgi | One link of your own in the menu of the domains.
+* Link title | The words in the menu, short and clear.
+* Destination URL | A full address with `https://`. The words with a dollar sign that are explained on the page are filled in for each domain, so that `https://crm.example.com/?name=$DOM` opens the right record.
+* Open in window | **New** keeps the panel open behind it.
+* Menu category | The group it stands in.
+* Link is visible to | Tick everybody who should see it.
+* Virtual servers with feature | Shows it only for domains that have, for example, a website.
+~ The link opens as the person who clicks it. It gives nobody any new rights.
+> edit_newmxs.cgi | Other mail servers that take in your mail while this one cannot be reached, and pass it on later. Most small servers do without: senders try again by themselves for several days.
+* The list of servers | Tick those that should help. Each needs Virtualmin or Webmin too.
+* Hostname for MX record | The name under which the world finds that server.
+* Save for future use in all new domains | Only domains that you make from now on.
+* Save and apply now to all existing domains | Changes the DNS of every domain as well.
+! A second server must filter spam as strictly as the first, because spammers try it first.
+~ Servers appear here after you add them in [Webmin Servers Index](/servers/) with a sign-in.
+> edit_newnotify.cgi | Sends one message to the owners of domains, for example to announce maintenance.
+* Virtual servers to email | All of them, or only those you select.
+* Also email extra administrators in selected domains? | Also tells those who help the owners.
+* Also email users in selected domains? | Also tells everybody with a mailbox. That can be a great many people.
+* Only email each domain owner once | Keep it on. Owners with several domains then get one message and not several.
+* Email subject | Say what and when, such as "Maintenance on Sunday at 22:00".
+* Email sender's address | An address that you read.
+* Body of email message | The text. Words with a dollar sign are filled in for each domain.
+! Check whom you chose before you send. A message cannot be called back.
+> edit_newretention.cgi | Deletes old mail from mailboxes by itself, to save space or because a rule says how long mail may be kept. It works on **all** folders, and not only on spam.
+* Delete messages from user mailboxes? | **Don't delete messages** is off. **Yes, if older than** goes by the age of the mail, and **Yes, if larger than** by the size of the mailbox.
+* Cleanup mailboxes in domains | All domains, only the selected, or all except the selected.
+* Cleanup messages in | Every folder, or **Only the Inbox**.
+! This deletes real mail for good, also mail that people wanted to keep. Tell everybody before you turn it on.
+~ To delete only old **spam**, use the domain's **Spam and Virus Delivery** page. That is what most people want.
+~ To limit the space of a mailbox without deleting, set the person's quota in **Edit Users**.
+> edit_newscripts.cgi | Which web apps the owners of domains can install, and how the installers are kept up to date. The tabs are different jobs.
+* Add Web App | An installer from somebody else than Virtualmin. Use only sources that you trust: it runs with full rights.
+* Disable Web Apps | Take away what nobody should install.
+* Upgrade Web Apps | Updates one app on all domains at once.
+* Upgrade Notification | Who gets a message when an app is out of date. Turn it on: old apps are how sites are broken into.
+* Installer Updates | Lets Virtualmin fetch new installers by itself.
+* Web App Summary | Which domain has which app, and which version.
+~ The apps of one domain are under **Manage Web Apps** in its menu.
+> edit_newfields.cgi | Extra details to keep about each domain, such as a customer number or a phone number. They appear when you create or edit a domain.
+* Field name | A short name for the system, in small letters without spaces, such as `customer`.
+* Label | What people see, such as "Customer number".
+* Type | Text, a choice, a yes or no, and so on.
+* Visible to | Whether owners see it, and whether they can change it.
+~ The value can be used in message texts and [templates](/virtual-server/edit_newtmpl.cgi).
+> edit_newshells.cgi | The kinds of access that people can be given. They are the choices under **Login permissions** when you edit a person.
+* Shell path | The program that starts when the person signs in.
+* Menu label | What you see in the lists.
+* Domain owner, Mailbox user, Reseller account | Who can be given it.
+* Default for checked roles | Which one is chosen when you do not choose.
+* Use the default shell list | Goes back to the usual ones.
+! Do not give mailbox users a full command line. They do not need it, and a stolen password then does far more harm.
+> edit_newglobal.cgi | Words that stand for a value, for use in templates and messages. Change the value once here, and it is right everywhere.
+* Variable name | A name in capitals, such as `SUPPORT_EMAIL`.
+* Variable value | What it stands for, such as `help@example.com`.
+% Use one
+- Fill in the empty line at the end, and save.
+- Write `$SUPPORT_EMAIL` in the text of a [template](/virtual-server/edit_newtmpl.cgi) or welcome message.
+> edit_newips.cgi,save_newips.cgi | Changes the address of many domains together, after this server got a new one, for example from a new provider.
+* Address type to change | **Real address** is the one the server itself has. **External address used in DNS records** is for a server behind a router.
+* IPv4 address of servers to update | The old address. Only domains that use it are changed.
+* New IPv4 address | The new one. It must already work on this server.
+* Servers to update | All of them, or first one to try it out.
+~ The address of the machine itself is changed in [Network Configuration](/net/). Do that first.
+! Where a domain's DNS is kept elsewhere, change its **A** record there yourself.
+> dnsclouds.cgi | Services that can keep the DNS records of your domains in place of this server, such as Cloudflare or Route 53. They are fast and go on working when this server does not.
+* Current state | Whether you have filled in the sign-in yet. Click a name to do so.
+* Used by | How many domains keep their records there.
+> edit_dnscloud.cgi | The sign-in for one DNS service, so that Virtualmin can write records there.
+* The key or token | Make it on the website of the service, and only with the right to edit DNS.
+* Allow use of provider by | Whether owners and resellers can choose it too.
+~ Afterwards choose it for new domains in the DNS part of the [server template](/virtual-server/edit_newtmpl.cgi), or for one domain in its **DNS Options**.
+! At your registrar, change the domain's name servers to those of the service. Until then nobody looks there.
+> edit_newdynip.cgi | For a server at home or in an office, whose address changes from time to time. It tells a service the new address, so that names still work. A rented server does not need it.
+* Dynamic DNS service | The service where you have an account.
+* Full hostname to update | The name you got there, such as `myserver.example.net`.
+* Source of IP address | **Address visible from the Internet** is right behind a router.
+* Login for service, Password for service | Your account there.
+* Update virtual servers on IP change? | **Yes** also corrects the DNS records of your domains here.
+> edit_newsharedips.cgi | The addresses that several domains can use together. One is enough for most servers, since a web server can tell the domains apart by name.
+* Default shared IPv4 address | What new domains get.
+* Shared IPv4 addresses for any servers | More addresses that you can choose from, one on each line. They must already be active.
+* Allocate a new shared IPv4 address | Activates another one from the range in the server template.
+~ Which one a domain uses is changed in its **Change IP Address** page.
+> dkim.cgi,enable_dkim.cgi | Puts a signature on every message that leaves this server, so that others can see that it is genuine and unchanged. The matching key is published in each domain's DNS. Without it, much of your mail ends up in spam folders.
+* Signing of outgoing mail enabled? | **Yes** turns it on.
+* Selector for DKIM record name | A short name for the key, such as the year. Any will do.
+* Reject incoming email with invalid DKIM signature? | **No** is safer. Good mail can have a broken signature.
+* Size of new DKIM key | `2048` is right.
+* Force generation of new private key? | **No**, unless the old one was stolen.
+* Domains to sign for by default | **Only those with DNS and email enabled** is right for most.
+% Turn it on
+- Install the program if the page offers it.
+- Choose **Yes**, keep the rest, and save.
+- For a domain with its DNS elsewhere, copy the record from this page to that service.
+- Send a message to an address at Gmail, choose **Show original** there, and look for **DKIM: PASS**.
+~ DKIM works together with **SPF** and **DMARC**, which are in each domain's **DNS Options**.
+> edit_domdkim.cgi,save_domdkim.cgi | The key that signs this one domain's email. Normally it uses the server's key, and you need to change nothing.
+* DKIM private key in PEM format | **Use global default key** is right for nearly everybody. Use a key of its own only if you bring one from another server.
+* DKIM DNS records | What has to be in DNS. If the domain's DNS is elsewhere, copy it there.
+! Never show the private key to anybody.
+~ Signing is turned on for the whole server in [DomainKeys Identified Mail](/virtual-server/dkim.cgi).
+> postgrey.cgi,enable_postgrey.cgi,disable_postgrey.cgi | **Greylisting** sends away the first message from an unknown server with "try again later". Real mail servers do so after some minutes. Most spam programs never do, so their mail does not arrive.
+* The button | Turns it on or off, or installs the program first.
+* The lists | Senders and recipients for whom it is not used. Add those whose mail must arrive at once.
+~ It works before the [spam filter](/virtual-server/edit_newsv.cgi), and takes work off it.
+? Codes and confirmations arrive late | That is the price: the first message from a new sender waits for some minutes. Add important senders to the list, or turn it off.
+> edit_postgrey.cgi | One exception: a sender or a recipient for whom greylisting is not used, so that their mail arrives at once.
+& Greylisting: one exception
+* The name | A mail server, such as `mail.example.com`, or for recipients an email address.
+* Regular expression match | Only for people who know such patterns. Otherwise leave it off.
+* Additional comments | Why it is there.
+> ratelimit.cgi,save_ratelimit.cgi | Limits how many messages may be sent in a certain time. If a password is stolen or a website is broken into, a spammer can then not send thousands, and your server is not blocked by others.
+* Global message limit | For everything together. Leave plenty of room.
+* Limit for domain | For each domain, such as `200` in one hour.
+* Per sender domain overrides | Another limit for a domain that sends more, such as one with a newsletter.
+~ Mail that goes over the limit is refused, and the sender sees an error. Look in the [mail queue](/postfix/mailq.cgi) if many messages are waiting.
+> edit_newsv.cgi,enable_clamd.cgi,disable_clamd.cgi,enable_spamd.cgi,disable_spamd.cgi | Which programs look for spam and viruses in the mail of all domains.
+* SpamAssassin client program | **spamc** uses a program that is always running. It is quick, but can take up to 1 GB of memory. **spamassassin** starts again for each message.
+* Maximum message size to process | Large messages are hardly ever spam. The default is fine.
+* Virus scanning program | **clamd** is quick but needs about 2 GB of memory all the time. **clamscan** needs it only while it works, but it is slow and can hold up mail for minutes. On a small server, do without.
+* Allow mailbox users to create mail filters? | **Yes** lets people sort their own mail.
+~ What happens to the mail that is found is chosen for each domain in **Spam and Virus Delivery**.
+? The server became slow | The virus scanner is the usual reason. Use the button to stop it, and see whether that helps.
+> edit_newautoconfig.cgi,save_newautoconfig.cgi | Lets mail programs such as Thunderbird and Outlook find their settings by themselves. People then type only their address and password.
+* The switch | **Yes** turns it on for all domains, and adds a DNS record and a small page to each.
+! For domains with their DNS elsewhere, add the `autoconfig` and `autodiscover` records there yourself.
+~ The settings themselves can be read under **Show Email Client Settings** in **Edit Users**.
+> edit_newchroot.cgi,save_newchroot.cgi | Keeps people who use FTP inside a folder. Without it they can look around the whole disk, even though they can change only what is theirs.
+* Active? | Tick a line to use it.
+* Apply to server and sub-servers | **All virtual servers** is the usual choice.
+* Restrict to directory | **Users' home directories** is right for most.
+% Lock everybody in
+- Tick the first line, choose **All virtual servers** and **Users' home directories**, and save.
+- Sign in with FTP as a test, and see that you cannot go above the home folder.
+~ It is for FTP only. For people with a command line, look at **Jailkit** in the domain's **Server Owner Limits**.
+> edit_newvalidate.cgi | Compares what Virtualmin knows about each domain with what is really on the server, and tells you what does not agree. A good first step when a domain does not work.
+* Validate Now | Looks and reports. It changes nothing.
+* Scheduled Validation | Does the same at a set time and sends you the result.
+* Fix Permissions | Gives files back to their rightful owner, after somebody copied files as `root`. It is safe.
+* Reset Features | Makes a part of a domain again from the beginning. Your own changes to it are lost, so use it last.
+* Servers to check | One domain when you are looking for a fault, or all.
+* Features to check | Keep all of them.
+% Find out what is wrong with a domain
+- Under **Validate Now**, select the domain and start.
+- Read the lines with an error. They name the part, such as DNS or the website.
+- Put it right in that part of the domain, and check again.
+~ Whether the server as a whole is complete is checked by [Re-Check Configuration](/virtual-server/check.cgi).
+> validate.cgi | The result of the check, one domain after another. Domains without a problem say so in one line.
+& Validation results
+~ An error about DNS or the certificate often only means that the name does not point to this server.
+~ Go back to [Validate Virtual Servers](/virtual-server/edit_newvalidate.cgi) to check again, or to mend file owners.
+> reset_features.cgi | Makes the chosen parts of a domain again from the beginning. It can put right what cannot be mended by hand.
+! What you changed in those parts yourself is lost. Heed a warning about lost data, and make a backup of the domain first.
+> import_form.cgi | Takes a website that is already on this server, but was set up by hand, into Virtualmin. The files are not moved.
+* Domain name | The name of the existing site.
+* Unix user who owns the domain | The user whose files they are.
+* Administration user's password | The present password. Virtualmin needs it for databases and changes later.
+* Home directory | Where the site is now.
+* Find users by | How to recognise the people who belong to the domain.
+~ For a backup of another panel, use [Migrate Virtual Server](/virtual-server/migrate_form.cgi). For one of Virtualmin itself, use [Restore Virtual Servers](/virtual-server/restore_form.cgi).
+> migrate_form.cgi,migrate.cgi | Makes a domain here from a backup of another panel, such as cPanel, Plesk or DirectAdmin.
+* Source backup file | Where the backup is. Files that were uploaded to this server are the most reliable for large ones.
+* Backup file type | The panel that it comes from.
+* Username for domain | **Work out from backup, if possible** is right in most cases.
+* Password for administrator | A new password, if the backup has none.
+* Template for new server, Plan for new server | How it is built and what it may use here.
+% Bring a site over
+- Make a full backup of the account in the old panel, and copy it to this server.
+- Fill in the form and press **Migrate Now**.
+- Test the website and one mailbox before you point the domain here.
+- Leave the old server running for some days.
+> backup_form.cgi,backup_sched.cgi | Saves domains with their files, email, databases and settings, now or on a schedule. With such a backup a domain can be brought back, here or on another server.
+* Servers to backup | **All virtual servers** also includes the ones you make later. That is best for a schedule.
+* Features to backup | Keep **Backup all features**.
+* Virtualmin settings to also backup | Tick all of them in at least one backup. They hold your templates and plans.
+* Backup destinations | Where to. A folder on this server is quick, but is lost with the disk. Add a second one: another server, or a cloud service.
+* Delete old backups | **Yes, after** a number of days, such as `14`. Without it the disk fills up. It needs the date in the name.
+* Backup format | **One file per server** makes it easy to bring back a single domain.
+* Do strftime-style time substitutions | Tick it, and use a name such as `/backup/%Y-%m-%d`. Each day then has its own folder, and yesterday's is not overwritten.
+* Create destination directory? | Tick it when the name has a date in it.
+* Transfer each virtual server after it is backed up | Saves space here, because not everything has to be ready at once.
+* Encrypt backup with key | For a place that others can reach. Keep a copy of the key somewhere else: without it nobody can ever open the backup.
+* Backup level | **Full** saves everything. **Differential** saves only the files that changed since the last full one, and goes to a folder of its own. Databases are always saved whole. To restore, you need the full one first and then the differential one.
+* Email backup report to | Your address. Then you hear about it when a backup fails.
+* Scheduled backup time | A quiet hour at night.
+% Set up a good daily backup
+- Open [Scheduled Backups](/virtual-server/list_sched.cgi) and add a new one.
+- Choose all virtual servers and all features, and tick the Virtualmin settings.
+- Choose a place away from this server, with a date in the name.
+- Tick the time substitutions, create the folder, and delete after 14 days.
+- Fill in your address, choose every day, and save.
+- Try it: restore one unimportant domain from it.
+~ Cloud services need their sign-in first, under [Cloud Storage Providers](/virtual-server/list_clouds.cgi) or [S3 Accounts](/virtual-server/list_s3s.cgi).
+~ The results are in [Backup Logs](/virtual-server/backuplog.cgi).
+> backuplog.cgi | Every backup that was made, with its size and whether it worked. Look here once a week.
+* Search | Finds backups of one domain or place.
+* Status | **Successful**, **Partial** when some domains failed, or **Failed**. Click the line to see why.
+* Final size | If it is suddenly much smaller than before, something is missing.
+> view_backuplog.cgi | One backup in full: what is in it, how long it took, and everything that was reported.
+* Final status | **Partially completed** means that some domains are missing. The report below says which.
+* Full backup output | The report. Look for the word "failed".
+* Restore This Backup | Opens the restore page with this backup filled in.
+* Delete This Backup | Deletes the files of the backup as well.
+! Restoring replaces what the domains have now.
+> restore_form.cgi,restore.cgi | Brings domains back from a backup. A second page shows what is in the backup, and nothing is changed until you confirm there.
+* Restore source | Where the backup is: a file or folder here, another server or a cloud service.
+* Servers to restore | All in the backup, or only one. Choose only what you need.
+* Features to restore | **Restore all features**, or for example only the databases.
+* Delete and re-create virtual servers? | **No** puts the saved files over the present ones, and leaves files that are not in the backup. **Yes** deletes the domain first.
+* Re-allocate user and group IDs? | **Yes** when the backup comes from another server.
+* Restore selected features only? | Leaves parts that are not in the backup as they are.
+* Decrypt using key | Only if the backup was encrypted.
+% Bring back one domain
+- If the domain still works in part, make a backup of its present state first.
+- Choose the place of the backup, and press **Show What Will Be Restored**.
+- Tick only the domain you want, and confirm.
+- Wait for the end, then test the website and email.
+! The people, addresses and databases that the domain has now are removed, and those from the backup take their place.
+> list_sched.cgi | The backups that run by themselves. If this list is empty, your domains are not being saved.
+* Add a new backup schedule | Makes one.
+* Backup.. | Runs that one now, for example before a risky change.
+* Restore.. | Opens the restore page with its place filled in.
+* Backup logs.. | Shows whether it worked before.
+* Disable Selected | Pauses it, and keeps its settings.
+~ Restore an unimportant domain now and then. Only a backup that you have tried is a backup that you can trust.
+> list_clouds.cgi | Services on the internet that can keep your backups, such as Google Drive, Dropbox or Google Cloud Storage. A backup there survives when this server does not.
+* Current state | Whether it is set up. Click a name to do so.
+* Used by | How many backups go there.
+~ Amazon S3 and services like it have a page of their own, [S3 Accounts](/virtual-server/list_s3s.cgi).
+> edit_cloud.cgi | Connects this server with one storage service.
+* The account details | Each service asks for other things. Follow the link on the page to its website, make a key there, and paste it here.
+* Allow use of provider by | Whether owners and resellers can also save their backups there.
+* Clear All Settings | Forgets the sign-in. Backups that go there will fail.
+~ Afterwards choose the service as the destination in a [backup](/virtual-server/list_sched.cgi).
+> list_s3s.cgi,install_awscli.cgi | Accounts for storage of the **S3** kind: Amazon's own, and others that work the same way, such as Backblaze B2 or Wasabi. They are only used to keep backups. If you do not want that, you need nothing on this page.
+* Access Key | The name of the account at the storage service.
+* Used by | How many scheduled backups go there.
+? It says that the AWS CLI command was not found | A helper program is missing. Press the link in the message to install it. Everything else on the server works without it.
+> edit_s3.cgi | The sign-in for one S3 storage account.
+* Account description | A name for yourself, such as "Backups at Wasabi".
+* S3 access key, S3 secret key | You make both on the website of the service. The secret is shown there only once.
+* Amazon AWS | Choose it if the account is at Amazon itself, and the region if you know it.
+* Call endpoint | For other services: the address that they give you, such as `s3.example.com`.
+% Save backups there
+- At the service, make a **bucket**, which is a storage space, and a key that may use only that bucket.
+- Fill in this page and save.
+- Choose the account and the bucket as the destination in a [scheduled backup](/virtual-server/list_sched.cgi).
+> list_buckets.cgi | The storage spaces in your S3 accounts. Each is called a **bucket**, and holds your backup files.
+~ Accounts are added in [S3 Accounts](/virtual-server/list_s3s.cgi) first.
+> edit_bucket.cgi | One storage space in an S3 account.
+* Bucket name | Small letters, digits and dashes. It must be different from everybody else's in the world, so put your own name in it.
+* Storage location | The country or region. Choose one near you, or the one that the law asks for.
+* Granted permissions | Who else can use it. Leave it closed. Backups hold passwords and personal data.
+* Lifecycle rules | Moves or deletes files by themselves after some days.
+! A rule that deletes files also deletes backups that you still need. Prefer **Delete old backups** in the backup itself.
+> mass_create_form.cgi,mass_create.cgi | Makes many domains at once from a list, one on each line.
+* Source batch file | A file, or simply type or paste the lines.
+* The order | `domain:description:password`, and then if you want username, parent, address and alias. Leave out nothing in between: write `::` for an empty part.
+* Batch field separator | Choose the comma if your list comes from a spreadsheet.
+* Plan for parent domains | The limits that all of them get.
+! Try it with one line first.
+~ For a single domain use [Create Virtual Server](/virtual-server/domain_form.cgi).
+> mass_ucreate_form.cgi,mass_ucreate.cgi | Makes many people in this domain at once, from a list with one on each line.
+& Batch create users
+* The order | `username:real name:password:ftp-flag:email-flag:quota`. For somebody with only a mailbox: `anna:Anna Smith:password:0:1:500MB`.
+* Source batch file | A file, or lines that you type or paste.
+* Generate random passwords when empty? | **Yes** gives everybody a good password. Note them from the result page.
+! Try it with one line first. The page explains what each part can be.
+> mass_aedit_form.cgi,mass_aedit.cgi | All forwarding addresses of this domain as text, to change many at once.
+& Edit aliases as text
+* The lines | `name:comment:destination`, such as `info:Office:anna@example.com`. More destinations follow after another colon.
+! A line that you remove deletes that address. Copy the text to a safe place first.
+> edit_pass.cgi | A new password for the domain's owner. It is the one for this panel, FTP and normally also the database.
+* New password | A long one that is used nowhere else.
+* New password again | The same, to find typing mistakes.
+* Only store hashed password for this domain? | **Yes** is safer: nobody can read it later. Some features then need the password typed again.
+% Change it without breaking the website
+- Look whether the web app uses the owner's name for its database.
+- Change the password here.
+- If it does, put the new one in the app's settings, such as `wp-config.php` for WordPress.
+- Test the website, and FTP.
+~ The passwords of single people are changed in **Edit Users**, and database passwords in **Edit Databases**.
+> edit_2fa.cgi,save_2fa.cgi,test_2fa.cgi | Asks for a second thing when you sign in: besides the password, a code from your phone. A stolen password alone is then not enough. It is the best single thing you can do for your safety.
+* Enroll For Two-Factor | Begins. You get a picture (QR code) or a secret text for your app.
+* Two-factor token | The code that the app shows at this moment. It changes every half a minute.
+* Cancel Two-Factor | Goes back to a password only.
+% Turn it on
+- Install an app for such codes on your phone, for example Google Authenticator or FreeOTP.
+- Press **Enroll For Two-Factor**, and scan the picture with the app.
+- Type the code from the app to test it. **Stay signed in** until the test has passed.
+- Keep the secret text in a safe place, for when you lose the phone.
+~ It has to be allowed for the whole server first, in [Webmin Configuration](/webmin/) under **Two-Factor Authentication**.
+? The code is refused | The clocks differ. Set the phone's time to automatic, and check the server's in [System Time](/time/).
+? The phone is lost | Another administrator can turn it off for you in [Webmin Users](/acl/).
+> edit_plugconfig.cgi | The settings of one extra module (plugin) of Virtualmin. What is on the page depends on the plugin.
++ Click the name of a setting to read what it means.
+~ Plugins are turned on and off in [Features and Plugins](/virtual-server/edit_newfeatures.cgi).
+> provision.cgi | Lets another machine do a part of the work, such as DNS, databases or spam checking, through a product called **Cloudmin Services**. If you do not have it, leave this page empty.
+* Cloudmin services master | The name of the machine that offers the services.
+* Port number | `10000` if nothing else was said.
+* Username for server, Password for server | The account that you got there.
+* Features to host | What the other machine should do for new domains.
+> wizard.cgi | Asks the most important questions about this server and sets Virtualmin up by your answers. You can go through it again later. It does not touch your domains.
+* Mail performance | Whether a helper program stays in memory to handle email faster. **No** saves memory on a small server.
+* Virus scanning, Spam filtering | Good to have, but both need memory all the time. Viruses most of all.
+* Database servers | Which kinds to run, and the password of their administrator.
+* Primary nameserver | The full name of this server, such as `server.example.com`.
+~ Each of these can be changed later in [Features and Plugins](/virtual-server/edit_newfeatures.cgi) and the module's [settings](/config.cgi?virtual-server).
+
+@ virtualmin-awstats
+> edit.cgi | Turns on a visitor report for a website, and says how it is made.
+* Domain name | The website that the report is about.
+* Log source | The list of visits that the web server writes. The page normally knows it.
+* Format for log file | How the lines in it are written. Keep the choice that is there.
+* Store report in directory | Where the figures are kept.
+* Run AWStats as user | The user who may read the log. Keep the one that is there.
+* Generate report on schedule? | **Yes**, once a day, keeps the figures fresh.
+~ The report itself is under **Logs and Reports** in the domain's menu.

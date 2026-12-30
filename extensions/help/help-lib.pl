@@ -10,7 +10,10 @@
 #
 # Format of the guides, one item per line:
 #   @ module [module ...]      a module, "_" for pages outside of modules
-#   > page.cgi[,page.cgi] | text   a page of it; page.cgi?x fits when x is given
+#   > page.cgi[,page.cgi] | text   a page of it; page.cgi?x fits when x is given,
+#                              and page.cgi?x=y when x is y
+#   & title                    a page's name, when its script does not tell it
+#   ~ text                     how a page fits with others
 #   # id | title | icon | modules  a step-by-step guide, needs these modules
 #   = text                     what it is
 #   + text                     how to do something
@@ -19,7 +22,10 @@
 #   % title                    a job, followed by its steps:
 #   - text                     one step of it
 #   ? problem | answer         what to do when something goes wrong
-# The files more-*.txt add to modules that the other files describe.
+# On a page, * is a field to fill in and what to put there.
+# The files more-*.txt add to modules that the other files describe, and
+# docs.txt names the official documentation, and
+# pages-*.txt say more about their pages: a new first text replaces the old one.
 # Text may hold **bold**, `code` and [links](/module/page.cgi).
 #
 use strict;
@@ -35,12 +41,12 @@ my %rv = ( 'mods' => { }, 'tasks' => [ ] );
 my ($mod, $cur, $job);
 open(my $fh, "<", "$ENV{'THEME_ROOT'}/extensions/help/$name.txt") || return \%rv;
 my $fresh = sub { return { 'what' => '', 'do' => [ ], 'care' => [ ], 'pages' => [ ],
-				   'terms' => [ ], 'jobs' => [ ], 'fixes' => [ ] } };
+				   'terms' => [ ], 'jobs' => [ ], 'fixes' => [ ], 'fits' => [ ] } };
 my $first = 1;
 while(my $l = <$fh>) {
 	$l =~ s/\s+$//;
 	if ($first) { $first = 0; next; }
-	next if ($l !~ /^([\@>#=+!*%?-])\s*(.+)$/);
+	next if ($l !~ /^([\@>#=+!*%?&~-])\s*(.+)$/);
 	my ($k, $v) = ($1, $2);
 	$job = undef if ($k !~ /[-!]/);
 	if ($k eq '@') {
@@ -65,6 +71,8 @@ while(my $l = <$fh>) {
 		}
 	elsif ($cur) {
 		if ($k eq '=') { $cur->{'what'} = $v; }
+		elsif ($k eq '&') { $cur->{'title'} = $v; }
+		elsif ($k eq '~') { push(@{$cur->{'fits'}}, $v); }
 		elsif ($k eq '+') { push(@{$cur->{'do'}}, $v); }
 		elsif ($k eq '*') { push(@{$cur->{'terms'}}, [ split(/\s+\|\s+/, $v, 2) ]); }
 		elsif ($k eq '?') { push(@{$cur->{'fixes'}}, [ split(/\s+\|\s+/, $v, 2) ]); }
@@ -100,9 +108,50 @@ if (!$mods) {
 			$mods->{$m} = \%g;
 			}
 		}
+	foreach my $f ('virtualmin') {
+		my $more = &help_guides("pages-$f")->{'mods'};
+		foreach my $m (grep { $mods->{$_} } keys %$more) {
+			&help_join_page($mods->{$m}->{'pages'}, $_) foreach (@{$more->{$m}->{'pages'}});
+			}
+		}
 	$tasks = &help_guides('start')->{'tasks'};
 	}
 return ($mods, $tasks);
+}
+
+# help_join_page(&pages, &page)
+# Adds a page to a list, or what is said about it to the page that is there
+sub help_join_page
+{
+my ($pages, $p) = @_;
+my $first = $p->{'files'}->[0];
+my ($old) = grep { grep { $_ eq $first } @{$_->{'files'}} } @$pages;
+if (!$old) { push(@$pages, $p); return; }
+foreach my $k ('what', 'title') { $old->{$k} = $p->{$k} if ($p->{$k}); }
+foreach my $k ('do', 'care', 'terms', 'jobs', 'fixes', 'fits') {
+	push(@{$old->{$k}}, @{$p->{$k}});
+	}
+my %has = map { $_ => 1 } @{$old->{'files'}};
+push(@{$old->{'files'}}, grep { !$has{$_} } @{$p->{'files'}});
+}
+
+# help_docs(module, [file])
+# The makers' own documentation of a page, or else of its module
+{
+my %docs;
+sub help_docs
+{
+my ($m, $file) = @_;
+if (!%docs && open(my $fh, "<", "$ENV{'THEME_ROOT'}/extensions/help/docs.txt")) {
+	my %at = ( 'w' => 'https://webmin.com/docs/modules/',
+		   'v' => 'https://www.virtualmin.com/docs/' );
+	while(<$fh>) {
+		$docs{$1} = $at{$2}.($3 ? "$3/" : "") if (/^([\w\-\/.]+) ([wv]):(\S*)$/);
+		}
+	close($fh);
+	}
+return $file && $docs{"$m/$file"} || $docs{$m};
+}
 }
 
 # help_can(module)
@@ -132,6 +181,7 @@ return undef if (!$g);
 return { 'what' => &help_line($g->{'what'}),
 	 'do' => [ map { &help_line($_) } @{$g->{'do'}} ],
 	 'care' => [ map { &help_line($_) } @{$g->{'care'}} ],
+	 'fits' => [ map { &help_line($_) } @{$g->{'fits'}} ],
 	 'terms' => [ map { [ map { &help_line($_) } @$_ ] } @{$g->{'terms'}} ],
 	 'fixes' => [ map { [ map { &help_line($_) } @$_ ] } @{$g->{'fixes'}} ],
 	 'jobs' => [ map { { 'title' => $_->{'title'},
@@ -149,7 +199,7 @@ sub help_page_guide
 my ($m, $file, $query) = @_;
 my ($mods) = &help_all_guides();
 my $g = $mods->{$m} || return undef;
-my %q = map { /^([^=]*)/ ? ( $1 => 1 ) : ( ) } split(/&/, $query || '');
+my %q = map { /^([^=]*)/ ? ( $1 => 1, $_ => 1 ) : ( ) } split(/&/, $query || '');
 my $plain;
 foreach my $p (@{$g->{'pages'}}) {
 	foreach my $f (@{$p->{'files'}}) {
@@ -255,6 +305,7 @@ if ($of ne '_') {
 	my %i = &get_module_info($of);
 	$rv{'mod'} = $of;
 	$rv{'title'} = $i{'desc'};
+	$rv{'docs'} = &help_docs($of, $page ? $page->{'files'}->[0] : undef);
 	$rv{'about'} = &help_guide_out($mods->{$of}) ||
 		       { 'what' => $i{'longdesc'} || '', 'do' => [ ], 'care' => [ ] };
 	$rv{'topics'} = [ map { $_->{'title'} } &help_topics($of) ];
@@ -272,11 +323,11 @@ return { 'error' => 1 } if (!&help_can($m));
 my ($mods) = &help_all_guides();
 my %i = &get_module_info($m);
 my $g = $mods->{$m};
-return { 'mod' => $m, 'title' => $i{'desc'},
+return { 'mod' => $m, 'title' => $i{'desc'}, 'docs' => &help_docs($m),
 	 'about' => &help_guide_out($g) ||
 		    { 'what' => $i{'longdesc'} || '', 'do' => [ ], 'care' => [ ] },
 	 'pages' => [ map { { %{&help_guide_out($_)}, 'file' => $_->{'files'}->[0],
-			      'title' => &help_page_title($m, $_->{'files'}->[0]) } }
+			      'title' => $_->{'title'} || &help_page_title($m, $_->{'files'}->[0]) } }
 		      $g ? @{$g->{'pages'}} : ( ) ],
 	 'topics' => [ &help_topics($m) ] };
 }
@@ -337,7 +388,8 @@ my $rank = sub {
 my $words = sub {
 	my ($g) = @_;
 	my $s = join(" ", $g->{'what'} || '', @{$g->{'do'} || [ ]}, @{$g->{'steps'} || [ ]},
-			  @{$g->{'care'}}, map { join(": ", @$_) } @{$g->{'terms'} || [ ]},
+			  @{$g->{'care'}}, @{$g->{'fits'} || [ ]},
+			  ($g->{'files'} ? map { ($_->{'title'}, @{$_->{'steps'}}) } @{$g->{'jobs'}} : ( )), map { join(": ", @$_) } @{$g->{'terms'} || [ ]},
 			  @{$g->{'fixes'} || [ ]});
 	$s =~ s/\[([^\]]+)\]\([^)]*\)/$1/g;
 	$s =~ s/[`*]//g;
@@ -365,9 +417,10 @@ foreach my $i (&help_modules()) {
 	foreach my $p ($g ? @{$g->{'pages'}} : ( )) {
 		my $f = $p->{'files'}->[0];
 		my $body = &$words($p);
-		my ($quick) = &$rank($i->{'title'}, $body." ".&help_page_title($m, $f), 0);
+		my $name = $p->{'title'} || &help_page_title($m, $f);
+		my ($quick) = &$rank($i->{'title'}, $body." ".$name, 0);
 		next if (!$quick);
-		my $title = &help_page_title($m, $f) || $i->{'title'};
+		my $title = $name || $i->{'title'};
 		($n, $cut) = &$rank($title, $body, 3, $i->{'title'});
 		push(@rv, { 'kind' => 'page', 'mod' => $m, 'id' => $f, 'title' => $title,
 			    'of' => $i->{'title'}, 'text' => $cut, 'n' => $n }) if ($n);
