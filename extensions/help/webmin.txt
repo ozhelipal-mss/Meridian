@@ -9,6 +9,17 @@
 > config.cgi,config_save.cgi | These are the settings of one module: how it behaves and where it finds the files and programs it manages.
 + Change only what you need, then press **Save** at the end of the page.
 ! The settings about file paths and commands are already right on most systems. A wrong path can stop the module from working.
+> domain_health.cgi | Checks whether a domain is set up properly: its name, website, certificate, email and backup. It looks from outside, as a visitor and as another mail server would.
++ Read from the top. A red diamond means that something **does not work**, an amber triangle that it is **better put right**, and a green circle that it is fine.
++ Follow **What to do** under each one. Where a DNS record is missing, it is written out: copy it with **Copy**.
++ Press **Check again** afterwards. Changes in DNS can take from a few minutes to a day before others see them.
+* DNS | The phone book of the internet. It says which server has the website of a name, and which one takes its email.
+* SPF | A DNS record with the servers that may send email for the domain.
+* DKIM | A signature on each message. DNS holds the key to check it.
+* DMARC | A DNS record that says what to do with email that fails both.
+! The check changes nothing. It asks the server itself for the website, so it cannot see whether a firewall in front of the server keeps visitors out.
+? It says that the DNS records in Virtualmin are not the ones that count | The name uses the name servers of another company, often the one you bought it from. That is fine, but then you change records there and not in Virtualmin.
+? Everything is green and my email still goes to spam | The address of the server may be on a block list, or new and unknown. Send little at first, and only to people who expect it. The words in the message count too.
 > meridian_updates.cgi | Shows whether there is a newer version of this theme, what it changes, and installs it.
 + **Update** downloads the new version from GitHub, checks its signature, keeps the version you have, and installs the new one.
 + **Go back** installs the version that you had before. Your settings and favorites stay as they are in both cases.

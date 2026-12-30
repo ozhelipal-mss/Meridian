@@ -115,7 +115,7 @@
       parts.push(text(active));
     } else if (document.body.classList.contains('dashboard')) parts.push(text($1('label[for=open_dashboard]')));
     else parts.push(text($1('#content [data-main_title]')));
-    if ($1('#m-help-center, #m-updates')) parts = [text($1('#content [data-main_title]'))];
+    if ($1('#m-help-center, #m-updates, #m-health')) parts = [text($1('#content [data-main_title]'))];
     parts = parts.filter(Boolean);
     const next = parts.join('\u0000');
     if (crumbs.dataset.v !== next) {
@@ -153,6 +153,7 @@
     if (dash) out.unshift({ name: text($1('label[for=open_dashboard]')), group: '', run: () => dash.click(), icon: 'dash' });
     out.push({ name: 'Help for this page', group: '', run: () => help((x) => x.toggle()), icon: 'help' },
       { name: 'Help Center', group: '', run: () => window.get_pjax_content((root.dataset.webprefix || '') + '/help_center.cgi'), icon: 'help' });
+    if ($1('#sidebar a[href*="/virtual-server/"], #sidebar select[name=dom]')) out.push({ name: 'Domain Health: all domains', group: '', run: () => window.get_pjax_content((root.dataset.webprefix || '') + '/domain_health.cgi') });
     if (mayUpdate || $1('#sidebar a[href*="/webmin/"]')) out.push({ name: 'Meridian Updates', group: '', run: () => window.get_pjax_content((root.dataset.webprefix || '') + '/meridian_updates.cgi') });
     for (const name of ['dark', 'terminal', 'favorites', 'options', 'user', 'logout']) {
       const c = controls[name]();
@@ -978,6 +979,15 @@
     const el = $1('#m-help-center:not([data-m])');
     if (el) { el.dataset.m = '1'; help((x) => x.center(el)); }
   }
+  /* The health check of the domains */
+  function healthPage() {
+    const el = $1('#m-health:not([data-m])');
+    if (!el || !own) return;
+    el.dataset.m = '1';
+    if (el.firstChild && el.firstChild.nodeType === 3) return;
+    const start = () => { window.MeridianHealth.init(h); window.MeridianHealth.page(el); };
+    if (window.MeridianHealth) start(); else fetchPart('health', start, () => { el.textContent = 'The page could not be loaded. Reload it to try again.'; });
+  }
   /* The page for updates of the theme, fetched in the same way */
   function updatePage() {
     const el = $1('#m-updates:not([data-m])');
@@ -1073,7 +1083,7 @@
   const seen = new MutationObserver(refresh);
   function refresh() {
     if (due) return;
-    due = requestAnimationFrame(() => { due = 0; try { pageHead(); tiles(); tables(); fitSoon(); stats(); helpCenter(); updatePage(); schedules(); dates(); clocks(); forms(); syncBar(); dashboard(); } catch (e) { console.warn('Meridian:', e); } });
+    due = requestAnimationFrame(() => { due = 0; try { pageHead(); tiles(); tables(); fitSoon(); stats(); helpCenter(); updatePage(); healthPage(); schedules(); dates(); clocks(); forms(); syncBar(); dashboard(); } catch (e) { console.warn('Meridian:', e); } });
   }
   function start() {
     if (!$1('#sidebar') || !$1('#content')) return;

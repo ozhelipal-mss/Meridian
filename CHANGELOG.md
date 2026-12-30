@@ -1,4 +1,9 @@
 ## Changelog
+#### Version 26.90-16 (December 30, 2026)
+* Add **Domain Health**, a check of each domain as others see it: the name, the website, the certificate, the email records (MX, SPF, DKIM and DMARC), the reverse name of the server, and the backup
+* Say for each problem what it means and what to do, with the DNS record written out to copy
+* Add a list of all domains with how their last check went, and a button to check them all
+
 #### Version 26.90-15 (December 30, 2026)
 * Add updates from inside the panel. When there is a newer Meridian, the dashboard says so, and the page **Meridian Updates** shows what changes and installs it with one click
 * Sign every release. The panel refuses a file that is not signed, is not complete or is not newer than what it has

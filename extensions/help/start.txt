@@ -17,6 +17,15 @@
 + Most of it is a few minutes old. After putting something right, use the round arrow beside **System Information** to look again.
 ! It cannot see everything. It does not test whether a backup can be restored, or whether a website shows the right page.
 
+# health | Check whether a domain is set up properly | heart-pulse | virtual-server
+= When a website does not open, or email lands in the spam folder, this finds out why and says what to do. It is also good to run once after you add a domain.
++ Choose the domain at the top of the menu, then open **Domain Health** below its summary.
++ Wait a few seconds. What does not work comes first in each part.
++ Do what stands under **What to do**. If a DNS record is missing, copy it and add it where it says.
++ Press **Check again**. After a change in DNS that can take up to a day.
++ To see all your domains in one list, open [Domain Health for all domains](/domain_health.cgi) and press **Check all**.
+! The check itself changes nothing, so you can run it as often as you like.
+
 # update | Update Meridian | download | webmin
 = When there is a newer version of this theme, the dashboard says so. You can read what changes and install it with one click.
 + Open [Meridian Updates](/meridian_updates.cgi), or press `Ctrl+K` and type `updates`.

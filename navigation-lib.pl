@@ -346,6 +346,7 @@ sub nav_virtualmin_menu
     my $mod    = 'virtual-server';
     my $def    = nav_get_server_id($mod);
     my @menu   = list_combined_webmin_menu({ 'dom' => "$def" }, \%in, $mod);
+    nav_domain_health(\@menu);
     my $menu   = nav_list_combined_menu([$mod], \@menu, undef, undef, $page);
     my $rv     = $menu->{'before'};
     $rv .= nav_link_sysinfo(undef, $mod);
@@ -358,6 +359,25 @@ sub nav_virtualmin_menu
     $rv .= nav_detect_page($page, 1);
     $rv .= nav_detect_script(1);
     return $rv;
+}
+
+# nav_domain_health(&menu)
+# Put the health check of the chosen domain below its summary
+sub nav_domain_health
+{
+    my ($menu) = @_;
+    my ($id, $at);
+    for (my $i = 0; $i < @$menu; $i++) {
+        my $m = $menu->[$i];
+        if (($m->{'type'} || '') eq 'menu' && ($m->{'name'} || '') eq 'dom' ||
+            ($m->{'type'} || '') eq 'input' && ($m->{'name'} || '') eq 'dname') {
+            $id = $m->{'domid'} || $m->{'value'};
+            $at = $i;
+        }
+        $at = $i if (defined($at) && ($m->{'link'} || '') =~ /\/virtual-server\/summary_domain\.cgi/);
+    }
+    return if (!defined($at) || !$id || $id !~ /^\d+$/);
+    splice(@$menu, $at + 1, 0, { 'type' => 'item', 'module' => 'virtual-server', 'desc' => 'Domain Health', 'link' => "/domain_health.cgi?dom=$id" });
 }
 
 # nav_cloudmin_menu([page])
@@ -892,6 +912,8 @@ sub nav_list_combined_menu
                          $link =~ /\/server-manager\/machine\.cgi/) {
                     $icon = '<i class="fa fa-fw fa-info-circle"></i>';
 
+                } elsif ($link =~ /\/domain_health\.cgi/) {
+                    $icon = '<i class="fa fa-fw fa-heartbeat"></i>';
                 } elsif ($link =~ /\/server-manager\/images\.cgi/) {
                     $icon = '<i class="fa fa-fw fa2 fa2-disk"></i>';
                 } elsif ($link =~ /\/server-manager\/storage\.cgi/) {

@@ -19,6 +19,8 @@ require("$ENV{'THEME_ROOT'}/extensions/help/help-lib.pl");
 require("$ENV{'THEME_ROOT'}/extensions/update/update-lib.pl");
 foreach my $k (keys %in) { $in{$k} =~ s/\0.*$//s; }
 
+# The theme itself opens pages by POST too, so that alone does not say it
+$post = 0 if (!$in{'action'});
 my $no = &update_can();
 if ($post || ($in{'format'} || '') eq 'json') {
 	my $rv;

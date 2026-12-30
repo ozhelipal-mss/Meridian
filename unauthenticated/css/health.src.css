@@ -1,0 +1,44 @@
+/*!
+ * Meridian for Webmin: the health check of the domains. Licensed under MIT.
+ */
+#m-health {
+  max-width: 900px; padding-bottom: 40px; font-size: 14.5px; line-height: 1.55; color: var(--text-color);
+  & [data-state=bad] { --s: var(--c-rose-1) } & [data-state=warn] { --s: var(--c-amber-1) } & [data-state=ok] { --s: var(--c-green-1) }
+  & [data-state=info] { --s: var(--c-blue-1) } & [data-state=unknown], & [data-state=none] { --s: var(--text-color) } & [data-state=wait], & [data-state=list] { --s: var(--m-accent) }
+  html[data-bgs=nightRider] & :is([data-state=bad], [data-state=warn], [data-state=ok], [data-state=info]) .m-h-dot { background: color-mix(in oklab, var(--s), #fff 32%) }
+  & h2, & h3, & h4 { margin: 0; color: var(--text-color-stressed); font-family: var(--m-display); outline: 0 }
+  & p { margin: 0 }
+  & :is(.m-h-top, .m-h-group, .m-h-say) { margin: 0 0 14px; border-radius: 18px; background: var(--m-card); box-shadow: 0 0 0 1px var(--border-color) }
+  & .m-h-say { padding: 16px 22px; color: var(--text-color-stressed); outline: 0; &[data-kind=bad] { background: color-mix(in srgb, var(--c-rose-1) 17%, var(--m-card)) } }
+  & .m-h-top { padding: 24px 28px; background: linear-gradient(130deg, color-mix(in srgb, var(--s) 24%, var(--m-card)), var(--m-card) 75%);
+    & h2 { margin-bottom: 4px; font-size: 25px; line-height: 1.25; font-weight: 700; letter-spacing: -.025em; text-wrap: balance } & .m-h-do { margin-top: 16px } }
+  & .m-h-group { padding: 20px 28px 8px; & > h2 { font-size: 18px; line-height: 1.3; font-weight: 700; letter-spacing: -.015em; padding-bottom: 6px }
+    & > ul { list-style: none; margin: 0; padding: 0; & > li { padding: 14px 0; & + li { border-top: 1px solid var(--border-color) } } }
+    & > i { display: block; height: 14px; margin: 14px 0 18px; border-radius: 7px; width: 70%; background: color-mix(in srgb, var(--text-color) 11%, transparent); & + i { width: 45% } } }
+  & .m-h-head { display: flex; gap: 14px; align-items: flex-start; & h3 { font-size: 15.5px; line-height: 1.45; font-weight: 650; overflow-wrap: anywhere } & p { max-width: 68ch; overflow-wrap: anywhere } }
+  /* A shape for each state, so that colour is not all there is */
+  & .m-h-dot { flex: none; width: 13px; height: 13px; margin-top: 5px; border-radius: 50%; background: var(--s) }
+  & [data-state=bad] .m-h-dot { border-radius: 2px; rotate: 45deg } & [data-state=warn] .m-h-dot { border-radius: 0; clip-path: polygon(50% 0, 100% 100%, 0 100%) }
+  & :is([data-state=unknown], [data-state=none], [data-state=wait]) .m-h-dot { background: none; border: 2px solid var(--s) } & [data-state=info] .m-h-dot { border-radius: 3px }
+  & .m-h-more { margin: 10px 0 2px 27px; & h4 { font-size: 13.5px; font-weight: 650; line-height: 1.4; margin-bottom: 4px } & :is(ol, ul) { margin: 0 0 12px; padding-left: 20px; max-width: 68ch; & li { margin-bottom: 4px; overflow-wrap: anywhere } } }
+  & .m-h-rec { margin: 0 0 14px; padding: 6px 14px; border-radius: 12px; background: color-mix(in srgb, var(--text-color) 7%, transparent);
+    & div { display: flex; gap: 12px; padding: 6px 0; align-items: flex-start } & dt { flex: 0 0 48px; font-weight: 600; line-height: 24px } & dd { flex: 1; min-width: 0; margin: 0; display: flex; gap: 10px; align-items: flex-start; justify-content: space-between }
+    & code { min-width: 0; padding: 0; border: 0; background: none !important; color: var(--text-color-stressed) !important; font-size: 13px; line-height: 24px; white-space: pre-wrap; overflow-wrap: anywhere } & .m-h-text { padding-block: 1px } }
+  & .m-h-do { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center }
+  & .m-h-go, & .m-h-text { display: inline-block; border: 0; border-radius: 10px; font: 600 14px/1.4 var(--font-family); cursor: pointer; text-decoration: none }
+  & .m-h-go { padding: 9px 17px; background: var(--m-accent); color: var(--m-on-accent) !important; &:hover { filter: brightness(1.1) } &:disabled { opacity: .55 } }
+  & .m-h-text { padding: 9px 11px; background: none; color: var(--text-color-stressed) !important; &:hover { background: color-mix(in srgb, var(--text-color) 10%, transparent) } }
+  & .m-h-more .m-h-go { padding: 7px 14px; font-size: 13.5px } & .m-h-more .m-h-do .m-h-text { padding: 7px 10px; font-size: 13.5px }
+  & :is(a, button):focus-visible { outline: 2px solid var(--m-accent); outline-offset: 2px }
+  & .m-h-all > li { display: flex; gap: 14px; align-items: flex-start; & > div { flex: 1; min-width: 0; overflow-wrap: anywhere } & a { font-weight: 650; font-size: 15.5px; color: var(--text-color-stressed) !important; text-decoration: none; &:hover { text-decoration: underline; text-underline-offset: 3px } } & .m-h-when { flex: none; font-size: 13.5px } }
+  & .m-h-group:has(.m-h-all) { padding-top: 6px }
+  & .m-h-foot { padding: 4px 28px; font-size: 13.5px }
+  & .m-h-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+  @media (max-width: 767px) { & .m-h-top { padding: 20px } & .m-h-group { padding: 16px 20px 6px } & .m-h-more { margin-left: 0 } & .m-h-foot { padding: 4px 20px } & .m-h-all > li { flex-wrap: wrap; & .m-h-when { flex-basis: 100%; margin: -8px 0 0 27px } } }
+  @media (prefers-reduced-motion: no-preference) {
+    & [data-wait] > i { animation: m-h-wait 1.4s ease-in-out infinite alternate; & + i { animation-delay: .2s } } & [data-state=wait] .m-h-dot { animation: m-h-wait .7s ease-in-out infinite alternate }
+    & .m-h-group > ul:not(.m-h-all) > li { animation: m-h-in .35s cubic-bezier(.2, .8, .3, 1) backwards }
+  }
+}
+@keyframes m-h-wait { to { opacity: .35 } }
+@keyframes m-h-in { from { opacity: 0; translate: 0 8px } }
