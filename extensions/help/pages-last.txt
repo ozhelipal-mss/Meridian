@@ -1,0 +1,506 @@
+# Page guides for pages reached from other pages: single entries, questions and results. Format: see help-lib.pl
+
+@ bind8
+> edit_record.cgi | One DNS record: a line that tells the world something about this domain.
+* Name | What the record is for. A short name such as `www` gets the domain added. A full name needs a dot at the end: `www.example.com.`
+* Time-To-Live | How long others may remember the answer. **Default** is usual. Choose 5 minutes before you move a website.
+* Comment | A note for you.
+* Address | For an address record: where the name leads.
+* Update reverse? | Also changes the entry that finds the name by its address, if this server has that zone.
+% Point a name to another server
+- Change the address, and press **Save**.
+- Go back to the zone and press **Apply Zone**.
+- Wait for the old time-to-live to pass. Until then some people still reach the old server.
+! With a missing dot at the end of a full name, `mail.example.com` becomes `mail.example.com.example.com`.
+~ With Virtualmin, change records under **DNS Records** of the domain, so that both know about it.
+> edit_hint.cgi | The list of the internet's root servers. With it, this server can find names in domains that are not its own.
+* Re-Download Root Nameservers | Fetches a new list. Once in some years is enough.
+! Without this zone the server finds no names outside its own domains.
+> edit_delegation.cgi | A zone that only refuses false answers for the whole of a top-level domain, such as `com`. It has no settings.
+* Delete Zone | Answers for names below it are then taken as they come.
+~ You will hardly ever need such a zone.
+> check_zone.cgi | Shows whether the records of this zone have mistakes.
+? A name server or mail server has no address | Add an address record for it, or use a name that exists.
+~ The zone is not loaded while it has a real error. Correct it, and check again.
+> conf_ncheck.cgi | Shows whether the whole configuration of BIND, with all its zones, has mistakes.
++ Do this before you apply a change. Each message names the file and the line.
+> xfer.cgi | Tries to fetch this zone from its master server, without changing anything here.
+? It fails | The master does not allow this server's address, or its firewall blocks TCP port 53.
+~ On the master, enter this address under **Allow transfers from..** in the zone's options.
+> slave_add.cgi | Shows whether each new slave server could be added, and how many zones it already had.
+? It failed for one | That server must be in [Webmin Servers Index](/servers/) with a working login, and must have BIND.
+
+@ apache
+> list_authgroups.cgi | The groups in a text file, and the people in them. A protected folder can let in a whole group.
+* Add a new group | A name, and its members from the list of users.
+~ The members must also be in the file with the users and passwords.
+> search_virt.cgi | The websites that fit your search. Click one to open its settings.
+? A website is missing | Look for it by its address or folder instead of its name.
+
+@ backup-config
+> backup.cgi | Shows whether the settings were saved. Look for the line that says how large the file is.
+? It failed | The folder for the backup does not exist, the disk is full, or the login of the other server is wrong.
+~ To bring them back, use the tab for restoring on the first page.
+
+@ cron
+> exec_cron.cgi | Runs the job once and shows what it printed.
++ "No output" is usually good news: many commands speak only when something is wrong.
+~ The job had the same surroundings as at its normal time. If it works here, it works by itself too.
+
+@ init
+> change_rl.cgi | Puts the system into another state, with other services.
+! Webmin may stop answering, because the other state may not include it or the network. Have another way to reach the server.
+
+@ man
+> view_man.cgi | The manual page of a command, a file or a function.
++ **SYNOPSIS** shows how it is used. Parts in square brackets can be left out. Examples are often at the very end.
+> view_doc.cgi | A text that came with an installed program.
+> view_howto.cgi | A HOWTO: a long text that leads through one subject. Some are many years old, so look at the date.
+> view_kde.cgi | A help page of the KDE desktop.
+> view_kernel.cgi | A text about the core of Linux, written by its developers. It is meant for specialists.
+> view_perl.cgi | The manual of a Perl module, with examples for programmers.
+
+@ proc
+> index_zone.cgi | Running programs on Solaris, sorted by the zone they belong to.
++ Click a number to see the program, or to end it.
+
+@ mount
+> smb_share.cgi | The folders that the Windows server offers. Choose one, and it is entered in the form.
+? The list is empty | The server wants a name and password first. Type the name of the share into the form yourself.
+
+@ net
+> mod_aifc.cgi | This network connection belongs to another module, such as one for modems or a VPN.
++ Follow the link to that module and change it there.
+
+@ postfix
+> canonical_edit.cgi | The list of addresses that are changed in passing messages, for the kind you chose: all, only senders, or only recipients.
+* Name | The address as it is, such as `john@server.example.com`.
+* Maps to... | The address as others should see it, such as `john.smith@example.com`.
+~ It can be about the sender, the recipient or both, depending on where you came from.
+> edit_access.cgi | A list that tells Postfix whom to take mail from or not. Each line has something to compare, and what to do then.
+* Name | An address, a domain or a network, such as `bad@example.com` or `203.0.113.5`.
+* Maps to... | `REJECT` refuses, `OK` accepts, and `DUNNO` leaves it to the next rule.
+? The list has no effect | It must be named in the restrictions under [SMTP Server Options](/postfix/smtpd.cgi).
+> mailq_search.cgi | The waiting messages that fit your search. Select some to send them now or to delete them.
+! Deleted messages are gone, and the senders are not told.
+
+@ useradmin
+> search_user.cgi | The users that fit your search. Click a name to change the account.
+? A person is missing | Search for a part of the name with **contains** instead of **equals**.
+> search_group.cgi | The groups that fit your search. Click one to change it or its members.
+> list_who.cgi | Who is signed in to a terminal of the server now, from where, and since when.
+* TTY | The terminal. `pts` means a connection over the network, such as SSH.
+? You see an unknown address | Change that person's password at once, and read [who signed in before](/useradmin/list_logins.cgi).
+~ People who use only Webmin, email or a website are not shown here.
+> export_exec.cgi | The users you chose, as text. Another server can take them in with [Execute Batch File](/useradmin/batch_form.cgi).
+! It contains the scrambled passwords. Keep the file private and delete it afterwards.
+> gexport_exec.cgi | The groups you chose, as text. Another server can take them in with [Execute Batch File](/useradmin/gbatch_form.cgi).
+
+@ usermin
+> list_configs.cgi | The modules of Usermin that have settings. Choose one to say how it behaves for everybody.
+~ What people may change for themselves is decided separately, for each module.
+> install_mod.cgi | Shows which modules were added to Usermin, and how large they are.
+~ To decide who sees them, go to [Module Restrictions](/usermin/list_restrict.cgi).
+> install_theme.cgi | Shows whether the theme was added to Usermin. Choose it afterwards on the page for themes.
+> export_mod.cgi | Packs the chosen modules into one file, to install them on another server.
+> newkey.cgi | Shows the new certificate for Usermin.
+~ Nobody else signed it, so browsers warn about it. A certificate from Let's Encrypt avoids that.
+
+@ acl
+> forgot_send.cgi | A link with which this person can choose a new password. It works only once, for a short time.
+! Hand it over only to that person. Whoever has it can take over the account.
+
+@ bsdfdisk
+> smart.cgi | What the disk says about its own health.
+* Reallocated_Sector_Ct | Places that broke and were replaced. When the number grows, replace the disk.
+* Current_Pending_Sector | Places that cannot be read at the moment.
+! Make a backup at once when the test says **FAILED**.
+
+@ cluster-shell
+> run.cgi | What each server answered to the command.
+? One server failed | It was not reachable, or it does not know the command. Repeat it only there.
+! The command already ran on the others. Think before you repeat it everywhere.
+
+@ cluster-software
+> add.cgi | Shows whether the servers were added, and how many packages each has.
+? A server was refused | It needs a login in [Webmin Servers Index](/servers/), and must have the module for software.
+> refresh.cgi | Reads again what is installed on every server. Do this when something was changed elsewhere.
+> do_install_serial.cgi | Installs the package on one server after another, and shows each result.
+? It stops at one server | The message says why. The others before it already have the package.
+> edit_pack.cgi | One package: what it is, and on which servers it is installed.
+* List files on: | Shows its files on one server.
+* Uninstall from: | One server, or all. Look first whether another program needs it.
+* Installed on Hosts | With the version on each.
+> list_pack.cgi | The files of a package on one server, and whether they are still as they came.
+* Status | **OK** is as delivered. A changed file below `/etc` is normal. A changed program is a reason to look closer.
+
+@ cluster-useradmin
+> add.cgi | Shows whether the servers were added, and how many users each has.
+? A server was refused | It needs a login in [Webmin Servers Index](/servers/).
+> refresh.cgi | Reads the users and groups of every server again. Do this when something was changed elsewhere.
+> sync.cgi | Shows which users and groups were made on each server.
+~ If you chose only to see what would be done, nothing has changed yet. Go back and switch that off.
+
+@ cluster-usermin
+> add.cgi | Shows whether the servers were added.
+? A server was refused | It needs a login in [Webmin Servers Index](/servers/), and Usermin must be installed there.
+> refresh.cgi | Reads again which modules and themes every server has.
+> install.cgi | Shows on which servers the module or theme was installed.
+> sync.cgi | Shows what was made on each server.
+~ If you chose only to see what would be done, nothing has changed yet.
+
+@ cluster-webmin
+> add.cgi | Shows whether the servers were added.
+? A server was refused | It needs a login in [Webmin Servers Index](/servers/) for somebody with full rights.
+> refresh.cgi | Reads again which modules and accounts every server has.
+> install.cgi | Shows on which servers the module or theme was installed.
+> sync.cgi | Shows which accounts were made on each server.
+~ If you chose only to see what would be done, nothing has changed yet.
+
+@ dhcpd
+> lookup_host.cgi | Finds a computer by its name, its fixed address or its hardware address, and opens it.
+? Nothing is found | Only computers that you entered are searched, not those with an address from the range. Look in the [leases](/dhcpd/list_leases.cgi) for them.
+
+@ fdisk
+> blink.cgi | Reads from the disk, so that its light blinks and you find it in the machine.
++ It lasts about a minute and changes nothing on the disk. The numbers count the seconds.
+> reboot.cgi | Restarts the server, so that it sees the new partitions.
+~ It answers again after a few minutes. Websites and mail are away for that time.
+
+@ fetchmail
+> edit_user.cgi | From which other mailboxes this person's mail is fetched.
++ Add a server, and to it the name and password of the mailbox there.
+~ Nothing is fetched before a check is set to run by itself on the first page.
+
+@ filemin
+> http_download.cgi | Fetches a file from another website straight to this folder, and shows the progress.
+? It fails | The address must lead to the file itself, not to a page about it.
+> search.cgi | The files and folders whose name fits. Click one to go to its folder.
+~ Only this folder and those below it were searched. Go up first to search more.
+
+@ firewall firewall6
+> cluster_add.cgi | Shows whether the servers were added to the group with the same rules.
+~ They get the rules only when you apply the configuration.
+
+@ ipfilter
+> cluster_add.cgi | Shows whether the servers were added to the group with the same rules.
+~ They get the rules only when you apply the configuration.
+
+@ ipfw
+> cluster_add.cgi | Shows whether the servers were added to the group with the same rules.
+~ They get the rules only when you apply the configuration.
+
+@ lpadmin
+> cluster_add.cgi | Shows whether the servers were added to the group with the same printers.
+> test_print.cgi | Shows whether the page was handed to the printer. Whether it comes out you see only at the printer.
+? Nothing comes out | Look at the [list of jobs](/lpadmin/). A waiting job means that the printer cannot be reached.
+
+@ format
+> newfs.cgi | Shows how the filesystem was made. With "command complete" it is ready, and you can mount it.
+> fsck.cgi | Shows what the check found.
+? It asks to be run again | Repeat it until it finds nothing more.
+> tunefs.cgi | Shows whether the settings were changed.
+
+@ fsdump
+> backup.cgi | Runs the backup and shows each step, or starts it in the background.
+? It failed | Look at the last lines: a full disk, a wrong login, or a command before it that did not work.
+~ You can close the page when it runs in the background. The report comes by email.
+
+@ ipsec
+> export.cgi | The connection as text. Copy all of it to the other server and import it there.
+~ The secret is not in it. Hand that over separately.
+> import.cgi | Shows whether the connection was taken in. Then add the secret, and apply the configuration.
+> showkey.cgi | The public key of this server. Copy it into the connection on the other server, for **this** side.
++ It is not secret. Take care that the whole line is copied, without breaks.
+
+@ ldap-useradmin
+> search_user.cgi | The people in the directory that fit your search. Click a name to change the entry.
+> search_group.cgi | The groups in the directory that fit your search. Click one to change it.
+> raw.cgi | Everything the directory holds about this entry, as it is stored.
+* Attribute name | For example `uidNumber` for the number of the user.
+~ You can only look here. To change it, use [LDAP Server](/ldap-server/) or go back.
+
+@ logrotate
+> force.cgi | Changes all logs now, whether it is time or not, and shows each step.
+? An error stops it | The file and line are named. Correct them, and try again: until then logs may not be changed at night either.
+
+@ lvm
+> init.cgi | Looks for volume groups on all disks and switches them on.
+? A group does not appear | One of its disks is missing. Check in [Partitions on Local Disks](/fdisk/).
+
+@ mailboxes
+> find.cgi | The users that fit your search. Click one to open the mailbox.
+> view_mail.cgi | One message, with its text and attachments.
+* View all headers | Shows the way the message took, which helps to find out where spam came from.
+* View raw message | Everything as it arrived.
+* Show images | Pictures from other websites are blocked, because they tell the sender that you read the mail.
+! Do not open attachments that you did not expect.
+~ It is somebody else's mailbox. Read only what you must.
+
+@ minecraft
+> console.cgi | The console of the running server. Orders typed here work like those of an operator, without the slash.
++ `list` shows the players, `say Hello` writes to all, and `help` shows the orders.
+
+@ mysql
+> exec_file.cgi | Shows what happened when the commands from the file were run, and how many tables and records were made.
+? It stopped at an error | The lines before it were already done. Empty the database before you try again.
+? "Unknown collation" | The file comes from a newer version. Webmin tries to change that by itself.
+> import.cgi | Shows how many rows were taken into the table from the text file.
+? Values are in the wrong columns | The kind of separator did not fit. Remove the rows and try another.
+> csv.cgi | The table as a text file. A spreadsheet can open it.
+> drop_dbase.cgi | Asks before a database is emptied or deleted.
+! It cannot be undone. Make a backup first with **Backup Database**.
+! Never delete the database `mysql`: the server would no longer work.
+~ With Virtualmin, delete it under **Edit Databases** of the domain.
+
+@ postgresql
+> exec_file.cgi | Shows what happened when the commands from the file were run.
+? It stopped at an error | The lines before it may already be done. Empty the database before you try again.
+> import.cgi | Shows how many rows were taken into the table from the text file.
+> csv.cgi | The table as a text file. A spreadsheet can open it.
+> backup.cgi | Shows whether the database was saved, and where.
+? "Permission denied" | The user `postgres` may not write in that folder. Choose another.
+
+@ sqlite
+> table_form.cgi | Makes a new table: a list with columns.
++ Give each column a name and a type. `INTEGER` is for whole numbers, `TEXT` for words, `REAL` for other numbers.
++ One column should be the primary key, such as `id`: it is different in every row.
+> drop_table.cgi | Asks before a table and all its rows are deleted.
+! It cannot be undone. The program that uses it may stop working. Copy the database file first.
+> drop_column.cgi | Asks before a column and all its values are deleted.
+! It cannot be undone. Copy the database file first.
+
+@ nginx
+> list_users.cgi | The people in one password file. A folder of a website asks for one of these names.
+* Add a new user. | A name and a password, only for this folder.
+~ Which folder it protects is set on the page for [access control](/nginx/).
+
+@ pap
+> list_dialin.cgi | Which telephone numbers may dial in. The first line that fits decides.
+* Add a new caller ID number. | A number, and whether it is allowed.
+* Move | The order matters.
+~ Without any line, every call is answered.
+
+@ ppp-client
+> connect.cgi | Dials, and shows the conversation with the modem and the provider.
+? "NO CARRIER" | The other side did not answer. Check the number.
+? "NO DIALTONE" | The telephone line is not connected.
+? It connects and then stops | The name or password is wrong.
+> disconnect.cgi | Hangs up. Look for the line that says that the connection has ended.
+
+@ pptp-client
+> conn.cgi | Builds the tunnel, and shows its address at both ends.
+? It fails | The name or password is wrong, or a firewall on the way blocks port 1723 or the protocol GRE.
+
+@ proftpd
+> limit_index.cgi | Rules for certain FTP commands, such as uploading or deleting. The tiles hold them by subject.
+* Access Control | Who may use these commands, and from where.
+~ `WRITE` stands for everything that changes files, `READ` for downloads, and `LOGIN` for signing in.
+
+@ qmailadmin
+> edit_alias.cgi | One alias.
+* Address | The name before the @.
+* Alias to | **Email address** sends it on. Other choices write it to a file, feed it to a program, or answer by themselves.
+> edit_assign.cgi | A mailbox for a name that is not a user of this server.
+* Address username | **Exact username**, or all **Usernames starting with** a word.
+* Unix user | Under whose rights the mail is stored.
+* Home directory | Where the mailbox is.
+> edit_route.cgi | The server that takes the mail for one domain.
+* Mail for host or domain | The domain.
+* Send via SMTP server | The name or address of the server.
+* SMTP port | `25`, unless the other server uses another.
+> edit_virt.cgi | Where all the mail of a domain or an address goes.
+* Mail for address | **Addresses with domain**, a single **Address**, or everything that is left over.
+* Prepend to username | A word. With `shop`, mail for `info` goes to the alias `shop-info`.
+
+@ quota
+> btrfs_action.cgi | Asks before counting is switched off on this disk, or shows that it was switched on.
+! Switching it off removes every limit on this disk. The files stay.
+~ After switching it on, Btrfs first counts everything. The numbers are right only when it has finished.
+
+@ rbac
+> auth_chooser.cgi | A list of single rights. Choose those you need, and they are entered in the form.
+
+@ samba
+> edit_epass.cgi | Everybody who can use the shares. Click a name to set a password.
+? A person is missing | Take them over from the users of the server: see [Convert Users](/samba/ask_epass.cgi).
+
+@ sarg
+> generate.cgi | Makes a report now from the log of the proxy.
+? No report was made | The log is empty, or it does not hold the days that you chose.
+> view.cgi | The finished report. Click a day, then a person or a website.
+* Bytes | How much was fetched. It is more important than the number of connections.
+
+@ sendmail
+> edit_alias.cgi | One alias.
+* Address | Only the part before the @.
+* Enabled? | **No** keeps it in the list but switches it off.
+* Alias to | **Email address** sends it on. **Addresses in file** is for a mailing list, and **Autoreply from file** answers by itself.
+~ To keep a copy as well, add a line with the user's own name and a backslash in front.
+> edit_virtuser.cgi | Where the mail for one address or a whole domain goes.
+* Mail for | **Address** such as `info@example.com`, or **Domain** for everything that has no line of its own.
+* Send to | An address, or **Return error** to refuse it.
+> edit_mailer.cgi | The server that takes the mail for one domain.
+* Mail for | A host or domain, with or without everything below it.
+* Delivery | Usually **SMTP**.
+* Send to | The name or address of the server.
+* Ignore MX for SMTP delivery | **Yes** goes straight to this server and does not ask DNS. That avoids mail going round in circles.
+> edit_generic.cgi | The sender's address that others see for one person.
+* Mail from | The user or address on this server.
+* Change to | The address that others see and answer to.
+> edit_domain.cgi | One domain that is changed into another in addresses.
+* From domain | The old one.
+* To domain | The new one.
+> edit_access.cgi | One rule about mail from or to somebody.
+* Mail source | An address, a network, a user or a domain.
+* Match against | **From: address** for the sender, or **Connection information** for the server that delivers.
+* Action | **Reject** refuses, **Discard silently** throws it away, and **Allow relaying** lets it pass through this server.
+! Allow relaying only for your own computers.
+> mailq_search.cgi | The waiting messages that fit your search. Select some to send them now or to delete them.
+! Deleted messages are gone, and the senders are not told.
+
+@ sgiexports
+> edit_export.cgi | A folder that other Unix and Linux computers can use over the network (NFS).
+* Directory to export | The folder.
+* Export to hosts/netgroups | Which computers may use it. Never leave it open for all on the internet.
+* Read-only? | **Yes** when nobody there should change anything.
+* Root user permissions | What an administrator of the other computer may do here. Leave the default.
+* Sync after writes? | Safer when the power fails, but slower.
+
+@ shorewall shorewall6
+> check.cgi | Shows whether the firewall's tables have mistakes, before you make them count.
+? An error is found | The table and line are named. Correct it, and check again. The running firewall has not changed.
+> status.cgi | Whether the firewall runs, and which rules are active, with a count of what each has let through or refused.
+> dump.cgi | Everything about the firewall in one long text. It is meant for people who help you.
+! It shows addresses in your network. Do not publish it as it is.
+
+@ smart-status
+> action.cgi | Starts a test on the disk itself, or has it collect its numbers. A test goes on in the background, and you can use the server meanwhile.
++ A short test takes about two minutes, and a long one several hours. Look at the disk's page afterwards for the result.
+
+@ smf
+> instance_viewer.cgi | One service, its state and what belongs to it.
+* View Dependency/Dependent Trees | What it needs, and what needs it.
+? The state is "maintenance" | It failed several times. Read its log, put it right, and then clear the state.
+> svc_chooser.cgi | A list of services. Choose one, and it is entered in the form.
+> path_chooser.cgi | A list of folders and files. Choose one, and it is entered in the form.
+> wizardtest.cgi | A page with which the makers of this module try its steps. You do not need it.
+> smfwizard_service.cgi,smfwizard_instance.cgi,smfwizard_dependency.cgi,smfwizard_dependent.cgi,smfwizard_exec.cgi,smfwizard_property_group.cgi,smfwizard_property.cgi,smfwizard_restarter.cgi,smfwizard_manpage.cgi,smfwizard_template.cgi | One step of making a new service from a program of your own.
++ You enter its name, what must run before it, and the commands that start and stop it. The other steps can be left out.
+% The least that is needed
+- Give the service a name such as `application/myapp`.
+- Say that it needs the network, if it does.
+- Enter the command for starting, with its full path, and one for stopping.
+- Create it, and look at its state on the first page.
+? It goes into maintenance at once | The command failed. Its log tells why.
+
+@ software
+> do_install.cgi | Shows whether the package was installed, and which files came with it.
+? Another package is missing | Install that first, or use the search for packages on the first page. That fetches everything that is needed.
+> ipkg-edit_pack.cgi | One package on a small device, with what it is for.
+* List Files | What it put on the disk.
+* Uninstall | Look first whether another program needs it.
+> rpmfind.cgi | Packages from the website rpmfind.net that fit your search.
+* Distribution | For which system it was made. Take only one for exactly your system and version.
+! Packages from there are not checked by the makers of your system. Look in your system's own source first.
+
+@ spam
+> edit_score.cgi | When a message counts as spam. Each test gives points, and too many points make it spam.
+* Hits above which a message is considered spam | `5` is usual. A lower number finds more spam, but also takes good mail for it.
+* SpamAssassin test scores | Changes the points of one test. `0` switches it off.
+* Use Bayesian learning classifier? | **Yes**: it learns from what you mark as spam or not.
+* Skip RBL open-relay check? | **No**: asking the public lists of spammers helps a lot.
+* Languages in email that are not considered potential spam | Choose the languages that you really get.
+* Networks and hosts to trust | Your own mail servers, so that they are not taken for the sender.
+~ What happens with spam is decided elsewhere, for example in [Procmail Spam Delivery](/spam/edit_procmail.cgi) or in Virtualmin.
+? Good mail is marked as spam | Look in its headers for the tests that gave points. Lower those, or put the sender on the list of allowed ones.
+> edit_header.cgi | Tests of your own: words in the subject, the text or the links that give points.
+* Header tests | **For header**, such as `Subject`, with a pattern.
+* Body tests | A pattern in the text of the message.
+* Email URL tests | A pattern in the links.
+* Tests based on others | Counts when several tests fit together.
+* SpamAssassin test scores | Give your test its points here, or it counts only 1.
+* Allow users to define tests? | **No** is safer and faster.
+% Mark a certain subject
+- In **Header tests** enter the name `MY_LOTTERY`, the header `Subject`, **Matches..** and `/lottery/i`.
+- Under the scores enter `MY_LOTTERY` with `3`, and save.
+> edit_user.cgi | Helpers of SpamAssassin that ask others on the internet whether they know a message as spam.
+* Can SpamAssassin do DNS lookups? | **Yes**. The lists of spammers need it.
+* Razor request timeout in seconds | How long to wait. Leave the default.
+* Location of DCC client program | **In PATH** when it is installed.
+* Location of Pyzor client program | The same.
+~ The programs Razor, Pyzor and DCC must be installed separately. Without them these lines do nothing.
+> edit_priv.cgi | Files and folders of SpamAssassin for the whole server. Leave them all at the default.
+* Automatic whitelist file path | Where it remembers people who usually send good mail.
+* DCC command arguments | Only when the makers of DCC tell you to.
+
+@ squid
+> edit_nauth.cgi | The people who may use the proxy with a name and password.
+* Add a new proxy user. | Only for the proxy. It opens nothing else on the server.
+~ They are asked only when a rule in [Access Control](/squid/edit_acl.cgi) demands it.
+> purge.cgi | Shows whether the copy of this address was removed. The next visitor gets a fresh one.
+? It is refused | Squid must allow the method `PURGE` for this server itself in [Access Control](/squid/edit_acl.cgi).
+> cachemgr.cgi | Numbers from inside Squid. Enter the password if you set one under [Cache Manager Passwords](/squid/edit_cachemgr.cgi).
+* General Runtime Information | How many requests there were, how many came from the cache, and how much memory is used.
+
+@ sshd
+> list_hosts.cgi | How this server behaves when it connects to **others** with SSH. It says nothing about who may come in.
+* All Hosts | What counts for every connection.
+* Add options for client host. | Settings for one server, such as another port or user name.
+% Save typing
+- Add a host with a short name such as `backup`.
+- Enter the real name, the port and the user, and save.
+- After that, `ssh backup` is enough.
+
+@ webalizer
+> view_log.cgi | The finished report about the visitors of a website.
+* Visits | How often people came. This is closer to the truth than **Hits**, which counts every picture too.
+~ Search engines and other programs are counted as well, so the real numbers are lower.
+
+@ webmin
+> newkey.cgi | Shows the new key and certificate for this panel.
+~ Nobody else signed it, so browsers warn about it. A certificate from Let's Encrypt avoids that: see [SSL Encryption](/webmin/edit_ssl.cgi).
+> newcsr.cgi | A request that you send to a company that signs certificates.
++ Copy the part with **CERTIFICATE REQUEST** to the company. What you get back is entered under [SSL Encryption](/webmin/edit_ssl.cgi), together with the key.
+! Never send the private key to anyone.
+> setup_ca.cgi | Shows whether your own authority for certificates was made. People can now ask for a certificate and sign in without a password.
+> change_bind.cgi | Takes the new address or port for this panel, and sends your browser there.
+? The page does not come back | The new port is closed in the [firewall](/firewalld/). On the server, put the old `port=` line back in `/etc/webmin/miniserv.conf` and restart Webmin.
+> change_ssl.cgi | Changes encryption for this panel, and sends your browser to the new address.
+? The page does not come back | Type the address again, with `https://` at the front.
+> change_theme.cgi | Changes how the panel looks. The page loads again by itself.
+> change_overlay.cgi | Adds a small change on top of the theme. The page loads again by itself.
+> change_osdn.cgi | Shows that files that were downloaded and kept have been removed. Nothing that is installed is touched.
+> export_mod.cgi | Packs the chosen modules into one file, to install them on another server.
+> standard_chooser.cgi | A list of modules that can be downloaded. Choose one, and it is entered in the form.
+
+@ virtual-server
+> recovery.cgi | Sends a person with a mailbox in this domain their password, to their recovery address elsewhere.
+* Send Password | The question above says what will happen. If Virtualmin does not know the present password, it makes a **new** one, and the old one stops working.
+! A password in an email can be read by others. Ask the person to change it afterwards.
+~ The recovery address is part of the user's own page under **Edit Users**.
+> mailusers.cgi | Shows which mailboxes your message was sent to.
+> notify.cgi | Shows which owners of domains your message was sent to.
+> csr.cgi | Shows the new certificate, or the request that you send to a company that signs certificates.
++ Copy only the request to the company. Install what you get back on the tab for updating the certificate.
+! Never send the private key to anyone.
+> newkey.cgi | Shows whether the new certificate was installed for this domain.
+? "Does not match" | The certificate belongs to another key. Use the key that was made together with the request.
+> bwreset.cgi | Counts the traffic again from the logs. With long logs this can take hours, in the background.
+> fixperms.cgi | Gives files back to the owner of the domain where they belonged to somebody else.
+? A website works again only for a while | Something puts files there as `root`. Upload them as the owner of the domain.
+> add_script.cgi | Shows whether the new installer for web apps was added.
+! An installer runs with full rights on your server. Take one only from somebody you trust.
+> install_dkim.cgi | Installs the program that signs outgoing mail. Go back afterwards and switch the signing on.
+> install_postgrey.cgi | Installs the program that asks unknown senders to try again later. Go back afterwards and switch it on.
+> install_ratelimit.cgi | Installs the program that limits how much mail each domain may send. Go back afterwards and set the limits.
+> import.cgi | Shows what Virtualmin will take over from a domain that already exists, and then does it.
++ Read the list before you confirm. What it does not name is not managed by Virtualmin afterwards.
+> oauth.cgi | Google sends you here after you allowed access, for backups or DNS.
+? It says that a service is not activated | Open the page of your project at Google, switch that service on, and try again.
+> postsave.cgi | Shows that the changes were saved, with what you should do next.
+> switch_theme.cgi | Changes the look of the panel to the one that Virtualmin recommends. You can go back in [Webmin Themes](/webmin/edit_themes.cgi).
+> unalias.cgi | Asks before an alias becomes a domain with a website of its own.
+~ An alias shows the pages of another domain. Afterwards it has its own folder, which is empty at first.
+> unsub.cgi | Asks before a sub-domain becomes a sub-server of its own.
+~ A sub-domain is a folder inside another website. Afterwards it has its own settings and logs.

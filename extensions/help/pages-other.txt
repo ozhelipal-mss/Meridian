@@ -1,0 +1,1010 @@
+# Page guides for clusters, network disks, VPNs, firewalls, Solaris and BSD tools. Format: see help-lib.pl
+
+@ nis
+> edit_client.cgi | Lets this server take its users and other lists from a NIS server.
+* NIS domain | The name that was chosen on the NIS server. It has nothing to do with a domain on the internet. **None (NIS disabled)** switches it off.
+* NIS servers | **Listed below ..** with the address is safer than **Find by broadcast**, which believes the first answer.
+~ Then choose in [Client Services](/nis/list_switches.cgi) which lists really come from NIS.
+! NIS is old and sends everything readable through the network, scrambled passwords too. For something new, use [LDAP](/ldap-client/).
+> list_switches.cgi | For each kind of information, where this server looks and in which order.
+* Data sources | `files` are the local files, `nis` is the NIS server and `dns` the name server.
+~ Click a service to change its order.
+> edit_switch.cgi | The order for one kind of information. The next source is asked when the one before knows nothing.
+* Service name | What it is about, such as users or groups.
+! Keep the local files first for users, so that `root` can always sign in.
+> old_edit_switch.cgi | The same choice on older systems: for each service, the places where it is looked up, in order.
+! Keep the local files first for users, so that `root` can always sign in.
+> edit_server.cgi | Makes this server give its lists to others.
+* Enable NIS server? | Switches it on.
+* Serve NIS domain | A name of your own, the same on every computer.
+* Server type | **Master NIS server** has the lists. **Slave of server** keeps a copy for when the master is away.
+* NIS tables to serve | Usually users, groups and hosts.
+* Minimum UID for 'Unix user' table records | Accounts below this number stay private. Use `1000`, so that `root` is never given away.
+* Push updates to slaves? | **Yes** when you have a slave.
+~ Afterwards limit who may ask in [Server Security](/nis/edit_security.cgi).
+> edit_security.cgi | Which computers may read the lists.
+* Allowed clients | A **Netmask** and a **Network/host address**, such as `255.255.255.0` with `192.168.1.0`.
+* Clients must be on trusted port? | Only programs run by an administrator can ask.
+* Client map restrictions | Hides certain lists or fields from certain computers.
+! Never leave **Any host** on a server that the internet can reach. Anyone could fetch the scrambled passwords.
+> edit_tables.cgi | The lists that this server gives to the others. Choose one, and change its lines.
+* Edit NIS table : | Which list you see.
+* Add a new record | A new line.
+* Edit table manually | The list as text.
+* Rebuild NIS tables | Makes the version that the other computers read. Do this after a change that you made elsewhere.
+~ On a slave nothing can be changed here. Go to the master.
+> edit_passwd.cgi,edit_passwd_shadow.cgi,edit_passwd_shadow_full.cgi,old_edit_passwd_shadow.cgi | One person who can sign in on every computer of the NIS domain.
+* Username | Small letters, without spaces.
+* User ID | A number that nobody else has. It decides whose files are whose.
+* Home directory | The same path on every computer, usually shared through [NFS](/exports/).
+* Shell | `/bin/bash` to work, or `/sbin/nologin` for no terminal.
+* Password | **Normal password** and the new one. **No login allowed** locks the person out.
+* Primary group ID | The number of the person's group.
+> edit_group.cgi,edit_group_shadow.cgi | One group that every computer of the NIS domain knows.
+* Group name | Small letters.
+* Group ID | A number that no other group has.
+* Password | **No password required** is usual. It is hardly ever used.
+* Group members | The names of the people.
+> edit_hosts.cgi | A name and an address of a computer, for all others.
+* IP address | Its address.
+* Hostname | Its name.
+* Aliases | Short or other names.
+~ [DNS](/bind8/) does the same in a newer way.
+> edit_aliases.cgi | A mail alias for every mail server in the NIS domain.
+* Address | The name before the @.
+* Alias to | Where the mail goes. Separate several with commas.
+> edit_ethers.cgi | Which hardware address belongs to which computer. Some start their systems over the network this way.
+* Ethernet address | The number of the network card, such as `00:1a:2b:3c:4d:5e`.
+* IP address | The computer's address.
+> edit_netgroup.cgi | A named group of computers and people, for use in rules such as who may use an NFS share.
+* Netgroup name | One word. In rules it is written with an @ in front.
+* Members | Each has a host, a user and a domain. **Any** leaves it open.
+> edit_netmasks.cgi | The size of a network, for all computers.
+* Network address | Such as `192.168.1.0`.
+* Netmask | Such as `255.255.255.0`.
+> edit_networks.cgi | A name for a network. Only shown in lists, for people to read.
+* Network name | One word.
+* IP address | The network, such as `192.168.1.0`.
+> edit_protocols.cgi | A name and number of a network protocol, such as `tcp` with 6.
+* Protocol name | The name.
+* Number | Fixed all over the world. You hardly ever change this list.
+> edit_rpc.cgi | A name and number of a program that is called over the network, such as `nfs`.
+* Program name | The name.
+* Number | Fixed by its maker.
+> edit_services.cgi,edit_services2.cgi | A name for a port, such as `smtp` for 25.
+* Service name | The name.
+* Protocol | `tcp` or `udp`.
+* Port | The number.
+~ It only gives a name. It does not open or start anything.
+
+@ cluster-webmin
+~ This module changes many Webmin servers together. They must first be in [Webmin Servers Index](/servers/) with a login.
+> edit_host.cgi | One server that is looked after from here, with its modules and accounts.
+* Refresh Users and Modules | Reads them again, when something was changed on that server itself.
+* Remove From Managed List | It is only no longer looked after from here. Nothing changes on it.
+> user_form.cgi | Makes the same Webmin account on several servers.
+* Username | The name for signing in.
+* Member of group | The group from which it gets its modules.
+* Password | **Set to** and the password, or **Unix authentication** to use that of the server's own user.
+* IP access control | From which addresses the person may sign in.
+* Modules | What the person may use.
+* Server(s) to create on | All, or only some.
+> group_form.cgi | Makes the same Webmin group on several servers.
+* Group name | One word.
+* Modules | What its members may use.
+* Server(s) to create on | All, or only some.
+> edit_user.cgi | Changes a Webmin account on every server that has it.
+* Leave unchanged | What you do not touch stays different on each server.
+* Add selected modules.. | Gives more, without taking anything away.
+* Only selected modules.. | Exactly these, everywhere.
+* User Exists on Servers | Where it is.
+* Edit ACL for | What the person may do inside one module.
+! **Delete** removes the account on every server.
+> edit_group.cgi | Changes a Webmin group on every server that has it.
+* Modules for members | What they may use.
+* Leave unchanged | What you do not touch stays as it is on each server.
+* Group Exists on Servers | Where it is.
+> delete_group.cgi | Asks before a group and its members are deleted on every server.
+! The people in it can no longer sign in to Webmin. Move them to another group first if they should stay.
+> edit_acl.cgi | What a person or group may do inside one module.
+* Can edit module configuration? | **No** for everyone who is not an administrator.
+* Save on all hosts | The same limits everywhere.
+* Save only on this server | Only on the server from which they were read.
+~ The fields are those that [Webmin Users](/acl/) shows for the same module.
+> edit_mod.cgi | One module, and on which servers it is installed.
+* Installed on Servers | With the version on each, so that you see where it is old.
+* Edit config on | Its settings on one server, or on all.
+* Edit ACL for | What one person may do in it.
+* Depended upon by | Modules that would no longer work without it.
+> edit_config.cgi | The settings of one module, for one server or for several.
++ The fields show the values of the server you chose. **Save** writes them to all that are named at the top.
+! Paths can differ between systems. Do not copy the settings of a Debian server to a Red Hat one without looking.
+> delete_mod.cgi | Removes a module from the servers that you chose.
+* Remove from users and reset access control settings? | **Yes** when it should not come back.
+~ Only the pages in Webmin go. The program that they look after stays.
+> sync_form.cgi | Adds missing Webmin accounts, so that every server has the same.
+* Servers to synchronize | Those that should get them.
+* Users to create | **All missing users**, or only some.
+* Groups to create | The same for groups.
+* Only show what would be done? | **Yes** the first time.
+~ It only adds. Accounts with the same name are left as they are.
+
+@ cluster-usermin
+~ This module looks after Usermin on many servers. They must first be in [Webmin Servers Index](/servers/) with a login.
+> edit_host.cgi | One server that is looked after from here, with its Usermin modules and themes.
+* Refresh Users and Themes | Reads them again.
+* Remove From Managed List | Nothing changes on that server.
+> edit_mod.cgi | One Usermin module, and on which servers it is installed.
+* Installed on Servers | With the version on each.
+* Depended upon by | Modules that would no longer work without it.
+> delete_mod.cgi | Removes a Usermin module from the servers that you chose. People there can no longer use it.
+> edit_acl.cgi | What people may do inside one Usermin module.
+* Save on all hosts | The same everywhere.
+* Can edit module configuration? | Usually **No**.
+> sync_form.cgi | Adds what is missing, so that every server has the same accounts.
+* Servers to synchronize | Those that should get them.
+* Only show what would be done? | **Yes** the first time.
+~ Usermin normally uses the server's own users. See [Cluster Users and Groups](/cluster-useradmin/) for those.
+
+@ cluster-useradmin
+~ This module changes users on many servers together. They must first be in [Webmin Servers Index](/servers/) with a login.
+> edit_host.cgi | One server that is looked after from here, with its users and groups.
+* Refresh Users and Groups | Reads them again, when something was changed on that server itself.
+* Remove From Managed List | Nothing changes on that server.
+> user_form.cgi | Makes the same user on several servers. The fields are those of [Users and Groups](/useradmin/).
+* User ID | The same number everywhere, so that shared files belong to the right person.
+* Create home directory if missing? | **Yes**.
+* Do above file operations on | **One server** when the home folders are shared between them, and otherwise **All servers**.
+* Create user in other modules? | Also makes, for example, a mailbox or a Samba user.
+* Server(s) to create on | All, or only some.
+> edit_user.cgi | Changes a user on every server that has them.
+* Don't change | What you do not touch stays as it is on each server.
+* Add to groups | Adds, without taking other groups away.
+* Do above file operations on | Where files are moved or given to a new owner.
+* Exists on Servers | Where the user is.
+* Add to Other Servers | Makes the user where they are missing.
+> group_form.cgi | Makes the same group on several servers.
+* Group ID | The same number everywhere.
+* Server(s) to create on | All, or only some.
+> edit_group.cgi | Changes a group on every server that has it.
+* Add users | Adds people without removing others.
+* Remove users | Takes only these out.
+* Exists on Servers | Where the group is.
+> delete_user.cgi | Deletes a user on every server.
+* Delete home directory if exists on | With **All servers** the files are gone everywhere.
+* Delete user in other modules? | Also removes, for example, the Samba user.
+! Files cannot be brought back. To keep somebody out for a while, lock the password instead.
+> delete_group.cgi | Deletes a group on every server.
+! Files that belonged to it then show only a number. Look first whether something still uses the group.
+> search_user.cgi | The users that fit your search, and on which servers they are.
++ Click a name to change the user on all of them.
+? A user is missing | The list is a copy. Open the server and press **Refresh Users and Groups**.
+> search_group.cgi | The groups that fit your search, and on which servers they are.
++ Click a name to change the group on all of them.
+> sync_form.cgi | Adds missing users and groups, so that every server has the same.
+* Servers to synchronize | Those that should get them.
+* Users to create | **Users with UID in range**, such as from `1000`, leaves out the accounts of the system.
+* Only show what would be done? | **Yes** the first time.
+* Create home directories? | **Yes**, unless they are shared.
+~ It only adds. It does not change users who exist.
+
+@ cluster-passwd
+> edit_passwd.cgi | Changes a password on every server that [Cluster Users and Groups](/cluster-useradmin/) looks after.
++ Enter the new password twice. The page then shows each server and whether it worked.
+* Change password in other modules? | Also changes, for example, the Samba password.
+? One server failed | It was not reachable. Repeat it when it is back, otherwise the old password still works there.
+
+@ cluster-software
+~ This module installs programs on many servers together. They must first be in [Webmin Servers Index](/servers/) with a login.
+> edit_host.cgi | One server, with everything that is installed on it.
+* Package system | Servers with different systems need different packages: `deb` for Debian and Ubuntu, `rpm` for Red Hat and its relatives.
+* Refresh Packages | Reads the list again.
+> install_pack.cgi | Shows what is in the package before it is installed.
+* Package(s) to be installed | Compare the name and version.
+* Server(s) to install on | Only servers with the same package system.
+> do_install.cgi | Shows for each server whether the installation worked.
+? It failed on one server | The message tells why, often because another package is missing there.
+> search.cgi | Packages that fit your search, on all servers.
++ Click a name to see where it is installed, and in which version.
+* Uninstall Selected Packages From: | One server, or all.
+> delete_pack.cgi | Removes one package from the servers that you chose.
+! Another program may need it. Try it on one server first.
+> delete_packs.cgi | Removes several packages from the servers that you chose. **Delete them all** starts it.
+! Read the list once more. Never remove packages whose purpose you do not know.
+> compare_form.cgi | Finds out where servers differ in what is installed.
+* Servers to compare | At least two, with the same system.
+* Packages to show | **Only mismatches** is what you usually want.
+> compare.cgi | A table with a column for each server.
+* Missing | It is not installed there.
+* OK | It is the same as on the others.
+~ A server with older versions was probably not updated: see [Software Package Updates](/package-updates/).
+
+@ cluster-cron
+> edit.cgi | A command that runs by itself at set times, on several servers.
+* Run on servers | All, a group, or single ones. **this server** is the one you are on.
+~ The other fields are those of [Scheduled Cron Jobs](/cron/). This server starts the command on the others, so it must be running at that time.
+% Try it first
+- Create it with one server, and use the button to run it now.
+- Read the result, and then add the others.
+
+@ cluster-copy
+> edit.cgi | Copies files from this server to others, now or at set times.
+* Files to copy | One path on each line. A folder is copied with everything in it.
+* Destination directory | **Copy to this directory** puts them there directly. **Copy full paths under directory** also makes the folders above: with `/`, each file goes to the same place as here.
+* Command to run before copying | On this server or on the others.
+* Command to run after copying | For example to restart a service with its new settings.
+* Copy to servers | All, a group, or single ones.
+* Copy on schedule? | **Yes, at times selected below ..**
+! Files with the same name are written over. Do not copy files that are different on each server, such as those with its name or address.
+
+@ iscsi-client
+> list_conns.cgi | Disks of other servers that this one uses over the network. Each line is a connection.
+* Target name | The name of the disk on the other server.
+* Local device | What it is called here, such as `/dev/sdb`. It is used like a disk of its own.
+* Disconnect Selected | Ends it. Unmount the disk first.
+% Use a network disk
+- Enter the name or address of the server, and press **Connect..**.
+- Choose the target and add the connection.
+- The new disk appears in [Partitions on Local Disks](/fdisk/). Make a partition and a filesystem there, only if it is new.
+- Mount it in [Disk and Network Filesystems](/mount/).
+! Only one server at a time may use such a disk with a normal filesystem. Two at once destroy it.
+> add_form.cgi | Chooses which disk of the other server to use.
+* Connect to target | One of those it offers. Choose just the one that is meant for this server.
+* iSCSI interface | **Choose automatically** is right.
+* Login to server | The name and password when the server asks for them.
+? The list is empty | The other server does not allow this one. Its rules go by address, or by the initiator name under [Authentication Options](/iscsi-client/edit_auth.cgi).
+> view_conn.cgi | One connection, its state and the disk that belongs to it.
+* Session state | It should be logged in.
+* Constant device name | Use this one when mounting. The short name can change after a restart.
+* Used by | What is on it and where it is mounted.
+* Disconnect Connection | Unmount it first.
+> delete_conns.cgi | Asks before connections are ended, and shows what still uses them.
+! If something is listed, go back and unmount it. Otherwise data that was not yet written is lost.
+> list_ifaces.cgi | The network cards through which iSCSI connects. The automatic one is enough for most.
+* Transport | `tcp` for a normal network card.
+* Used by | Connections that go through it.
+~ Add one only when the disks are in a network of their own.
+> delete_ifaces.cgi | Asks before interfaces are removed. Connections that use them stop working.
+! End those connections first.
+> edit_auth.cgi | How this server proves who it is.
+* Local system initiator name | Its name for the other server. It must be different on every computer. After copying a server, make a new one.
+* Authentication method | `CHAP` for a name and password.
+* Login to server | The name and password that the other server knows.
+* Login to client | The other direction: the server also proves who it is.
+* Discovery login to server | Only needed for asking which disks there are.
+~ It counts for new connections. Existing ones keep what they had.
+> edit_timeout.cgi | What happens when the network is away for a moment.
+* Time to wait before failing SCSI commands | Programs wait this long before they get an error. `120` seconds is usual.
+! With **Wait forever**, programs hang until the disk is back.
+> edit_iscsi.cgi | Other settings for the connections.
+* Connect sessions at boot time? | **Yes**, so that the disks are there after a restart.
+* Number of times to re-try login | Leave the default.
+* Maximum commands queued per session | Only for speed. Leave the default.
+
+@ iscsi-server
+~ A **device to share** is a disk or file. A **combination** can join several. A **target** offers one of them in the network.
+> list_extents.cgi | The disks, partitions and files of this server that can be offered.
+> edit_extent.cgi | One disk, partition or file to offer.
+* File or disk device to share | A partition, a RAID or LVM volume, or a large file.
+* Size of extent to share | **Entire file or device**, or only a part.
+! Whatever is on it belongs to the other computer from then on. Never choose something that is in use here.
+~ Next, offer it as a [target](/iscsi-server/list_targets.cgi).
+> list_devices.cgi | Several devices that act as one.
+> edit_device.cgi | Joins devices.
+* Combination type | **Linear (RAID0)** adds their sizes, and all is lost when one fails. **Replicated (RAID1)** keeps the same on each.
+* Member devices | The devices from the list.
+> list_targets.cgi | What the other computers can connect to.
+> edit_target.cgi | Offers a device to other computers.
+* Access mode | **Read/write**, or **Read-only**.
+* Share with network | **Only network** with your own, such as `192.168.1.0/24`.
+! Never share with all networks on a server that the internet can reach.
+> list_users.cgi | Names and passwords for connecting. Without any, everyone in the network may.
+> edit_user.cgi | One name with a password.
+* Client username | What the other computer sends.
+* Authentication method | `CHAP` does not send the password itself.
+* Client password | Between 12 and 16 letters work everywhere.
+> edit_opts.cgi | Settings for the whole iSCSI server.
+* Name visible to clients | Leave the default.
+* Listen on port | `3260`.
+* Maximum concurrent sessions | How many connections at once.
+> edit_manual.cgi | The configuration as text.
+! Nothing is checked. Copy the text first.
+
+@ iscsi-target
+> edit_target.cgi | One disk that other computers can use over the network.
+* Target name | A name in the form `iqn.2024-01.com.example:disk1`: year and month, your domain backwards, and a word of your own.
+* Device to share | A partition, a RAID or LVM volume, or a file.
+* IO type | **File based** is fine for most.
+* IO mode | **Write-through caching** is safer. **Write-back caching** is faster, but loses data when the power fails.
+* Authentication by clients | **Allow logins below ..** with a name and a password of 12 to 16 letters.
+* Header checksum | Finds errors in the network. It costs some speed.
+! Never share something that is in use here.
+~ Then say in the list of allowed addresses who may connect, and open port 3260 in the [firewall](/firewalld/) for them.
+> list_allow.cgi | Which addresses may use which disk. The first line that fits decides.
+* Target name | The disk, or all of them.
+* Move | The order matters.
+> edit_allow.cgi | One rule about who may use a disk.
+* Target name | **All targets**, or one.
+* Listed below .. | Addresses or networks, such as `192.168.1.0/24`.
+> edit_auth.cgi | Names and passwords for all disks that have none of their own.
+* Authentication by clients | What the other computers must send, also to see the list of disks.
+* Authentication to clients | How this server proves who it is. Rarely needed.
+> edit_conn.cgi | Limits for connections to all disks.
+* Maximum concurrent sessions | `1` for each disk protects it from being used by two computers at once.
+~ Leave the other fields alone. They are only for speed.
+> edit_timeout.cgi | How the server notices that a computer has gone.
+* Interval between pings when idle | For example `30` seconds.
+* Time to wait for ping response | After that the connection is given up.
+> edit_addr.cgi | Where the server listens.
+* Listen on IP address | The address in the network of the disks. Do not use one that the internet can reach.
+* Listen on port | `3260`.
+* Debug level | Only while you look for a fault.
+> edit_manual.cgi | The configuration as text.
+! Nothing is checked. Copy the text first.
+
+@ iscsi-tgtd
+> edit_target.cgi | One disk that other computers can use over the network.
+* Target name | A name in the form `iqn.2024-01.com.example:disk1`: year and month, your domain backwards, and a word of your own.
+* Storage type | **Backing store** for a partition, volume or file. **Direct device access** hands over a real disk with everything it can do.
+* Device to share | What is offered.
+* Cache writes to device? | **No** is safer when the power fails, **Yes** is faster.
+* Authentication by clients | **Allow logins below ..** with a name and a password of 12 to 16 letters.
+* Allow connections from addresses | Only the computers that need it.
+* Allow connections from initiators | Only computers with these names.
+! Never share something that is in use here.
+~ Open port 3260 in the [firewall](/firewalld/) for these computers only.
+> edit_manual.cgi | The configuration as text. Choose the file first.
+! Nothing is checked. Copy the text first.
+
+@ syslog-ng
+~ Everything goes from a **source**, through **filters**, to a **destination**. A **log target** joins the three.
+> list_sources.cgi | Where messages come from.
+> edit_source.cgi | One place from which messages are collected.
+* Source name | One word.
+* Log source types | Tick what it should read. `/dev/log` is this server's own programs.
+* Kernel log file | Messages of the system's core.
+* Syslog server | Takes messages from other computers. Port `514` is usual.
+* Local IP address | Where it listens for them.
+! Open that port only for your own computers in the [firewall](/firewalld/).
+> list_destinations.cgi | Where messages are written. **View..** opens a file.
+> edit_destination.cgi | One place where messages go.
+* File | A path such as `/var/log/mail.log`. It can contain words such as `$HOST` or `$YEAR`.
+* Create directories? | **Yes** when the path contains such words.
+* Syslog server | Sends the messages to another server. They are then safe there when this one is broken into.
+* Logged-in users | Shows them on the screens of people.
+* Program input | Hands them to a program.
+~ New files also need [Log File Rotation](/logrotate/), or they grow for ever.
+> list_filters.cgi | Rules that choose certain messages.
+> edit_filter.cgi | One rule. A message must meet every condition.
+* At priority.. | How serious it is, such as `err` and above.
+* From facility.. | What it is about, such as `mail`.
+* From program.. | The name of the program.
+* Match expression.. | Words in the text.
+* Complex expression | For "or" and "not", such as `facility(mail) and not level(debug)`.
+> list_logs.cgi | Joins sources, filters and destinations. Without a line here nothing is written.
++ Add one, choose the source, the filters and the destination. With several filters, a message must pass all.
+* Move | With the mark for a final line, the later ones do not see the message any more.
+> edit_log.cgi | Joins what you made before: messages from these sources, that pass these filters, go to these places.
+* Log sources | Where they come from. Choose at least one.
+* Filters to apply | With several, a message must pass **all** of them. With none, everything goes through.
+* Destination files | Where they are written.
+* Target options | The mark for a final line keeps later lines from seeing the message again.
+~ Create the [sources](/syslog-ng/list_sources.cgi), [filters](/syslog-ng/list_filters.cgi) and [destinations](/syslog-ng/list_destinations.cgi) first.
+> list_options.cgi | Settings for everything.
+* Default permissions for log files | `0640` keeps them from other users.
+* Do reverse DNS lookups? | Shows names instead of addresses, but can slow everything down.
+* Keep original hostnames? | **Yes** when messages come through another log server.
+* Messages to buffer before writing | `0` writes each at once.
+* Create directories for log files if needed? | **Yes** when paths contain a date or a name.
+> view_log.cgi | The end of a log file.
+* Only show lines with text | Looks for a word in it.
+* Refresh | Shows new lines.
+~ [System Logs](/logviewer/) shows the other logs of the server.
+
+@ pap
+~ This is about dialling in to the server with a modem. Few servers still do that.
+> list_mgetty.cgi | The serial ports and modems on which the server answers calls.
+* Port PPP config | Settings for this port only.
+* Apply Configuration | Makes changes count. People who are connected are cut off.
+> edit_mgetty.cgi | One port on which the server answers.
+* Serial device | The port, such as `ttyS0` for the first.
+* Type | **Modem**, or **Direct connection** for a cable.
+* Port speed | **Automatic** for a modem.
+* Answer after | How many times it rings first.
+* Modem mode | Data, fax or both.
+> list_secrets.cgi | Names and passwords of people who may dial in.
++ The choices below keep the list in step with [Users and Groups](/useradmin/), for changes made in Webmin.
+> edit_secret.cgi | One person who may dial in.
+* Username | The name.
+* Server | **Any**.
+* Password | **Set to** and the password. It is stored readable, so use it for nothing else.
+* Valid Addresses | **Allow any**, unless the person must have a certain address.
+> edit_options.cgi | How a computer that dials in gets onto the network.
+* PPP IP addresses | The address of this end and the one for the caller.
+* Require authentication? | **Always**.
+* Create proxy ARP entry? | **Yes** lets the caller reach the other computers here.
+* DNS servers for clients | So that names work.
+* Idle time before disconnect | Saves telephone costs.
+> edit_dialin.cgi | Whether calls from a certain number are answered.
+* Phone number | One, those that begin alike, or unknown ones.
+* Action | **Allow** or **Deny**. The first line that fits decides.
+~ Put a line that denies **All numbers** last, to let in only the listed ones.
+
+@ ppp-client
+> edit.cgi | How to dial a provider with a modem. One entry holds one telephone number and login.
+* Dialer name | One word. **Default Settings** lends its values to all others.
+* Phone number | The number of the provider.
+* Dial prefix | For example `0,` to get an outside line. The comma is a pause.
+* Login as user | From your provider.
+* Modem port | **Standard modem**, or the port it is on.
+* Use assigned DNS servers? | **Yes**, so that names work.
+* Re-connect if disconnected? | **Yes** can be expensive when you pay by the minute.
+* Idle timeout (in seconds) | Hangs up when nothing happens.
+~ Go back, choose it beside **Connect with:** and press that button. The page shows the conversation with the modem.
+
+@ pptp-server
+! PPTP is old, and its encryption has been broken for years. Use it only when a device can do nothing else, and [IPsec](/ipsec/), OpenVPN or WireGuard for everything new.
+> edit_conf.cgi | From where people can connect, and which addresses they get.
+* Listen on address | **All addresses**, or one.
+* PPP options file | **PPTP-specific settings** keeps them apart from those for modems.
+* PPP baud rate | Leave the default.
+~ The addresses for the server's end and for the clients must be free in your network, and outside the range of your [DHCP server](/dhcpd/).
+~ Port 1723 and the protocol GRE must be open in the firewall.
+> edit_options.cgi | How the connections are secured.
+* Require authentication? | **Always**.
+* Create proxy ARP entry? | **Yes** lets people reach the other computers in your network.
+* Server name for authentication | Must fit the server name of the accounts.
+~ Of the methods below, choose **Must be used** for MS-CHAP version 2 and MPPE with 128 bits, and **Cannot be used** for the older ones.
+> list_secrets.cgi | The people who may connect.
++ Only accounts for this server are shown here.
+> edit_secret.cgi | One person who may connect.
+* Username | What they enter on their computer.
+* Password | **Set to** and a long password. It is stored readable, so use it for nothing else.
+* Valid Addresses | **Allow any**, or one fixed address for this person.
+> list_conns.cgi | Who is connected now, from where and since when.
+* Client VPN address | The address the person has in your network.
++ Click the name of the interface to disconnect somebody. Deleting an account does not end a connection.
+
+@ pptp-client
+> edit.cgi | A connection from this server to a PPTP VPN elsewhere.
+* Tunnel name | One word.
+* Connect to server | Its name or address.
+* Login as user | From the administrator there. In a Windows domain, the name of the domain goes in front.
+* Login with password | The password.
+* Add default route? | **No** sends only traffic for that network through the tunnel. **Via other end** sends everything.
+* Routes to add after connecting | The networks at the other end, such as `192.168.5.0` with `255.255.255.0`.
+! With everything sent through the tunnel, you may lose your connection to this server.
+~ PPTP is no longer secure. Ask the other side for something newer.
+> edit_opts.cgi | Settings for all tunnels that use the standard file.
+* Maximum sending packet size | Try `1400` when small pages work and large ones hang.
+* Maximum receiving packet size | The same for the other direction.
+~ Windows servers usually demand encryption with MPPE.
+
+@ ipsec
+> edit.cgi | One encrypted connection between this server and another, or between the networks behind them. The page has the same questions twice: once for this side and once for the other.
+* Connection name | One word, the same at both ends. **Defaults for all connections** lends its values to the others.
+* At IPsec startup | **Start connection** builds it at once. **Add connection** waits for the other side.
+* Connection type | **Tunnel (host or network)** joins networks. **Transport (host to host only)** is between two servers.
+* Authentication method | **RSA key** or **Shared secret**. It must be the same at both ends.
+* Public IP address | How the server is reached on the internet.
+* System identifier | How it calls itself. With a changing address, use a name with an @ in front.
+* Private subnet behind system | The network behind it, such as `192.168.1.0/24`.
+* System's public key | Copied from the other server. It is not secret.
+* Perfect forwarding secrecy? | **Yes**.
+% Join two offices
+- The networks must be different, such as `192.168.1.0/24` and `192.168.2.0/24`.
+- Fill in both sides, choose a shared secret and create the connection.
+- Enter the same secret for both under [Secret Keys](/ipsec/list_secrets.cgi).
+- Do the same on the other server, or use [Export Configuration](/ipsec/export_form.cgi).
+- Open the UDP ports 500 and 4500 in both firewalls, and start the connection.
+? It connects, but nothing gets through | **Enable IP forwarding?** is off in [Server Configuration](/ipsec/edit_config.cgi), or the firewall changes the addresses of this traffic.
+> edit_config.cgi | Settings for the VPN server itself.
+* Network interfaces for IPsec | **Default route interface** is the card to the internet.
+* Enable IP forwarding? | **Yes**, so that computers behind this server can use the connection.
+* Enable NAT traversal? | **Yes**, when one side is behind a router.
+* Syslog logging level | Where its messages go.
+> list_secrets.cgi | The secrets with which servers prove who they are.
+* Shared password | The same at both ends.
+* RSA key | A pair. The secret half stays here, and the public half goes to the other server.
+! Keep them private. Anyone who has one can pretend to be this server.
+> edit_secret.cgi | One secret, and between whom it is used.
+* Secret key is for | **Hosts** with both addresses, or **Any host** when the other one changes its address.
+* Key type | **Shared password** is easier.
+* Key value | At least 20 mixed letters and numbers. Hand it over by telephone and not by mail.
+> edit_policy.cgi | Networks for which IPsec has a rule even without a connection of their own.
+* Network address | The network, such as `192.168.5.0`. `0.0.0.0` with prefix 0 means everything.
+* Prefix | `24` for a network of 254 computers.
+! Never block, or demand encryption for, the network from which you use this page.
+> edit_policy.cgi?policy=block | Networks with which this server never talks.
+! Never enter the network from which you use this page.
+> edit_policy.cgi?policy=clear | Networks with which this server always talks without encryption, even when the other side offers it.
+> edit_policy.cgi?policy=private | Networks with which this server talks only when it is encrypted. Without encryption nothing gets through.
+! Never enter the network from which you use this page, unless its computers use IPsec too.
+> edit_policy.cgi?policy=private-or-clear | Networks with which this server encrypts when the other side can, and talks openly otherwise.
+> edit_policy.cgi?policy=clear-or-private | Networks with which this server talks openly, unless the other side asks for encryption.
+> export_form.cgi | Writes one connection as text, for the server at the other end.
+* Display configuration in browser | Copy it from there.
+* Write configuration to file .. | Keeps it on this server.
+~ The secret is not in it. Hand that over separately.
+> import_form.cgi | Reads a connection that was exported on the other server.
+* Import from upload file .. | A file on your computer.
+* Overwrite existing connection with the same name? | **No**, unless you want to replace it.
+~ Then add the same secret under [Secret Keys](/ipsec/list_secrets.cgi).
+
+@ shorewall shorewall6
+~ Shorewall works with **zones**: parts of the network, such as the internet, your office and the server itself. Policies say what is allowed between them, and rules are the exceptions.
+> list.cgi | One of Shorewall's tables. Each line is an entry, and they are read from the top.
+* Move | Changes the order.
+* Manually Edit File | The table as text.
+~ Nothing counts before **Apply Configuration** on the first page. Press **Check Firewall** before it.
+! Keep a second connection open when you change a firewall, and never close the port of Webmin (10000) or SSH (22) for yourself.
+> edit.cgi | One entry of a table. New ones go to the end, unless you choose a place.
+~ Afterwards use **Check Firewall** and **Apply Configuration** on the first page.
+> list.cgi?table=zones,edit.cgi?table=zones | The parts of the network, each with a short name. A zone does nothing by itself.
+* Zone ID | A short word, such as `net` or `loc`.
+* Zone type | **Firewall system** is the server itself, and **IPv4** a normal network.
+% The usual zones
+- `fw` for the server, `net` for the internet and `loc` for your own network.
+- Then join each to a network card under **Network Interfaces**.
+> list.cgi?table=interfaces,edit.cgi?table=interfaces | Which network card leads to which zone.
+* Interface | The card, such as `eth0`.
+* Zone name | What is behind it.
+* Broadcast address | **Automatic**.
+* Options | `tcpflags` and `nosmurfs` are good for the card to the internet. `dhcp` is needed when it gets its address that way.
+? The server cannot be reached after a change | The card with the internet is missing here, or has another name now.
+> list.cgi?table=policy,edit.cgi?table=policy | What happens between two zones when no rule says otherwise.
+* Source zone | Where the traffic comes from.
+* Destination zone | Where it wants to go.
+* Policy | **ACCEPT** lets it pass. **REJECT** refuses politely. **DROP** says nothing.
+* Syslog level | Writes refused traffic into the log. `info` is usual.
+% A safe start
+- From the server to any zone: **ACCEPT**.
+- From `net` to any zone: **DROP**, with the level `info`.
+- From any zone to any zone: **REJECT**. This line is the last.
+~ Then open single ports under **Firewall Rules**.
+> list.cgi?table=rules,edit.cgi?table=rules | The exceptions: single ports that are opened or closed. This is the table you use most.
+* Action | **ACCEPT** opens it. **DNAT** sends it on to another computer.
+* Source zone | Usually `net`.
+* Destination zone or port | Usually the firewall itself.
+* Protocol | `tcp` or `udp`.
+* Destination ports | The port, such as `80,443`.
+* Source ports | Leave **Any**. Mistaking it for the other is the usual error.
+* Only hosts in zone with addresses | Lets in only these.
+% Open the website
+- **ACCEPT**, from `net` to the firewall, protocol `tcp`, destination ports `80,443`.
+% Send a port on to another computer
+- **DNAT**, from `net` to the zone `loc`, with that computer's address as the new destination.
+- Enter the protocol and the port that people use from outside.
+> list.cgi?table=masq,edit.cgi?table=masq | Lets the computers behind this server use its internet address. That is what every home router does.
+* Outgoing interface | The card to the internet.
+* Network to masquerade | Your own network, such as `192.168.1.0/24`.
+* SNAT address | Leave empty, unless the server has several addresses.
+~ Traffic between the zones must also be allowed, and forwarding must be on.
+> list.cgi?table=nat,edit.cgi?table=nat | Gives an inner computer an internet address of its own.
+* External address | The address on the internet.
+* External interface | The card to the internet.
+* Internal address | The computer behind it.
+~ It opens nothing. You still need rules. To send on a single port, a **DNAT** rule is enough.
+> list.cgi?table=proxyarp,edit.cgi?table=proxyarp | Lets a computer behind this server keep its own internet address, while the traffic still goes through the firewall.
+* Address to ARP | The computer's internet address.
+* Connected to interface | The card it is behind.
+* External interface | The card to the internet.
+> list.cgi?table=routestopped,edit.cgi?table=routestopped | Who can still reach the server while the firewall is **stopped**. Fill this in before you ever stop it.
+* Interface | The card.
+* Accessible addresses | Your own address or network.
+! Without your own address here, stopping the firewall locks you out.
+> list.cgi?table=tunnels,edit.cgi?table=tunnels | Lets a VPN pass through the firewall.
+* VPN Type | For example **OpenVPN** or **IPsec with NAT**.
+* Zone for interface | Usually `net`.
+* Remote gateway | The address of the other server. `0.0.0.0/0` when it changes.
+~ The network behind the tunnel also needs a zone, an interface and policies.
+> list.cgi?table=hosts,edit.cgi?table=hosts | Two or more zones behind the same network card.
+* Zone | The zone.
+* Interface | The card.
+* IP address or network | Which addresses belong to it.
+~ Such a card has no zone of its own under **Network Interfaces**.
+> list.cgi?table=blacklist,edit.cgi?table=blacklist | Addresses that are always refused.
+* Host or network | Such as `203.0.113.5` or `203.0.113.0/24`.
+* Protocol | Leave **Any** to refuse everything.
+* Ports | Only for `tcp` and `udp`.
+~ In old versions the network card also needs the option `blacklist`. **Refresh Configuration** makes a new line count.
+~ To block attackers by themselves, use [Fail2Ban](/fail2ban/).
+> list.cgi?table=tos,edit.cgi?table=tos | Marks traffic as urgent or not. Few networks take any notice of it.
+* Source zone | Where it comes from.
+* Destination ports | What it is, such as `22`.
+* Type of service | For example a short delay, or as much as possible.
+> list.cgi?table=providers,edit.cgi?table=providers | Two or more internet lines on the same server.
+* Provider name | One word.
+* Provider number | A free number from 1 to 252.
+* Mark number | A number that no other has.
+* Network interface | The card with this line.
+* Gateway router | **Detect automatically** when it comes by DHCP.
+* Track connections | Yes: answers go back by the line on which the question came.
+* Load-balance traffic | Shares new connections between the lines.
+> list.cgi?table=route_rules,edit.cgi?table=route_rules | Decides which internet line certain traffic takes.
+~ First enter the lines under **Additional Routing Providers**.
+> list.cgi?table=params,edit.cgi?table=params | Words of your own for use in the other tables, so that an address stands in only one place.
+* Parameter | A word such as `OFFICE`. In the tables write `$OFFICE`.
+* Value | What it stands for.
+> list.cgi?table=shorewall.conf,edit.cgi?table=shorewall.conf | The main settings of Shorewall. Most stay as they are.
+* Variable | `STARTUP_ENABLED` must be `Yes` before Shorewall starts at all. `IP_FORWARDING` is `On` for a router.
+* Value | What it is set to.
+! Read Shorewall's own manual before you change a variable you do not know.
+> editcmt.cgi | A line of words in a table, to say what the entries below it are for.
+* Message | Your words. They also show in the list of rules that are active.
+> manual_form.cgi | One table as text, handy for many lines at once.
+! Nothing is checked. Use **Check Firewall** on the first page before you apply it.
+
+@ ipfilter
+> edit_rule.cgi | One rule of the firewall. All conditions must fit.
+* Action to take | **Pass** lets it through, **Block** stops it.
+* Packet direction | **Incoming** or **Outgoing**.
+* Protocol | `tcp` for most services.
+* Don't check other rules if this one matches | Without it, the **last** rule that fits decides, not the first.
+* Flow state | Remembers the connection, so that answers get through without a rule of their own.
+* Also log packet at level | Writes it into the log.
+% Open a port
+- **Pass**, incoming, protocol `tcp`, and the port as the destination.
+- Tick **Don't check other rules if this one matches** and keep the flow state.
+! Keep a second connection open, and never block the port of Webmin (10000) or SSH (22) for yourself.
+> edit_nat.cgi | Changes addresses on their way: for a network behind this server, or to send a port on.
+* Interface to perform NAT on | The card to the internet.
+* NAT mode | **Mapping** lets inner computers use this server's address. **Bidirectional Mapping** gives one of them an address of its own.
+* Translate to | **Address of interface** is usual.
+* Packets to redirect | For a redirect: the address and **Original port** that people use.
+* Destination IP addresses | The inner computer that gets it.
+~ A rule that lets the traffic pass is needed as well.
+> cluster.cgi | Other servers that get the same firewall rules from here.
+* Add server | A server from [Webmin Servers Index](/servers/) with a login.
+! The rules are copied as they are. Make sure that they fit the network cards and addresses of each server.
+
+@ ipfw
+> edit_rule.cgi | One rule of the firewall. All conditions must fit, and the first rule that fits decides.
+* Ordering number | Smaller numbers are read first.
+* Action to take | Allow it, drop it, or refuse it with an answer.
+* Protocol | `tcp` for most services.
+* Packet direction | **Incoming** or **Outgoing**.
+* Passed via interface | Only through this network card.
+* Match TCP connection setup? | Fits the start of a connection.
+* Log matching packets? | With a limit, so that the log does not fill up.
+% Open a port
+- Allow `tcp` from any address to the firewall system's addresses.
+- Enter the port as the destination, and give it a number smaller than that of the rule that blocks.
+! Keep a second connection open, and never block the port of Webmin (10000) or SSH (22) for yourself.
+> cluster.cgi | Other servers that get the same firewall rules from here.
+* Add server | A server from [Webmin Servers Index](/servers/) with a login.
+! The rules are copied as they are. Make sure that they fit each server.
+
+@ lpadmin
+> edit_printer.cgi | One printer: where it is and how the server talks to it.
+* Name | One word.
+* Accepting requests? | **No** refuses new jobs, with a reason that people see.
+* Default printer? | Used when nobody chooses another.
+* Access control | Everyone, or only certain users.
+* Print Destination | **Direct TCP connection** with the printer's address and port `9100` for one in the network. **Local device** for one with a cable.
+* Remote Windows server | A printer that is shared by a Windows computer.
+* Printer Driver | Choose the make and model. **None** sends the data as it is.
+~ Give a network printer a fixed address in [DHCP Server](/dhcpd/), or it is lost one day.
+% Check it
+- Save, open the list of jobs and print a test page.
+> list_jobs.cgi | What waits on this printer.
+* Cancel Selected Jobs | Removes them. A page that is already in the printer still comes out.
+* Print Test Page | Tries it.
+? Nothing prints and jobs pile up | The printer is off, out of paper or has a new address. Put that right and start the queue again on the first page.
+> test_form.cgi | Prints a page to see whether everything works.
+* Color Postscript page | Shows colours and edges.
+* Plain ASCII text | The simplest test. If only this one works, the driver is wrong.
+? Pages full of strange signs | The driver does not fit the printer.
+> cluster.cgi | Other servers that get the same printers from here.
+* Add server | A server from [Webmin Servers Index](/servers/) with a login.
+
+@ openslp
+~ SLP lets programs find services in a network by themselves. Hardly anything still needs it. If nothing here does, stop it.
+! Never let it be reached from the internet (port 427). It is misused for attacks on others.
+> edit_netcfg.cgi | How this server speaks and listens in the network.
+* IP addresses of interfaces that the DA/SA should listen to | Enter only the address in your own network.
+* Multicast TTL (0-255) | How many routers a question may pass. `8` or less keeps it at home.
+* Use passive DA detection | Listens for a central directory. Leave it on.
+* Force broadcasts to be used instead of multicast | Only when the network does not carry multicast.
+* MTU packet size (in bytes) | `1400`.
+> edit_dacfg.cgi | Whether this server is a **directory agent**, the central list of all services in the network.
+* Function as a DA only (read users guide before changing this) | Only one or two servers should do this, and only in a large network.
+> edit_snda.cgi | Fixed answers for finding services, instead of asking around.
+* Static list of Scopes | Groups of services. `DEFAULT` is right without groups.
+* Static list of Directory Agents (DA) | The addresses of the central servers, with commas between them.
+> edit_log.cgi | What is written into the log. Turn it on only while you look for a fault.
+* Print DA and SA registration and deregistration information | Which services came and went.
+* Print SLP dropped message information | Messages that were not understood.
+
+@ heartbeat
+~ Heartbeat watches two servers. When one fails, the other takes over its address and services.
+> edit_conf.cgi | How the servers watch each other. It must be the same on both.
+* Hosts in cluster | The names of both, exactly as `uname -n` prints them.
+* Ethernet heartbeat interfaces | The network card over which they talk. Two ways are better than one.
+* Time between heartbeats | `2` seconds.
+* Time before node is considered dead | `30` seconds. Too short, and the other takes over for no reason.
+* Initial dead time | At least twice as long, because the network needs time after a start.
+* Nice Failback Behaviour | Whether services stay where they are when the first server comes back.
+* Watchdog device file | Restarts a server that hangs.
+! If the servers lose sight of each other but both run, both take the address. That is why a second connection between them matters.
+> edit_auth.cgi | The secret by which the servers know each other.
+* Authentication mode | `sha1` with a long key. `crc` proves nothing and is only for a direct cable.
+~ The same key must be on both servers.
+> edit_res.cgi | What moves from one server to the other, and which has it now.
+* Primary Node | Who normally has it.
+* Resource Status | **UP** means that it is on this server.
+* Get Resource | Takes it over now. A good way to try whether it works.
+> edit_node.cgi | An address and services that belong together and move together.
+* Primary node for resource | The server that normally has them.
+* IP addresses for resource | The address that people use. It must not be set up on either server by itself.
+* Services for resource | Started in this order, such as the database before the website.
+~ These services must not start by themselves: switch them off in [Bootup and Shutdown](/init/). Heartbeat starts them.
+~ Both servers need the same data, for example on a shared disk.
+
+@ inetd
+> edit_serv.cgi | A service that is started only when somebody connects to its port.
+* Service Name | One word.
+* Port Number | Where it listens.
+* Protocol | `tcp` or `udp`.
+* Program state | **Program disabled..** closes the port but keeps the entry.
+* Program | What is started, with its full path.
+* User | Under which account it runs. Not `root`, if you can avoid it.
+* Wait Mode | **Don't wait** for `tcp`: each visitor gets a program of their own.
+* Max per Minute | Protects the server from too many starts.
+! Old services such as `telnet`, `rsh` and `finger` should stay off. They send passwords readable, or tell too much.
+~ Press **Apply Changes** on the first page afterwards.
+> edit_rpc.cgi | A service that is found by a number instead of a port. Only a few old network programs use it.
+* Program Name | One word.
+* Program Number | Fixed by its maker.
+* RPC Versions | Which versions it speaks.
+* Command | What is started, with its full path.
+~ If you do not know what it is for, leave it off.
+
+@ xinetd
+> edit_defaults.cgi | What counts for every service, unless the service says otherwise.
+* Allow access from | **Only listed hosts..** with your own network is a good protection.
+* Deny access from | Never these.
+* Log to syslog facility | Where messages go.
+* On successful connection log | For example the address of the visitor.
+* On failed connection log | The same for those who were refused.
+> edit_serv.cgi | A service that is started only when somebody connects to its port.
+* Service name | One word.
+* Bind to address | **All**, or `127.0.0.1` for programs on this server only.
+* Port number | **Standard** when the system knows the name.
+* Server program | What is started, with its full path.
+* Forward to host | Sends the connection on to another computer instead.
+* Run as user | Not `root`, if you can avoid it.
+* Wait until complete? | **No** for `tcp`.
+* Max concurrent servers | How many may run at once.
+* Allow access from | Only these computers.
+* Allow access at times | For example `08:00-18:00`.
+~ Press **Apply Changes** on the first page afterwards.
+
+@ inittab
+> edit_inittab.cgi | A line about a program that the system itself starts and watches. Only old systems work this way. New ones use [systemd](/systemd/).
+* ID | Up to four letters or numbers, used only once.
+* Bootup runlevel | In which states of the system it runs.
+* Action | `respawn` starts it again whenever it ends. `once` starts it one time.
+* Process | The command with its full path.
+! A mistake can stop the server from starting. Do not touch lines that you do not know.
+
+@ fsdump
+> edit_dump.cgi | A backup of whole folders, by hand or at set times.
+* Backup format | **Unix TAR** can save any folder. A **filesystem dump** saves a whole filesystem and knows what changed since last time.
+* Directories to backup | What to save, one on each line.
+* Email message subject | How you recognise the report.
+* Command to run before backup | For example to write out a database first.
+* Halt if command fails | **Yes**, so that no backup without the database is made.
+* Attempt test restore after backup to verify? | Reads it once to see whether it is good.
+* Backup schedule | **Enabled**, with times below.
+* Save and Backup Now | Try it once at once.
+% A weekly backup of the home folders
+- Enter `/home`, and a file on another disk or server as the place to save.
+- Choose **Enabled** and a time in the night, and enter your address for the report.
+- Press **Create and Backup Now** and read the result.
+! A backup on the same disk does not help when the disk fails. Try to restore one file from time to time.
+~ With Virtualmin, its own backups save the domains better, with databases and mail.
+> restore_form.cgi | Brings files back from a backup.
+* Restore Backup Now | Starts it, and shows each file.
+% Get files back safely
+- Choose the backup file, and a new folder such as `/tmp/restore` as the target.
+- Enter only the files that you need.
+- Look at them, and move them to their place.
+! Restoring to the old place writes over newer files.
+? The files are in the wrong folder | A TAR backup keeps the path. Look for `home/...` below the target.
+
+@ bsdfdisk
+~ FreeBSD divides a disk into **slices**, and a slice into **partitions**. On newer disks (GPT) there are only partitions.
+> edit_disk.cgi | One disk and how it is divided.
+* Partition Scheme | **GPT** is the newer way, and **MBR** the older one.
+* Used by | Where it is mounted, or what uses it.
+* Free space | Room for a new slice or partition.
+* Create a new slice. | Uses this room.
+* Show SMART Status | Whether the disk is healthy.
+! Everything here can destroy data. Be sure that it is the right disk: compare its size and model.
+> slice_form.cgi | Makes a new slice in the free space.
+* Slice number | The suggestion is right.
+* Starting block | The suggestion fits behind the last one.
+* Slice type | `freebsd` for this system.
+> edit_slice.cgi | One slice and the partitions in it.
+* Slice type | Changing it changes no data, but the system may no longer find it.
+* Active slice? | The one from which the computer starts. Only one can be it.
+* Create a new partition. | In the free room of this slice.
+! **Delete Slice** removes everything in it. Make a backup first.
+> part_form.cgi | Makes a new partition.
+* Partition letter | `a` is usually for the system and `b` for swap. `c` means the whole slice and cannot be used.
+* Starting block | The suggestion fits behind the last one.
+* Partition type | `freebsd-ufs` for files, `freebsd-swap` for swap.
+~ Then open it, and create a filesystem before you can use it.
+> edit_part.cgi | One partition.
+* Partition type | What it is for.
+* Currently used by | Where it is mounted. While it is in use, it cannot be changed.
+! **Delete Partition** removes the data in it for good.
+~ To mount it, go to [Disk and Network Filesystems](/mount/).
+> newfs_form.cgi | Makes an empty filesystem, or a new part of a ZFS pool.
+* Space to reserve for root | Keep some, so that the server still works when the disk is full.
+* Enable TRIM mode for SSDs | **Yes** for an SSD.
+* Filesystem label | A name by which you can mount it.
+* Mount point: | With ZFS: where it appears. Empty takes the one from above.
+* Create as sparse volume (thin provisioned) | Takes room only when it is used. Watch the pool, because it can fill up without warning.
+! With a normal partition, everything in it is erased.
+> change_slice_label.cgi | A name for a slice, so that it is found even when the disk gets another number.
+* New label | One word, such as `backup`.
+~ If the old name stands in `/etc/fstab`, change it there as well: see [Disk and Network Filesystems](/mount/).
+
+@ format
+~ This is the disk tool for Solaris. Slice 2 stands for the whole disk: leave it alone.
+> edit_disk.cgi | One disk, with its make and size.
+! Be sure that it is the right disk before you change anything.
+> copy_part_form.cgi | Copies how one disk is divided to another of the same size, for example before you mirror them.
+! What is on the target disk is lost. Look twice which one is which.
+> edit_part.cgi | One partition, and what can be done with it.
+* Type | What it is for, such as `root`, `swap` or `usr`.
+* Flags | Whether it can be written to and mounted.
+* Status | Where it is mounted. While it is in use, it cannot be changed.
+* New Filesystem | Makes it empty and ready to use.
+* Repair Filesystem | After a crash or a power failure.
+* Tune Filesystem | Changes settings without losing files.
+~ Unmount it first in [Disk and Network Filesystems](/mount/).
+> newfs_form.cgi | Makes an empty filesystem on the partition.
+* Optimize for | **Time** is faster, **Space** wastes less when there are many small files.
+! Everything on it is erased. The other fields can stay empty.
+> fsck_form.cgi | Looks for damage in a filesystem, and repairs it.
++ First choose the check that only reports. If it finds errors, and you have a backup, let it repair.
+! It must not be mounted while it is repaired.
+> tunefs_form.cgi | Changes settings of a filesystem. The files stay.
+* Optimize for | **Time** or **Space**.
+~ Most people never need this.
+
+@ rbac
+~ With roles on Solaris, people can do single tasks of an administrator without knowing the password of `root`.
+> list_users.cgi | People and roles that have more rights than an ordinary user.
+> edit_user.cgi | What one person or role may do.
+* User type | **Unix user** is a person. **Role for other users** is taken on by people when they need it, with `su`.
+* Granted profiles | Bundles of rights, such as `Printer Management`.
+* Authorizations for user | Single rights.
+* Granted roles | Roles that this person may take on.
+* Default project for user | Whose limits count.
+* Lock after too many failed logins? | **Yes** for people. Not for the only administrator.
+% Let someone look after the printers
+- Add attributes for the person, choose the profile `Printer Management` and save.
+- They sign in again, and start such commands with `pfexec`.
+~ The person must exist in [Users and Groups](/useradmin/).
+> list_profs.cgi | Bundles of rights. The system brings many of its own.
+> edit_prof.cgi | One bundle of rights.
+* Profile name | What you see when you give it to someone.
+* Authorizations for profile | Single rights in it.
+* Sub-profiles | Other bundles that it contains.
+~ Which commands belong to it is set under [Execution Profiles](/rbac/list_execs.cgi).
+> list_execs.cgi | Which commands a profile may run with more rights.
+> edit_exec.cgi | One command that runs with more rights.
+* Associated with profile | Who gets it.
+* Security policy | **Solaris privileges** gives only what is needed. **Superuser** is the older way.
+* Applies to command | The full path. Avoid **All commands**.
+* As user or UID | As whom it runs.
+! A command that can start others, such as an editor or a shell, gives away everything.
+> list_auths.cgi | The names of single rights that programs ask for.
+> edit_auth.cgi | One right, and what it means.
+* Authorization name | In the form `com.example.backup.run`.
+* Short description | What you see when you give it to someone.
+~ It has an effect only in programs that ask for it.
+> list_policy.cgi | What counts for everyone.
+* Authorizations for all users | Keep this short.
+* Profiles granted to all users | Usually `Basic Solaris User`.
+* Default password algorithm | How new passwords are scrambled. Choose a strong one, such as SHA512.
+* Password algorithm to deprecate | The old one: people get a better one with their next new password.
+> list_projects.cgi | Groups of work with limits of their own for memory and other things.
+> edit_project.cgi | One project and its limits.
+* Unique ID | A free number, from 100.
+* Allowed users | Who may work in it.
+* Maximum memory for member processes | Above this, their programs are slowed down.
+* Resource limits for project members | A resource, its upper limit, and what happens then: **Deny request** refuses it.
+~ Limits count for programs that start afterwards.
+> list_prctl.cgi | Which limits hold for something that is running now.
+* Show limits for: | **Process with ID**, a project or a zone.
+* Upper limit | The limit.
+* Action | What happens when it is reached.
+
+@ smf
+~ SMF starts and watches the services on Solaris. It starts them again when they fail.
+> svc_chooser_test.cgi | A list from which you choose a service. It belongs to other pages of this module, and changes nothing.
+> search_instance.cgi | Finds a service by its name.
+* Browse for Service | Choose it from the list, and press **Go!**.
+> dep_viewer.cgi | What a service needs, and what needs it.
+* Dependency Tree | These must run first. If one of them fails, this service waits.
+* Dependent Tree | These stop when you stop this one.
+~ Look here before you switch a service off.
+> log_viewer.cgi | The messages of one service.
+* Show last | How many lines.
+* Update View | Reads them again.
+? A service is in "maintenance" | The last lines here tell why. Put that right, and clear the state on the first page.
+> property_group_editor.cgi | The settings of a service, in groups.
+* Property Group Name | Click it to see the settings in it.
+* Add New Property Group | Only when the instructions of a program ask for it.
+! **Delete** cannot be undone.
+> property_editor.cgi | Single settings of a service.
+* Property Value | The setting. **Update** writes it.
+* Add New Property | With a name, a type and a value.
+~ The service reads it only after a refresh and a restart.
+! Write down the old value before you change it.
+
+@ zones
+> create_form.cgi | Makes a zone: a separate Solaris system inside this one, with its own users, address and programs.
+* Zone name | One word.
+* Zone files directory | Where it lives. It needs some gigabytes.
+* Brand | Leave the default, unless it should act like an older system.
+* Initial IP address | A free address in your network.
+* Real network interface | The card it uses.
+* Install after creating? | **Yes**. It takes a while.
+* Setup Webmin after installing? | Then you can look after it in the browser too.
+* Configure new zone? | **Yes, using settings below ..** answers the questions of the first start for you.
+* Initial root password | **Same as global system**, or one of its own.
+? It does not answer in the network | The address is in use, or **Default router** is missing.
+
+@ dfsadmin
+> edit_share.cgi | A folder that other Unix and Linux computers can use over the network (NFS).
+* Directory | The folder.
+* Read-only access | Who may only look.
+* Read-write access | **Listed hosts..** with the names of the computers. Never leave it open for all on the internet.
+* Root access | Whose administrators are also administrators here. Usually **None**.
+* Allow setuid files? | **No** is safer.
+* Anonymous user | As whom unknown people act.
+~ NFS trusts the numbers of users. The same person should have the same number on both computers.
+~ On the other computer, mount it in [Disk and Network Filesystems](/mount/).
+
+@ bsdexports
+> edit_export.cgi | A folder that other Unix and Linux computers can use over the network (NFS).
+* Directories to export | One or more folders on the same filesystem.
+* Export subdirectories? | **Yes** also lets a computer take only a folder inside it.
+* Read only? | **Yes** when nobody there should change anything.
+* Map root user to | An administrator of the other computer is only this user here. **Unprivileged user** is the safe choice.
+* Map all users to | Everybody there acts as this one user.
+* Clients | **Hosts / netgroups** by name, or a **Network** with its **Mask**. Never leave it open for everyone on the internet.
+~ NFS trusts the numbers of users. The same person should have the same number on both computers.
+~ Press **Apply Changes** on the first page. On the other computer, mount it in [Disk and Network Filesystems](/mount/).
+
+@ hpuxexports
+> edit_export.cgi | A folder that other Unix and Linux computers can use over the network (NFS).
+* Directory to export | The folder.
+* Active? | **No** keeps the entry but offers nothing.
+* User access | Whether all computers or only the listed ones may read and write.
+* Root access | Whose administrators are also administrators here. Usually none.
+* Anonymous user | As whom unknown people act. **No access** keeps them out.
+* Asynchronous writes | Faster, but the last changes are lost when the power fails.
+! Never leave it open for all hosts on a server that the internet can reach.
+~ On the other computer, mount it in [Disk and Network Filesystems](/mount/).
+
+@ help
+> search.cgi | Finds words in Webmin's own help pages.
+* Match on | Whether the word was found in the title or in the text.
+~ The Help Center of this theme searches these pages too, together with all guides.
+
+@ tunnel
+> link.cgi | Shows another website through this server, for one that your browser cannot reach itself.
+* Username | For that website, not for Webmin.
+* Password | The same.
+~ To avoid typing them each time, enter them in the module's configuration.
+! This server sees everything you do there. Use it only for your own devices, such as a router.
+
+@ ui-demo
+> edit_manual.cgi | An example of a page for editing files. The module shows programmers how the parts of Webmin look, and is not needed for your server.

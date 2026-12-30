@@ -108,15 +108,31 @@ if (!$mods) {
 			$mods->{$m} = \%g;
 			}
 		}
-	foreach my $f ('virtualmin', 'web', 'mail', 'system', 'more') {
+	my %own;
+	foreach my $f ('virtualmin', 'web', 'mail', 'system', 'more', 'servers', 'other', 'last') {
 		my $more = &help_guides("pages-$f")->{'mods'};
 		foreach my $m (grep { $mods->{$_} } keys %$more) {
-			&help_join_page($mods->{$m}->{'pages'}, $_) foreach (@{$more->{$m}->{'pages'}});
+			# Modules that share a guide must not get each other's pages
+			if (!$own{$m}++) {
+				$mods->{$m} = &help_copy($mods->{$m});
+				$mods->{$m}->{'pages'} = [ map { &help_copy($_) } @{$mods->{$m}->{'pages'}} ];
+				}
+			my ($g, $x) = ($mods->{$m}, $more->{$m});
+			push(@{$g->{$_}}, @{$x->{$_}}) foreach ('do', 'care', 'terms', 'jobs', 'fixes', 'fits');
+			&help_join_page($g->{'pages'}, $_) foreach (@{$x->{'pages'}});
 			}
 		}
 	$tasks = &help_guides('start')->{'tasks'};
 	}
 return ($mods, $tasks);
+}
+
+# help_copy(&guide)
+# A guide with lists of its own, so that adding to it changes no other
+sub help_copy
+{
+my ($g) = @_;
+return { map { $_ => ref($g->{$_}) eq 'ARRAY' ? [ @{$g->{$_}} ] : $g->{$_} } keys %$g };
 }
 
 # help_join_page(&pages, &page)
@@ -126,7 +142,14 @@ sub help_join_page
 my ($pages, $p) = @_;
 my $first = $p->{'files'}->[0];
 my ($old) = grep { grep { $_ eq $first } @{$_->{'files'}} } @$pages;
-if (!$old) { push(@$pages, $p); return; }
+# Each address belongs to one page, so the newest word on it counts
+my %mine = map { $_ => 1 } @{$p->{'files'}};
+foreach my $o (@$pages) {
+	next if ($old && $o eq $old);
+	$o->{'files'} = [ grep { !$mine{$_} } @{$o->{'files'}} ];
+	}
+@$pages = grep { @{$_->{'files'}} } @$pages;
+if (!$old) { push(@$pages, &help_copy($p)); return; }
 foreach my $k ('what', 'title') { $old->{$k} = $p->{$k} if ($p->{$k}); }
 foreach my $k ('do', 'care', 'terms', 'jobs', 'fixes', 'fits') {
 	push(@{$old->{$k}}, @{$p->{$k}});

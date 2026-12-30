@@ -10,9 +10,11 @@ foreach my $i (sort glob("$W/*/module.info")) {
 	my %t; if (open(my $l, "<", "$W/$m/lang/en")) { while(<$l>) { chomp; $t{$1} = $2 if (/^([^=]+)=(.*)/); } }
 	foreach my $c (sort glob("$W/$m/*.cgi")) {
 		my ($f) = $c =~ /([^\/]+)$/; open(my $h, "<", $c) || next; my $s = join('', <$h>);
-		# A page to read or fill in shows a form or a table, and is not only the answer to one
-		next if ($s !~ /ui_print_header/ || $s !~ /ui_form_start|ui_columns_start|ui_table_start|ui_form_columns|<form/);
-		next if ($f eq 'index.cgi'); $n++; if ($in{$f}) { $have++; next; }
+		# Pages to read or fill in, also when their form is built elsewhere, but not
+		# those that only do something : they say so in a line and offer the way back
+		next if ($s !~ /ui_print_header/ || $f eq 'index.cgi');
+		next if ($s !~ /ui_form_start|ui_columns_start|ui_table_start|ui_form_columns|<form/ && $f =~ /^(save|delete|start|stop|restart|apply|mass|create|down|up|kill|move)/);
+		 $n++; if ($in{$f}) { $have++; next; }
 		my ($k) = $s =~ /ui_print_header\([^;]*?\$text\{['"]?(\w+)/s; push(@{$gap{$m}}, [ $f, $t{$k || ''} || '' ]);
 		}
 	}

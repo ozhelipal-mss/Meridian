@@ -112,7 +112,7 @@
 ! Copy the text first. If a bracket is missing, the zone is not read, and you may be locked out.
 ~ Press **Reload FirewallD** on the first page afterwards.
 
-@ firewall
+@ firewall firewall6
 > edit_rule.cgi | One rule of the firewall: **if** all these conditions are true, **then** do this with the traffic.
 * Action to take | **Accept** lets it in. **Drop** ignores it silently, and **Reject** refuses it with an answer.
 * Source address or network | Where it comes from, such as `203.0.113.5` or `192.168.1.0/24`.

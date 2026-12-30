@@ -1,0 +1,1043 @@
+# Page guides for proxy, file sharing, mail, backup, address and directory servers. Format: see help-lib.pl
+
+@ squid
+> edit_ports.cgi | Where Squid listens. This address and port are what people enter as the proxy in their browser.
+* Proxy addresses and ports | The usual port is `3128`. **Listed below..** lets you listen on one address only, such as the one of your own network.
+* SSL addresses and ports | Only for special set-ups with a certificate. A normal proxy handles https pages without it.
+* ICP port | Used by other caches to ask this one. Leave it when you have only one proxy.
+* Incoming TCP address | The address on which Squid takes requests. **Any** is usual.
+* Outgoing TCP address | The address that websites see. Useful when the server has several.
+* Validate hostnames in URLs? | Refuses names with letters that are not allowed.
+! Never let the proxy be reached from the whole internet. Strangers would use it to hide behind your address.
+~ Open the port in the [firewall](/firewalld/) for your own network only. Then choose who may use the proxy in [Access Control](/squid/edit_acl.cgi).
+? Browsers cannot reach the proxy | Check the port here, the firewall, and that Squid is running on the module's first page.
+> edit_icp.cgi | Lets this proxy ask other proxies for a page before it fetches the page itself. With one proxy you need nothing here.
+* Hostname | The other proxies. Click one to change it, or use **Add another cache.**
+* Fetch directly from domains | Sites that this proxy always fetches by itself, such as your own.
+* Domains inside firewall | Sites in your own network. All others are asked for through the parent.
+* ICP query timeout | How long to wait for an answer from the other caches.
+* ACLs to fetch directly | Rules for requests that go straight to the website.
+* ACLs never to fetch directly | Rules for requests that must go through another cache.
+~ When your provider demands its own proxy, add it as a parent and use the rules for never fetching directly.
+> edit_cache_host.cgi | One other proxy that Squid may ask.
+* Hostname | Its name or address.
+* Type | **parent** fetches the page for you when it does not have it. **sibling** only gives what it already has.
+* Proxy port | Where it takes requests, often `3128` or `8080`.
+* ICP port | Where it answers questions. Use `0`, or `7` with **Reject ICP queries?**, when it does not answer any.
+* Default cache? | Used when no other cache gives an answer.
+* Login to proxy | The name and password when the other proxy asks for them.
+* Query host for domains | Ask it only for these sites.
+~ A single parent usually needs **Default cache?** and **Reject ICP queries?** set to yes.
+> edit_mem.cgi | How much memory and disk Squid may use, and what it throws away first.
+* Memory usage limit | Memory for pages that are asked for often. It is not the whole program: Squid uses clearly more than this in total.
+* Maximum cached object size | Larger files are passed on but not kept.
+* Disk high-water mark | When the cache is this full, Squid removes old files quickly until it reaches the low-water mark.
+* Disk replacement policy | Which files go first. **Least recently used** is a safe choice.
+* IP address cache size | How many website addresses are remembered.
+! Leave memory for the other programs. A server that runs out of memory becomes very slow.
+~ The size on disk is chosen in [Cache Options](/squid/edit_cache.cgi).
+> edit_logs.cgi | What Squid writes down, and where.
+* Access log files | Who asked for which address. This is the file you read when something is blocked.
+* Debug log file | Messages about Squid itself, such as why it did not start.
+* Storage log file | What was kept and removed. Few people need it, so **None** saves work.
+* Use HTTPD log format? | Writes the log as a web server does, for programs that expect that.
+* Log full hostnames? | Looks up the name of each computer. It slows Squid down.
+* Logging netmask | Hides the last part of each address for privacy, for example with `255.255.255.0`.
+~ The log shows what people read. Tell them that it exists, and keep it no longer than you need.
+~ [Squid Report Generator](/sarg/) turns the access log into pages that are easy to read.
+> edit_cache.cgi | Where Squid keeps copies on disk, and for how long it waits.
+* Cache directories | Each line is a folder, its type and its size in MB. The two numbers for folders inside it can stay `16` and `256`.
+* Don't cache URLs for ACLs | Pages of which no copy may be kept.
+* Maximum request body size | The largest upload that is allowed.
+* Maximum reply body sizes | The largest download, for everyone or for some rules.
+* Connect timeout | How long to wait for a website that does not answer.
+* Failed DNS cache time | How long Squid believes that a name does not exist.
+% Give the cache its own folder
+- Under **Cache directories** choose **Listed..** and enter the folder, the type `UFS` and a size, such as `5000`.
+- Press **Save**, and then initialise the cache with the button on the module's first page.
+- Start Squid.
+! Do not let the cache fill the disk. Leave at least a fifth of it free.
+~ Pages over https cannot be kept, and most pages use https. A huge cache therefore helps little.
+> edit_progs.cgi | Small programs that help Squid. Almost everything here can stay as it is.
+* DNS server addresses | Whom Squid asks for the address of a website. **From resolv.conf** uses the same as the server.
+* Append domain to requests | Added when somebody types a name without a dot.
+* Custom redirect program | A program such as squidGuard that may send a request elsewhere or block it.
+* Number of redirect programs | How many of them run at the same time.
+> edit_acl.cgi | Who may use the proxy, and for what. It has two parts: **access control lists**, which only describe something, and **restrictions**, which use them.
++ First create a list, such as "the computers of the office". Then add a restriction that allows or denies it.
+* Access control lists | The names you can use in a rule. By themselves they block nothing.
+* Proxy restrictions | The rules. Squid reads from the top and stops at the first that fits.
+* ICP restrictions | The same for questions from other caches.
+* External ACL programs | Programs that decide about a request.
+* Reply proxy restrictions | Rules about what comes back, such as a type of file.
+* Move | The arrows change the order, which matters.
+% Let your network use the proxy
+- Choose the type **Client Address** and press **Create new ACL**. Give it a name such as `office`, and your network from its first to its last address.
+- Use **Add proxy restriction.** with **Allow**, choose `office` and save.
+- Move the new line above the one that denies `all`.
+- Press **Apply Configuration** on the first page.
+% Block a website
+- Create an ACL of the type **Destination Domain Name**, with `.example.com`. The dot in front includes every name below it.
+- Add a restriction with **Deny**, and move it above the line that allows your people.
+? A rule has no effect | An earlier line already fits. Move yours up, and apply the changes.
+! Keep the last line that denies everyone else.
+> acl.cgi | One list that describes requests: by who asks, where to, when or how. What you can fill in depends on the type you chose.
+* ACL Name | One word without spaces. Rules show this name.
+* From IP | The first address of a range. With **Netmask** `255.255.255.0` a whole small network is meant.
+* Domains | Websites, one on each line. `.example.com` includes everything below that name.
+* Days of the Week | With **Hours of the Day**, for rules such as "not during lessons".
+* Regular Expressions | Patterns that are looked for in the address. **Ignore case?** treats capitals as small letters.
+* TCP Ports | The port of the website, such as `443`.
+* Proxy Users | People who signed in. It needs a program in [Authentication Programs](/squid/edit_authparam.cgi).
+* Maximum Concurrent Requests | Fits when one computer has more connections open than this.
+* Failure URL | A page to show when this list is the reason for a refusal.
+* Store ACL values in file | Keeps a long list in a file of its own.
+! Several lines in one list mean "one of these". Several lists in one rule mean "all of these".
+~ The list does nothing before a restriction in [Access Control](/squid/edit_acl.cgi) uses it.
+> http_access.cgi | One rule about who may use the proxy.
+* Action | **Allow** or **Deny**.
+* Match ACLs | The rule fits when **all** the chosen lists fit. Hold Ctrl to choose more than one.
+* Don't match ACLs | The rule fits only when none of these does.
+~ To say "one or the other", make two rules. A new rule comes last, so move it up afterwards.
+> http_reply_access.cgi | One rule about what websites may send back, for example a kind of file.
+* Action | **Allow** or **Deny**.
+* Match ACLs | Use a list of the type **Reply MIME Type**, such as `video/mp4`.
+* Don't match ACLs | Exceptions from the rule.
+~ For https pages Squid cannot see what is sent, so such a rule has no effect there.
+> icp_access.cgi | One rule about which other caches may ask this one.
+* Action | **Allow** or **Deny**.
+* Match ACLs | The list with the addresses of the other caches.
+* Don't match ACLs | Exceptions from the rule.
+~ With one proxy you do not need such rules.
+> edit_ext.cgi | A program that decides whether a request fits. It gets a line for each request and answers `OK` or `ERR`.
+* Program type name | One word. You choose it later when you create an ACL of the external type.
+* Input format string | What the program is told, such as `%LOGIN` for the name of the user or `%SRC` for the address.
+* Program path and arguments | The full path to the program.
+! The program runs for people's requests. Use only one that you trust.
+> edit_admin.cgi | Which user Squid runs as, and how it introduces itself.
+* Run as Unix user | An account without rights, usually `squid` or `proxy`. The cache folders must belong to it.
+* Cache manager email address | Shown on error pages, so that people know whom to ask.
+* Visible hostname | The name on error pages. Enter it when Squid says that it cannot find its own name.
+* Unique hostname | Needed only when several proxies share the name above.
+* Announce cache to | Leave it at **Never**.
+? Squid stops at once after a change of user | The new user may not write in the cache and log folders.
+> edit_authparam.cgi | Lets people sign in with a name and password before they use the proxy.
+* Basic authentication program | The program that checks the password. **Webmin default** uses the list that you keep in this module.
+* Number of authentication programs | How many checks run at once. `5` is enough for an office.
+* Authentication cache time | How long a checked password is remembered.
+* Authentication realm | The words people see when they are asked.
+* Digest authentication program | A way that does not send the password itself.
+* NTLM authentication program | For Windows networks with a domain.
+% Ask for a password
+- Choose **Webmin default** and save.
+- Add people under **Proxy Authentication** on the first page.
+- In [Access Control](/squid/edit_acl.cgi), create an ACL of the type **External Auth**, for all users.
+- Allow it in a restriction, and make sure that no earlier line lets people in without signing in.
+! With the basic way the password crosses the network almost readable. Do not use the password of an email account for it.
+> edit_nuser.cgi | One person who may use the proxy.
+* Username | What the person types when the browser asks.
+* Password | A password only for the proxy.
+* Enabled? | **No** keeps the person in the list but lets them in no more.
+~ This works only when Squid asks for a password: see [Authentication Programs](/squid/edit_authparam.cgi).
+> edit_delay.cgi | Limits how fast people can download, so that one person cannot use up the whole line.
+* Add a new delay pool. | A pool is a bucket with a certain speed. Rules decide who drinks from it.
+* Initial bucket level | How full the buckets are when Squid starts.
+~ Speeds are in bytes. A line of 10 megabits carries about 1 250 000 bytes a second.
+> edit_pool.cgi | One speed limit and the people it is for.
+* Pool class | **1** is one limit for all together. **2** adds one for each computer. **3** adds one for each small network as well.
+* Aggregate limit | The first number is the lasting speed. The second is how much may be taken quickly before it counts.
+* Individual limit | The same for one computer.
+* ACLs to match for pool | Who is slowed down. Without a rule nobody is.
+% Give each computer 250 KB a second
+- Choose class 2. Leave **Aggregate limit** at **Unlimited**.
+- For **Individual limit** enter `250000` a second and `1000000` as the maximum, and create it.
+- Open it again and use **Add a new ACL for this pool** to allow the list with your computers.
+> pool_access.cgi | Who is slowed down by this delay pool.
+* Action | **Allow** means "the limit is for them", and **Deny** means "they are left alone".
+* Match ACLs | The computers or websites, from your lists.
+* Don't match ACLs | Exceptions.
+> list_headeracc.cgi | Browsers and websites send small notes with each request, called headers. Here you decide which may pass.
+* HTTP header | The name of the note, such as `Referer`.
+* Action | Whether it passes or is removed.
+! Many websites stop working when notes such as `Cookie` are missing. Remove only what you understand.
+> edit_headeracc.cgi | One rule for one header.
+* HTTP header | For example `Referer`, which tells a website where the visitor came from.
+* Action | **Deny** removes it, **Allow** lets it pass.
+* Match ACLs | For which requests. Choose `all` for everyone.
+* Don't match ACLs | Exceptions.
+~ It has no effect inside https pages.
+> list_refresh.cgi | How long a copy counts as fresh when the website does not say so itself.
+* Regular expression | Which addresses the rule is for. The first that fits is used, so the line with a single dot belongs last.
+* Minimum time | In minutes. Before that the copy is used without asking.
+* Age percentage | The older a page was when it was fetched, the longer it is kept. `20` is usual.
+* Maximum time | In minutes. After that Squid always asks again.
+> edit_refresh.cgi | One rule about how long copies are used.
+* Regular expression | A pattern, such as `\.(png|jpg|gif)$` for pictures.
+* Ignore case? | **Yes** also finds `.PNG`.
+* Minimum time | `0` is safe. A high number may show people an old page.
+* Age percentage | `20` is usual, and up to `50` for pictures.
+* Maximum time | `4320` minutes are three days.
+* Refresh rule options | They ignore what the website asks for. Leave them empty unless you have a reason.
+> edit_misc.cgi | Settings that fit nowhere else. Most servers need none of them.
+* X-Forwarded-For header? | Tells websites the inner address of the computer. **No** hides it.
+* Per-client statistics? | Counts for each computer.
+* Keep memory for future use? | **No** gives memory back to the system.
+* Startup DNS test addresses | Names that Squid looked up to see whether the line works. New versions no longer do that.
+* HTTP Accel Host | For Squid in front of a website, in old versions only.
+* WCCP Router Address | For Cisco routers that send web traffic to Squid.
+> edit_iptables.cgi | Sends web traffic of your network through Squid by itself, so that nobody has to enter a proxy.
++ It works only when this server is the way to the internet for those computers.
++ It covers http, not https, and most websites use https now. Setting the proxy in the browsers is the better way today.
+% Turn it on
+- Choose the network or the network card that the traffic comes from.
+- Leave **Apply firewall and Squid configuration?** ticked and save.
+~ It uses the rules of [Linux Firewall](/firewall/). If this server uses FirewallD, do not mix the two.
+> edit_cachemgr.cgi | The cache manager shows numbers from inside Squid. Here you choose which parts need a password.
+* No passwords required | Harmless parts are open, and dangerous ones such as shutting down are off.
+* Password | For the actions beside it. **Actions disabled** turns them off for everyone.
+* Use this password for all actions | One password for everything.
+~ The module's first page has a link to these statistics.
+> clear.cgi | Empties the cache. Squid stops, removes every copy and starts again.
++ Use it when the cache is damaged or takes too much space. Nothing is lost: pages are fetched again.
+* Remove one URL from cache: | Removes a single page that is out of date. That is nearly always enough.
+! Nobody can use the proxy while it runs, which may take minutes. If your own browser goes through this proxy, you lose sight of the page.
+> calamaris.cgi | A report of how much the proxy was used, made by the program Calamaris from the newest part of the log.
++ Look at the share of **hits**: those are the requests that Squid could answer from its own copies.
+~ For names and websites, [Squid Report Generator](/sarg/) shows more.
+> edit_manual.cgi | The configuration file as text, for settings that have no page.
+* Select a config file to edit: | Squid's own file, or one that belongs to it.
+! A mistake stops Squid at the next start. Copy the text somewhere first, and change one thing at a time.
+~ Press **Apply Configuration** on the first page afterwards.
+> always.cgi | A rule for requests that Squid always takes straight from the website, without asking another cache.
+* Action | **Allow** means straight to the website.
+* Match ACLs | Which requests, for example your own domains.
+* Don't match ACLs | Exceptions.
+~ It matters only when you have [Other Caches](/squid/edit_icp.cgi).
+> never.cgi | A rule for requests that must go through another cache, because this server may not reach the internet itself.
+* Action | **Allow** means "never go directly".
+* Match ACLs | Choose `all` when everything has to go through the parent.
+* Don't match ACLs | Exceptions, such as your own network.
+~ First add the parent under [Other Caches](/squid/edit_icp.cgi). Without one, these requests fail.
+
+@ sarg
+> edit_log.cgi | Where the report gets its numbers, and where it puts the pages.
+* Source Squid log file | The access log of Squid. **Current Squid server log** is right when Squid runs on this server.
+* Destination report directory | A folder for the finished pages.
+* Email report to | Sends the report instead. **Nowhere** is usual.
+* Number of reports to keep | Older ones are removed. **Unlimited** fills the disk in time.
+! The report shows what people read. Put it in no folder that a website shows to everyone.
+> edit_report.cgi | What the report shows and in which order.
+* Report sections to generate | **All reports**, or only those that you read.
+* Use IP addresses instead of user IDs? | **Yes** when people do not sign in to the proxy, because there are no names then.
+* Resolve IP addresses? | Shows names of computers. It takes longer.
+* Ordering for top users report | **By bytes** shows first who used most of the line.
+* Number of top sites to display | `100` is plenty.
+* File listing users to exclude | People who are left out, one on each line.
+* Overwrite report for date? | Replaces a report for the same days, or keeps the old one under another name.
+* Show full URLs in report? | Shows the exact page and not only the website. The report becomes much larger, and tells much more about people.
+> edit_style.cgi | How the report looks: its title, colours, letters and logo. It changes no numbers.
+* Report title | The words at the top.
+* Header background color | A name such as `navy`, or a code such as `#1B4D6B`.
+* Image reference for logo | The web address of a picture.
+* Report language | The words in the report.
+> edit_sched.cgi | Makes the report by itself at set times.
+* Scheduled report enabled? | **Yes, at times selected below ..**
+* Report directory | Where it goes.
+* Clear report directory each time? | Removes the older ones first, so that only the newest is left.
+* Generate report for date range | For example from 1 to 1 days ago: yesterday.
+% A report each morning
+- Choose **Yes**, and a time shortly after midnight.
+- Use the range from 1 to 1 days ago, and save.
+~ If the logs are changed at midnight by [Log File Rotation](/logrotate/), let the report run before that. Otherwise the log is empty.
+
+@ samba
+> conf_net.cgi | How Samba uses the network of this server.
+* Listen on address | **All**, or one address.
+* Network interfaces | The networks Samba works on. Leave **Automatic** unless the server also stands in a network where nobody may see the shares.
+* Idle time before disconnect | Closes connections that nobody uses. Windows opens them again by itself.
+* Keepalive packets | Finds out that a computer has gone.
+* Socket options | Leave the default. Old advice about speed makes newer systems slower.
+* Trusted hosts/users file | Never use it: it lets computers in without a password.
+! File sharing must not be reachable from the internet. Open it in the [firewall](/firewalld/) for your own network only.
+> conf_smb.cgi | How this server appears to Windows computers.
+* Workgroup | The same name as on the Windows computers, often `WORKGROUP`.
+* Server name | The name people type after `\\`. **Default** uses the server's own.
+* Server description | Words beside the name.
+* Highest protocol | Leave the default. Never choose something as old as `NT1`.
+* Security | **User level** asks for a name and password. That is what you want.
+* WINS mode | Helps old Windows computers to find names. **Neither** is right in most networks.
+* Master browser? | Who keeps the list of computers. Leave **Automatic**.
+~ Press **Restart Samba Servers** on the first page afterwards.
+? The server does not appear under "Network" in Windows | New versions of Windows no longer look for it this way. Type `\\servername` in the address line of the Explorer instead.
+> conf_pass.cgi | How Samba deals with passwords.
+* Allow null passwords? | Leave **No**: otherwise accounts without a password can be used.
+* Change Unix password as well? | A new Windows password also becomes the one on this server.
+* Password program | The command that does this. Leave the default.
+* Username mapping | For people whose name in Windows is different from the one here.
+~ Samba keeps its own passwords. A Unix user can use a share only after they were added: see [Convert Users](/samba/ask_epass.cgi).
+> conf_print.cgi | How Samba offers this server's printers.
+* Unix print style | **CUPS** on nearly every system today.
+* Show all printers? | Offers every printer of this server without a share for each.
+* Printer status cache time | How long the state of the queue is remembered.
+~ The printers themselves are set up in [Printer Administration](/lpadmin/).
+> conf_misc.cgi | Logging and small settings for speed. The defaults are good.
+* Debug Level | `1` is normal. Raise it to `3` while you look for a fault, and set it back: the log grows fast.
+* Log file | With `%m` in the name, each computer gets a file of its own.
+* Max log size | In KB. When it is reached, the log starts again.
+* chroot() directory | Leave **None**.
+> conf_bind.cgi | Lets the people of a Windows domain use this server without an account of their own here. The part of Samba that does this is **Winbind**.
+* Enable Winbind for local accounts? | **Yes** when Winbind should also make accounts on this server.
+* Range of UIDs for Windows users | Numbers that no local account uses, such as `10000-20000`.
+* Range of GIDs for Windows groups | The same for groups.
+* Always use default domain? | People type only their name, without the domain in front.
+* Kerberos realm on domain server | The full name of the domain in capitals, such as `EXAMPLE.LOCAL`.
+* Seconds to cache user details for | How long a name is remembered.
+! Do not change the number ranges later. Files would then belong to the wrong people.
+~ After this, join the domain with [Bind to Domain](/samba/edit_winbind.cgi).
+> edit_winbind.cgi | Makes this server a member of a Windows domain. You do it once.
+* Bind as user | A person who may add computers to the domain, such as `Administrator`.
+* User's password | Used only now, and not kept.
+* Bind to domain | **Domain from Samba configuration** uses the workgroup.
+? It fails with a message about time | The clocks differ by more than five minutes. Set this one in [System Time](/time/).
+? It cannot find the domain | This server must ask the domain's own server for names: see [DNS Client](/net/list_dns.cgi).
+> create_copy.cgi | Makes a share that takes all its settings from another one. When the first changes, the copy follows.
+* Share to copy from: | The one to follow.
+* New share name: | How the new one appears.
+~ Open the copy afterwards and give it a folder of its own.
+> ask_epass.cgi | Takes the users of this server into Samba. Samba cannot read their passwords, so it needs a list of its own.
+* Only listed users or UID ranges | The people you name. This is the careful choice.
+* All except listed users and UID ranges | Everyone else. Leave the accounts of the system out.
+* Update existing Samba users from their Unix details | Takes over changes, such as a new number.
+* Add new Samba users from the Unix user list | Makes the missing ones.
+* Delete Samba users who do not exist under Unix | Tidies up.
+* For newly created users, set the password to: | **Account locked** is safest. Then set a password for each person.
+% Let one person use the shares
+- Choose **Only listed users or UID ranges** and enter the name.
+- Choose **Account locked**, and press the button.
+- Open **Samba Users** on the first page, click the name, enter a new password and unlock the account.
+~ Later you can let this happen by itself: see [User Synchronisation](/samba/edit_sync.cgi).
+> make_epass.cgi | Shows what happened to each user: added, updated, skipped or deleted.
++ Now give the new people a password under **Samba Users** on the first page. Nobody can sign in before that, unless you chose one password for all.
+> edit_euser.cgi | One person as Samba knows them. The password here is the one that Windows asks for.
+* Password | **New password** sets another. **No password** lets anyone in under this name, so do not use it.
+* Account disabled | Keeps the person out without removing them.
+* Password never expires | Windows does not ask for a new one.
+* Workstation trust account | For a computer in a domain and not a person.
+! **Delete** removes the person only from Samba. The account on this server and the files stay.
+? The right password is refused | The person also needs an account on this server under the same name, and must not be disabled here.
+> edit_sync.cgi | Keeps Samba's list of people in step with [Users and Groups](/useradmin/), so that you need not add each person twice.
+* Add a Samba user when a Unix user is added | The password that you enter there also counts for the shares.
+* Change the Samba user when a Unix user is changed | Takes over a new password or name.
+* Delete the Samba user when a Unix user is deleted | Removes both together.
+* Deleting the roaming profile when a Unix user is deleted | Also removes the person's Windows settings that are kept here.
+~ It works only for changes made in Webmin. A password changed with the `passwd` command is not seen.
+~ People who exist already are taken over once with [Convert Users](/samba/ask_epass.cgi).
+> list_groups.cgi | Groups for Windows, and the group of this server that belongs to each.
+* Unix group | The group here. Its members are the members in Windows.
+* SID | The number by which Windows knows the group.
+~ You need them only when this server runs a Windows domain or takes part in one.
+> edit_group.cgi | Joins a Windows group to a group of this server.
+* Group name | The name that Windows shows, such as `Domain Admins`.
+* Group type | A group of the domain, or a local one.
+* Unix group | Whose members it has.
+* Privileges | Special rights, such as adding computers. Give them sparingly.
+> edit_gsync.cgi | Makes the Windows groups follow [Users and Groups](/useradmin/).
+* Add a Samba group when a Unix group is added | A new group appears in both.
+* Change the Samba group when a Unix group is changed | Takes over a new name.
+* Delete the Samba group when a Unix group is deleted | Removes both.
+* Type of new groups | What new ones become. For a small network this page can stay empty.
+> view_users.cgi | Who is using the shares now, from which computer, and which files they have open.
+* Connected from | The computer.
+* Open files | What is in use at this moment.
+* Disconnect Selected Users | Ends the connection. Clicking a process ID does the same for one.
+! Work that a person has not saved may be lost. Ask first.
+~ Look here before you restart Samba or the server.
+> edit_sec.cgi | Who may use this share, and what they may do there.
+* Writable? | **Yes** lets people change files. **No** only lets them read.
+* Guest Access? | **None** asks everyone for a password. **Yes** lets people in without one.
+* Guest Unix user | The account that guests act as, usually `nobody`.
+* Hosts to allow | Only these computers, such as `192.168.1.`.
+* Valid users | Only these people may open it. A group is entered in its own box.
+* Read only users | They may look, even if others may write.
+* Read/write users | They may change files, even if the share is not writable.
+% A folder for one team
+- Put the people in a group in [Users and Groups](/useradmin/).
+- Choose **Writable?** Yes and **Guest Access?** None, and enter the group under the valid groups.
+- Give the folder itself to that group, with the right to write.
+? People can open the share but not save | The folder on the disk does not let them write. Samba never gives more than the disk allows. See [File Manager](/filemin/).
+> edit_fperm.cgi | Which rights new files and folders get when they are made through the share.
+* New Unix file mode | `664` lets the owner and group change it, and `644` only the owner.
+* New Unix directory mode | `775` or `755` in the same way.
+* Force Unix user | Everything is done in this name, whoever is signed in.
+* Force Unix group | New files belong to this group. That is the simplest way to share work.
+* Allow symlinks outside share? | **No** is safer.
+* Can delete readonly files? | Leave **No**.
+% Let a team change each other's files
+- Set **Force Unix group** to the team's group.
+- Set the modes to `664` and `775`, and save.
+> edit_fname.cgi | How names are treated. Windows sees no difference between capitals and small letters, but Linux does.
+* Case Sensitive? | Leave **No** or the default, so that Windows finds every file.
+* Preserve Case? | Keeps the name as it was typed.
+* Mangle Case? | Makes short names for very old programs.
+* Hide dot files? | Files that begin with a dot are shown as hidden.
+* Save DOS archive flag? | Keeps marks that some Windows backup programs use.
+> edit_fmisc.cgi | Small settings for one share, such as locks and commands.
+* Max connections | How many computers may use it at once.
+* Do file locking? | Leave **Yes**: it stops two people from writing over each other.
+* Enable oplocks? | Lets a computer work on its own copy, which is faster. Choose **No** for database files that several people open.
+* Fake oplocks? | Only for a share that nobody can write to. Otherwise files get damaged.
+* Sync after writes? | Safer when the power fails, but slower.
+* Volume name | The name that Windows shows for the drive.
+* Command to run on connect as root | It runs with full rights. Use it with care.
+> edit_pshare.cgi | Offers a printer of this server to Windows computers.
+* Share name | How the printer appears.
+* Unix Printer | Which printer of this server it is.
+* Spool directory | Where jobs wait, such as `/var/spool/samba`. Everyone must be able to write there.
+* Available? | **No** switches it off without deleting it.
+* Browseable? | Whether it shows in the list.
+~ The printer must work here first: print a test page in [Printer Administration](/lpadmin/).
+> edit_popts.cgi | The commands behind a shared printer. With CUPS leave them all at **Default**.
+* Minimum free space | Jobs are refused when the disk has less room than this.
+* Print command | How a job is given to the printer. `%s` is the file.
+* Printer driver | The name of the driver in Windows, spelled exactly.
+> edit_manual.cgi | Samba's settings as text, for lines that have no page.
++ `[global]` is for the whole server. Each other name in brackets is a share.
+! A mistake can stop Samba for everyone. Copy the text first.
+~ Afterwards press **Restart Samba Servers** on the first page. The command `testparm` shows mistakes in the file.
+> swat.cgi | Opens SWAT, an old website for setting up Samba. Newer versions of Samba no longer have it.
+* Username | `root` or a user of this server.
+* Password | Of the same account.
+~ You do not need it. Everything important is in this module.
+
+@ sendmail
+> list_opts.cgi | How Sendmail sends, waits and limits. Most servers need only the first two lines.
+* Send outgoing mail via host | **Deliver directly**, or the mail server of your provider when it blocks direct sending.
+* Forward unqualified usernames to host | Mail for a bare name goes there instead of a mailbox here.
+* Delivery mode | **Background** sends at once and does not keep the sender waiting.
+* Max load average for sending | When the server is this busy, mail waits.
+* Time before sending warning | After how long the sender hears that a message is late.
+* Max message size | In bytes. `26214400` is 25 MB.
+* Min free disk space | No mail is taken when less is left.
+* Log level | `9` is normal.
+! Changes here can be lost when the configuration is rebuilt from the M4 file. Make lasting changes under [Sendmail M4 Configuration](/sendmail/list_features.cgi).
+? Mail stays in the queue | Many providers block port 25. Enter their mail server in the first line.
+> list_ports.cgi | On which addresses and ports Sendmail takes mail.
+* Accept email on port 25 and all addresses | The normal choice for a mail server.
+* Accept email only on ports below .. | For example port `587`, where people's programs hand in mail.
+* Listen on address | `127.0.0.1` takes mail only from this server itself. That is right when it only sends.
+* Port options | Letters with special meanings. Leave them.
+? Mail from outside never arrives | Many systems come with only `127.0.0.1` here. Change it, and open port 25 in the [firewall](/firewalld/).
+> list_aliases.cgi | Sends mail for one name on to somebody else, to several people, to a file or to a program.
+* Address | Only the part before the @. It counts for every local domain.
+* Alias to.. | **Email address**, or one of the other choices.
+% Send info to two people
+- Enter `info` as the address.
+- Choose **Email address** and enter the first person, then add a line for the second.
+- Create it. It works at once.
+~ For different people in different domains, use [Address Mappings](/sendmail/list_virtusers.cgi).
+> list_cws.cgi | The domains whose mail stays on this server. Mail for all others is sent on.
++ Enter one domain on each line, such as `example.com`.
+? "Relaying denied" for your own domain | It is missing here. Add it and restart Sendmail.
+~ The domain also needs an MX record that points to this server: see [BIND DNS Server](/bind8/).
+> list_masq.cgi | Changes the sender's address of outgoing mail, so that it shows your domain and not the name of the server.
+* Masquerade as domain | What comes after the @, such as `example.com`.
+* Domains to be masqueraded | Senders that are changed.
+* Domains not to masquerade | Exceptions.
+~ To change single people, use [Outgoing Addresses](/sendmail/list_generics.cgi).
+> list_trusts.cgi | Users of this server who may write any sender's address on their mail without a warning in it.
++ Enter one name on each line. Usually these are programs, such as `apache` or `www-data`, that send mail for a website.
+~ It is about people and programs on this server, not about mail from outside.
+> list_virtusers.cgi | Decides for each full address where its mail goes. This is how several domains share one server.
+* Mail for.. | **Address** is one address. **Domain** is everything for that domain which has no line of its own.
+* Send to.. | An address, a local user, an error, or the same name in another domain.
+% One mailbox for a domain's info address
+- Choose **Address** and enter `info@example.com`.
+- Send it to the address of the user, and create it.
+~ Every domain here must also be in [Local Domains](/sendmail/list_cws.cgi).
+! A line for a whole domain also collects a great deal of spam.
+> list_mailers.cgi | Sends mail for certain domains to a certain server, instead of asking DNS.
+* Mail for.. | A domain, or everything below it.
+* Delivery | How it is handed over, usually **SMTP**.
+* Send to.. | The server that takes it.
++ Useful when this server stands in front of another that keeps the mailboxes.
+~ The domain must not be in [Local Domains](/sendmail/list_cws.cgi), but it must be in [Relay Domains](/sendmail/list_relay.cgi).
+> list_generics.cgi | Changes the sender's address of single people in outgoing mail.
+* Mail from.. | The user or address on this server, such as `john`.
+* Change to.. | What others see, such as `john.smith@example.com`.
+~ The domain must also be listed under [Outgoing Domains](/sendmail/list_cgs.cgi).
+> list_cgs.cgi | The domains for which [Outgoing Addresses](/sendmail/list_generics.cgi) are changed.
++ Enter one domain on each line. Without it, the list of addresses has no effect for mail from other computers.
+> list_domains.cgi | Turns one domain into another in the addresses of messages, for example after you changed your name.
+* From domain.. | The old one.
+* To domain.. | The new one.
+~ It changes the address in the message. Where mail for the old domain is kept is decided by [Local Domains](/sendmail/list_cws.cgi).
+> list_access.cgi | Decides about mail by its sender: refuse it, throw it away, or let it pass through this server.
+* Source.. | An address, a domain or a network.
+* Action.. | **Reject** tells the sender. **Discard** says nothing. **Allow relaying** lets a computer send through this server.
+% Block a sender
+- Choose the address or domain, enter it, choose **Reject** and create the rule.
+! Allow relaying only for your own computers. Otherwise strangers send spam through your server.
+~ Most spam uses a new address each time. A filter such as [SpamAssassin](/spam/) helps more.
+> list_relay.cgi | The domains and computers that may send mail through this server to somewhere else.
++ Enter your own network, such as `192.168.1`, or the domains that this server passes on. One on each line.
+! Never enter a provider's domain or a large network. Your server would soon be on every list of spammers.
+> list_mailq.cgi | Mail that has not been delivered yet. A message waits because the other server did not answer or asked for patience.
+* Status | The reason for waiting. Read this first.
+* Flush Mail Queue | Tries everything again now.
+* Flush Quarantined Queue | Sends messages that a filter had held back.
+? Hundreds of messages from strangers | Someone uses a password or a form of a website to send spam. Change the password before you delete the mail.
+~ Sendmail tries by itself for some days. Then the sender gets the message back.
+> view_mailq.cgi | One waiting message, with its sender, recipients and text.
+* Flush | Tries to send this one now.
+* Delete | Removes it for good. The sender is not told.
+* View all headers | Shows the way that it took so far.
+> del_mailq.cgi | Asks before a waiting message is deleted, because Sendmail is working on it at this moment.
+* Force deletion anyway | Deletes it nevertheless. It is better to wait a minute and look again: the message may have gone.
+> del_mailqs.cgi | Handles the messages you selected: it either sends them now or asks before it deletes them.
+* Delete Messages | Removes them for good. The senders are not told.
+~ When it sends, you see the conversation with the other server. The last lines tell why it was refused.
+> list_features.cgi | The list from which Sendmail's real configuration is built. This is the right place for lasting changes.
+* Entry type | A **Feature** switches something on, and a **Define** gives a value.
+* Move | The order can matter. Features belong above the lines for the ways of delivery.
+* Rebuild Sendmail Configuration | Turns the list into the file that Sendmail reads.
+! Nothing changes before you rebuild. The rebuild also overwrites changes that were made elsewhere.
+> edit_feature.cgi | One line of the M4 configuration, or the whole file as text.
+* Feature | The name, such as `access_db`.
+* Parameters | What the feature needs. Leave them empty when it needs none.
+* Definition name | A setting, such as `SMART_HOST`.
+* Value | What it is set to.
+~ Go back to the list and rebuild afterwards.
+> build.cgi | Shows what will change in Sendmail's configuration, and asks before it writes.
++ Read the lines with a plus and a minus. If something disappears that you still need, go back and add it to the M4 list first.
+* Yes, replace it now | Writes the file and restarts Sendmail.
+> edit_file.cgi | One of Sendmail's lists as plain text. Handy for many lines at once.
++ Keep the form of the lines that are there. Save, and Webmin also makes the version that Sendmail reads.
+> edit_afile.cgi | A file with addresses to which an alias sends its mail: a simple mailing list.
++ Enter one address on each line. The change counts at once.
+> edit_ffile.cgi | Rules that send mail for an alias to different people, depending on what is in it.
+* matches | The field contains the words you enter.
+* doesn't match | The field does not contain them.
++ The first rule that fits is used. The last line is for everything else.
+> edit_rfile.cgi | The answer that is sent by itself to everyone who writes to this address.
+* From address for reply | Enter it, because guessing does not always work.
+* Track replies to prevent mail loops? | **Yes**, so that two automatic answers do not write to each other for ever.
+* Minimum interval between replies | One sender gets an answer only once in this time. `86400` is a day.
+* Don't send autoreplies to | Addresses such as mailing lists.
+~ `$SUBJECT` in the text becomes the subject of the message.
+
+@ qmailadmin
+> list_opts.cgi | The basic settings of Qmail.
+* Local host name | The full name of this server.
+* Hostname for SMTP HELO | The name with which it greets other servers. It should fit the reverse DNS of its address.
+* Maximum message size | In bytes.
+* SMTP connection timeout | How long to wait for a server that does not answer.
+~ Qmail has not been developed for many years. For a new server, [Postfix](/postfix/) is the better choice.
+> list_aliases.cgi | Sends mail for one name on to somebody else.
+* Address | The name before the @.
+* Alias to.. | An address, a file, a program or an automatic answer.
+~ An alias counts for the local domains. For other domains see [Virtual Mappings](/qmailadmin/list_virts.cgi).
+> list_locals.cgi | The domains whose mail goes to users of this server.
++ Enter one on each line. Each also belongs in [Accepted Domains](/qmailadmin/list_rcpts.cgi), and needs an MX record in DNS.
+! A domain must not be here and in [Virtual Mappings](/qmailadmin/list_virts.cgi) at the same time.
+> list_rcpts.cgi | The domains for which Qmail takes mail from outside. For all others it refuses.
+* Accepted local and relay domains | One on each line. `.example.com` includes everything below that name.
+! Never choose **Any domain** on a server that the internet can reach. Strangers would send spam through it.
+> list_bads.cgi | Senders whose mail is refused.
++ Enter `person@example.com`, or `@example.com` for a whole domain, one on each line.
+> list_virts.cgi | Sends all mail of a domain to one user or alias, with a word put in front of each name. This is how Qmail tells domains apart.
+* Mail for | The domain.
+* Prepend prefix | A word such as `shop`. Mail for `info` then goes to the alias `shop-info`.
+~ The domain belongs in [Accepted Domains](/qmailadmin/list_rcpts.cgi), but not in [Local Domains](/qmailadmin/list_locals.cgi).
+> list_routes.cgi | Sends mail for a domain to a certain server, instead of asking DNS.
+* Mail for domain | The domain.
+* Send via server | The server that takes it.
+* Deliver all other outgoing mail via: | The mail server of your provider, when it blocks direct sending.
+> list_percents.cgi | Allows addresses with a percent sign, an old way to send mail through another server.
++ Leave it empty. It is no longer used, and it helps spammers.
+> list_assigns.cgi | Gives mailboxes to names that are not users of this server.
+* Mail to address | The name before the @.
+* Unix user | Under whose rights the mail is stored.
+* Home directory | Where the mailbox is.
+~ A normal user of this server needs no line here.
+> list_queue.cgi | Mail that Qmail has not delivered yet.
+* Refresh Mail Queue | Shows the present state.
+* Delete selected messages | Removes them for good.
+~ Qmail keeps trying for a week, with longer and longer pauses.
+> view_queue.cgi | One waiting message.
+* Delete | Removes it for good. The sender is not told.
+> delete_queues.cgi | Asks once more before the chosen messages are deleted.
+* Delete Messages | Removes them for good. The senders are not told.
+> edit_afile.cgi | A file with addresses to which an alias sends its mail: a simple mailing list.
++ Enter one address on each line, and save. It counts at once.
+> edit_ffile.cgi | Rules that send mail for an alias to different people, depending on what is in it.
+* matches | The field contains the words you enter.
+* doesn't match | The field does not contain them.
++ The first rule that fits is used. The last line is for everything else.
+> edit_rfile.cgi | The answer that is sent by itself to everyone who writes to this address.
++ `$SUBJECT` in the text becomes the subject of the message, and `$FROM` its sender.
++ Turn on the tracking of replies, so that two automatic answers do not write to each other for ever.
+
+@ bacula-backup
+> edit_director.cgi | The **director** is the part of Bacula that plans and starts every backup. Here are its basic settings.
+* Director name | Other parts know it by this name. If you change it, change it on every client too.
+* Listen on port | `9101`.
+* Maximum concurrent jobs | How many backups may run at once. `1` is easiest to follow.
+* Destination for messages | Which set of rules decides who gets the reports.
+~ Bacula has three parts: the **director** plans, a **file daemon** on each computer reads the files, and a **storage daemon** writes them to disk or tape.
+> list_clients.cgi | The computers that are backed up. Each needs Bacula's file daemon.
+* Hostname or address | Where it is reached.
+* Catalog | The database that remembers which file is in which backup.
+~ To back a computer up, it also needs a [backup job](/bacula-backup/list_jobs.cgi).
+> edit_client.cgi | One computer to back up.
+* Client FD name | The name of the file daemon there, exactly as it is written on that computer.
+* Bacula FD password | The password that is written there for this director.
+* Bacula FD port | `9102`.
+* Prune expired jobs and files? | **Yes** clears old entries from the database.
+* Keep backup files for | How long you can still choose single files.
+* Keep backup jobs for | How long the backup as a whole is remembered. It should be longer.
+? The status page cannot reach it | Open port 9102 there for this server, and compare the two passwords.
+> list_filesets.cgi | Lists of folders to back up. A job takes one of them.
+> edit_fileset.cgi | What is backed up, and what is left out.
+* Files and directories to backup | One on each line, such as `/etc` and `/home`.
+* Files and directories to skip | For example `/proc`, `/sys` and `/tmp`.
+* File signature type | `MD5` or `SHA1`, to find files that changed or were damaged.
+* Compression type | **Gzip** saves space and costs time.
+* Limit backup to one filesystem? | **Yes** stays on the same disk. Then list other mounted disks one by one.
+! A running database cannot be backed up as files. Let a command before the job write a copy first, as in [MySQL](/mysql/).
+> list_schedules.cgi | When backups run. A schedule can serve many jobs.
+> edit_schedule.cgi | A plan with one or more times, and how much is saved at each.
+* Backup level | **Full** takes everything. **Differential** takes what changed since the last full one, and **Incremental** what changed since the last of any kind.
+* Volume | Leave **Default**.
+* Run at times | For example `sun at 23:05`, or `mon-sat at 23:05`.
+% A common plan
+- **Full** with `1st sun at 23:05`.
+- **Differential** with `2nd-5th sun at 23:05`.
+- **Incremental** with `mon-sat at 23:05`.
+> list_jobs.cgi | The backups themselves. A job joins a computer, a list of folders, a schedule and a place to store.
+* Defaults? | Such an entry does nothing by itself. It lends its settings to others.
+~ Create the client, the file set, the schedule and the pool first. Then the job only has to choose them.
+> edit_job.cgi | One backup: which computer, what, when and where to.
+* Default type | **Stand-alone job** has all its own settings. **Inherit defaults from** takes the missing ones from another entry.
+* Job type | **Backup**. Another type restores or checks.
+* Backup level | Used when the schedule says nothing.
+* Client to backup | The computer.
+* File set to backup | The folders.
+* Backup on schedule | When. **None** means only by hand.
+* Destination storage device | Where it is written.
+* Volume pool | Which set of volumes is used.
+* Command before job | On this server, or **on client** on the computer itself. For example to write out a database.
+~ Press **Run Now** once after saving, and look at [Director Status](/bacula-backup/dirstatus_form.cgi).
+! A backup counts only when you have restored something from it. Try one file.
+> list_pools.cgi | Sets of volumes. A volume is a tape, or a file on disk.
+> edit_pool.cgi | A set of volumes, and when they may be used again.
+* Volume pool type | **Backup**.
+* Volume retention period | How long a volume is safe from being written over. This is how far back you can go.
+* Automatically recycle volumes? | **Yes** uses old ones again when that time is over.
+* Prune expired volumes? | **Yes**.
+* Automatically label volumes prefix | With a word here, such as `Vol-`, Bacula makes new files by itself.
+* Maximum volume size (e.g. 5G for 5 Gigabytes) | Set it for backups on disk.
+* Maximum jobs per volume | `1` makes one file for each backup.
+! On disk, set a size and think about how many volumes there will be. Without a limit the disk fills up.
+> list_storages.cgi | The places to which the director can send backups.
+> edit_storage.cgi | Tells the director how to reach a storage daemon.
+* Hostname or IP address | Clients also use it, so never enter `localhost` when other computers are backed up.
+* Bacula SD port | `9103`.
+* Bacula SD password | The one that is written in the storage daemon for this director.
+* Storage device name | A device that exists there.
+* Media type name | The same word as in the device.
+> list_devices.cgi | The disks and tapes on which this server's storage daemon writes.
+> edit_device.cgi | One folder or tape drive that holds the backups.
+* Storage device name | One word. The director uses it.
+* Archive device or directory | A folder such as `/backup/bacula`, or a tape such as `/dev/nst0`.
+* Media type name | `File` for a folder.
+* Automatically label media? | **Yes** for a folder.
+* Random access medium? | **Yes** for a folder, **No** for tape.
+* Removable media? | **No** for a folder.
+* Always keep open? | **No** for a folder, **Yes** for tape.
+! A backup on the same disk as the data does not help when the disk fails.
+> edit_storagec.cgi | The basic settings of the storage daemon on this server.
+* Daemon name | Its own name.
+* Listen on port | `9103`.
+* Bacula working directory | Where it keeps notes about its work. Leave it.
+> list_sdirectors.cgi | Which directors may write backups on this server.
+> edit_sdirector.cgi | A director that may use this server's storage.
+* Director name | Exactly as that director calls itself.
+* Accepted password | It must be the same as in the storage entry of the director.
+* Only allow monitoring connection? | **Yes** lets it look but not write.
+> edit_file.cgi | The basic settings of the file daemon, the part that reads the files of this computer.
+* File daemon name | The director needs this name.
+* Listen on port | `9102`.
+* Maximum concurrent jobs | Leave the default.
+> list_fdirectors.cgi | Which directors may back up this computer.
+> edit_fdirector.cgi | A director that may read this computer's files.
+* Director name | Exactly as that director calls itself.
+* Accepted password | The same as in the client entry of the director.
+* Only allow monitoring connection? | **Yes** lets it see the state only.
+! Whoever has this password can read every file here. Make it long.
+> backup_form.cgi | Starts a backup now, without waiting for its time.
+* Job to run | The job.
+* Wait for results? | **Yes** shows the outcome here. For a large backup choose **No**, and look at [Director Status](/bacula-backup/dirstatus_form.cgi).
+> restore_form.cgi | Brings files back from a backup.
+* Job to restore | Which backup. The date matters: choose one from before the damage.
+* Files to restore | One path on each line.
+* Restore from storage device | Where the backup lies. Normally it is already right.
+* Restore to client or group | The computer that gets the files.
+* Restore to directory | **Other root directory** puts them aside, for example under `/tmp/restore`.
+% Get one file back safely
+- Choose the job, and enter the full path of the file.
+- Under **Restore to directory** choose another folder, so that nothing is written over.
+- Press **Restore Now**, look at the file, and copy it to its place.
+> list_grestore.cgi | Brings files back from a backup of a group of computers.
+* Job to restore | Which backup.
+* Files to restore | One path on each line.
+* Restore to client or group | One computer of the group, or all of them.
+! With a whole group, the files are written on every computer in it.
+> dirstatus_form.cgi | What Bacula is doing: running backups, the last ones, and those to come. Look here first in the morning.
+* Current status | What a running job is waiting for or doing.
+* Status | **OK** is good. Anything else needs a look at the report.
+* Volume | Where the next one will be written.
+? A job waits for a volume | Every volume is full or still protected. Add one with [Label Volume](/bacula-backup/label_form.cgi), or shorten the time in the pool.
+> clientstatus_form.cgi | Asks a computer directly whether it can be backed up, and what it is doing.
+* Show status of client: | Choose it and press **OK**. An answer means that the connection and the password are right.
+> storagestatus_form.cgi | Asks a storage daemon what it is writing.
+* Show status of storage daemon: | Choose it and press **OK**.
+~ When nothing moves, compare it with [Director Status](/bacula-backup/dirstatus_form.cgi).
+> label_form.cgi | Gives a name to a new tape or file, so that Bacula can use it.
+* Storage daemon to label | Where it is.
+* Create in pool | The set it joins.
+* New label name | A name that does not exist yet, such as `Vol-0012`.
+~ With a prefix in the [pool](/bacula-backup/list_pools.cgi) this happens by itself on disk.
+> poolstatus_form.cgi | The volumes in a set, how full they are, and when they were used.
+* Show volumes in pool: | Choose the set and press **OK**.
+* Backup mode | **Append** can take more, **Full** and **Used** are finished, and **Recycle** or **Purged** will be used again.
+! **Delete Selected Volumes** makes Bacula forget them. What was in them can no longer be restored in the normal way.
+> mount_form.cgi | Tells Bacula that a tape or removable disk is there, or that you want to take it out.
+* Storage device | Which one.
+* Auto-loader slot | Only for a machine that changes tapes.
+! Un-mount before you take a medium out.
+~ A folder on disk needs neither.
+> list_groups.cgi | Groups of computers that are backed up in the same way, taken from your groups in [Webmin Servers Index](/servers/).
+* Add Bacula group: | Choose the group.
+> edit_group.cgi | A group of computers with the same settings.
+* Bacula FD password | Every computer in the group must have this password.
+* Hosts in Bacula group | Its members.
+* Keep backup files for | How long you can still choose single files.
+> list_gjobs.cgi | Backups for groups. Bacula makes one job for each computer in the group.
+> edit_gjob.cgi | One backup for a whole group.
+* Bacula group to backup | Which computers.
+* File set to backup | The same folders on each.
+* Backup on schedule | When.
+* Destination storage device | Where to.
+* Command before job (on client) | Runs on each computer, for example to write out a database.
+> list_gbackup.cgi | Starts the backup of a group now.
+* Job to run | The job. All its computers are backed up, one after another or together.
+> list_sync.cgi | Keeps Bacula's groups in step with the groups in Webmin, so that a new computer is backed up by itself.
+* Synchronize on schedule? | **Yes, at times selected below ..**, for example every hour.
+~ The new computer still needs the file daemon with the right password.
+
+@ dhcpd
+> edit_subnet.cgi | A network in which this server hands out addresses.
+* Network address | The first address of the network, such as `192.168.1.0`.
+* Netmask | `255.255.255.0` for a network of 254 computers.
+* Address ranges | From which to which, such as `192.168.1.100` to `192.168.1.200`. Leave out the addresses of routers and servers.
+* Default lease time | How long a computer may keep an address, in seconds. `86400` is a day.
+* Shared network | Only when two networks use the same cable.
+* View Client Options | The router and the DNS servers. Without them, computers get an address but no internet.
+* List Leases | Who has an address now.
+% Hand out addresses at home or in the office
+- Enter `192.168.1.0`, `255.255.255.0` and the range, and create it.
+- Open it again, and go to **View Client Options**.
+- Set **Default routers** to your router, such as `192.168.1.1`, and **DNS servers**. Save.
+- Choose the network card under [Network Interface](/dhcpd/edit_iface.cgi), and start the server.
+! There must be only one DHCP server in a network. Switch off the one in your router first.
+> edit_shared.cgi | Two or more networks on the same cable. Most people never need it.
+* Network name | One word.
+* Subnets in this shared network | The networks that belong together.
+~ Create the subnets first, or add them from here.
+> edit_group.cgi | Computers that get the same options, such as another router.
+* Group description | For you.
+* Hosts in this group | The computers.
+* Group assigned to | Where it belongs: everywhere, or in one subnet.
+* Use name as client hostname? | Tells each computer its name.
+~ Settings of the group win over those of the subnet.
+> edit_host.cgi | One computer or printer that always gets the same address.
+* Host name | A short name.
+* Hardware Address | The number of its network card (MAC), such as `00:1a:2b:3c:4d:5e`. The [list of leases](/dhcpd/list_leases.cgi) shows it.
+* Fixed IP address | The address it always gets. Choose one **outside** the range of the subnet.
+* Host assigned to | The subnet, or **Toplevel**.
+% Give a printer a fixed address
+- Turn the printer on, and find its hardware address in the leases.
+- Create the host with this number and a free address, and save.
+- Press **Apply Changes**, and turn the printer off and on.
+? It still gets another address | A phone may use a changing hardware address in each Wi-Fi. Switch that off in the phone.
+> edit_options.cgi | What computers are told besides their address. Here you make the internet work for them.
+* Default routers | The way out: your router's address.
+* DNS servers | Who finds names. Separate several with a space.
+* Subnet mask | Usually comes from the subnet by itself.
+* Domain name | Added to short names.
+* NTP servers | Where the clock is set.
+* Root disk path | For computers that start over the network.
+* Option definition | For devices such as phones that need an option of their own.
+~ Options of one computer win over a group, a group over a subnet, and a subnet over those for everything.
+? Computers have an address but no internet | **Default routers** or **DNS servers** is missing or wrong.
+> edit_pool.cgi | A part of a subnet's addresses with rules of its own.
+* Address ranges | The addresses of this pool. They must not also be in the subnet's own list.
+* Clients to allow | For example `known-clients`: only computers that you entered as hosts.
+* Clients to deny | For example `unknown-clients`.
+* Failover Peer | A second DHCP server that takes over.
+> edit_iface.cgi | On which network cards the server hands out addresses.
+* Listen on interfaces | Choose the card of your own network, such as `eth1`. Never the one to the internet.
+? "No subnet declaration" in the log | The card chosen here has an address for which there is no subnet.
+> list_leases.cgi | Which computer has which address, and until when.
+* Hostname | The name that the computer told.
+* End date | When it must ask again. Computers do that by themselves.
+* List all active and expired leases | Also shows those that have run out.
+~ This is the place to find a hardware address for [a fixed address](/dhcpd/edit_host.cgi).
+! Deleting a lease does not disconnect the computer. Its address may then be given to a second one.
+> edit_keys.cgi | Keys with which this server may change records in DNS.
+* Key ID | A name. The DNS server must know the same.
+* Algorithm | The same as in the DNS server.
+* Secret string | The key itself. Keep it private.
+~ In BIND the key is made under [DNS Keys](/bind8/conf_keys.cgi).
+> edit_zones.cgi | A domain in DNS that is changed when a computer gets an address.
+* Name of zone | Such as `home.example.com.`
+* IP of primary NS | The DNS server that holds it. `127.0.0.1` when it is this one.
+* TSIG key | Proves that the change comes from here. Create it first.
+> edit_text.cgi | The whole configuration as text, for what has no page.
+! A missing `;` or `}` stops the server, and new computers get no address. Copy the text first.
+~ Start the server again on the first page. If it fails, the reason is in [System Logs](/logviewer/).
+> confirm_delete.cgi | Asks before something is deleted that contains more, such as a subnet with computers.
++ Read the list. With **Yes** everything in it is deleted too.
+~ To keep a computer, open it first and assign it to another place.
+> delete_hosts.cgi | Asks before the chosen computers and groups are deleted.
+* Delete Now | They no longer get their fixed address. After **Apply Changes** they get one from the range.
+> delete_subnets.cgi | Asks before the chosen networks are deleted.
+* Delete Now | Computers in these networks get no address any more, once you apply the changes.
+! Computers and groups inside them are deleted too.
+
+@ kea-dhcp
+> edit_subnet.cgi | A network in which Kea hands out addresses. The tabs hold the ranges, the fixed addresses and what computers are told.
+* Subnet ID | A number that no other subnet has.
+* Subnet prefix | The network, such as `192.168.1.0/24`.
+* Shared network | Only when two networks use the same cable.
+* Address pool | On the **Pools** tab: from which to which, such as `192.168.1.100 - 192.168.1.200`.
+* Hardware address | On the **Reservations** tab: the number of a network card that always gets the same address.
+* Default routers | On the **Options** tab: your router. Without it there is no internet.
+* DNS servers | On the same tab: who finds names.
+* Valid lifetime | On the **Advanced** tab: how long an address is lent, in seconds.
+* Prefix delegation pools | Only with IPv6: whole networks for routers behind this server.
+% Hand out addresses in your network
+- Enter the prefix on **General**, and a range on **Pools**.
+- On **Options**, enter the router and the DNS servers, and create it.
+- Choose the network card in the global settings, and restart the service.
+! There must be only one DHCP server in a network. Switch off the one in your router first.
+? Computers get no address | No interface is chosen, the range is empty, or the firewall blocks port 67.
+> edit_shared.cgi | Several subnets on the same cable. With one subnet you do not need it.
+* Name | One word.
+* Subnets | Those that belong to it. New ones can be added from here.
+* Default / inherited | Leaves the value to the global settings.
+~ Values here count for its subnets, unless a subnet has its own.
+> edit_options.cgi | Settings for all networks: where Kea listens, where it remembers addresses, and what everyone is told.
+* Listen on interfaces | The network cards, such as `eth1`. With an empty list Kea usually serves nobody.
+* DHCPv4 socket type | Leave **Default**. **UDP sockets** is only for requests that come through a relay.
+* Backend type | `memfile` keeps the leases in a file, which is enough for most. A database is for several servers.
+* DNS servers | On the **Options** tab: for all networks that have none of their own.
+* Valid lifetime | On **Timers**: how long an address is lent.
+* Enable updates | On **DDNS Sender**: tells DNS about new computers. The settings under [DHCP-DDNS](/kea-dhcp/edit_ddns.cgi) are needed too.
+~ A subnet wins over a shared network, and that wins over this page.
+~ With IPv6, computers learn their router from the router itself and never from DHCP.
+> edit_ddns.cgi | Lets Kea write the names of computers into DNS. A small program called D2 does it.
+* IP address | Leave `127.0.0.1`. Only Kea itself talks to it.
+* Port | `53001`.
+* Forward DDNS | The domain in which names are entered, and the DNS server that holds it.
+* Reverse DDNS | The same for finding a name by its address.
+* TSIG keys | The key that proves to the DNS server who is asking. It must be the same there.
+~ In BIND, make the key under [DNS Keys](/bind8/conf_keys.cgi) and allow updates for the zone with it.
+? Names do not appear in DNS | Turn on **Enable updates** in the global settings too, and read the log of D2 under [Runtime Status](/kea-dhcp/runtime.cgi).
+> edit_text.cgi | Kea's configuration as text, for settings that have no page.
++ It is written in JSON: names and texts in quotation marks, and a comma between entries but none after the last.
+! A mistake stops the service. Copy the text first.
+> runtime.cgi | What Kea is doing now: who has an address, how full each network is, and the last messages.
+* Active leases | Each computer with its address. Copy the hardware address from here for a reservation.
+* Pool usage | A network that is nearly full needs a larger range or a shorter lifetime.
+* Logs | Why a service did not start or refused a computer.
+~ Kea sees no connections, only requests. A computer that was switched off stays in the list until its time is over.
+
+@ ldap-server
+> edit_slapd.cgi,edit_ldif.cgi | The basics of the directory: where its tree begins, and who may do everything in it.
+* Root DN for LDAP database | The top of the tree, such as `dc=example,dc=com`. It is usually made from your domain.
+* Administration login DN | The account with all rights, such as `cn=admin,dc=example,dc=com`.
+* New administration password | **Set to** and a long password. Programs that write to the directory need it.
+* Maximum number of search results to return | Protects the server against questions that are too large.
+* Generate SSL Certificate | Makes a certificate, so that passwords do not cross the network readable.
+! Do not change the root DN when there is already something in the directory. What is there would no longer be found.
+~ LDAP is a telephone book for computers: people, groups and passwords in one place for many servers. Each entry has a full name, its **DN**.
+> edit_schema.cgi | Which kinds of entries the directory knows.
+* Name | A file with definitions. `core`, `cosine`, `inetorgperson` and `nis` are needed for users and groups.
+* Move | A schema must stand below those that it uses.
+* Import | In newer versions a schema is added once, and stays.
+! Do not remove one that is in use. The server would not start.
+~ Mail and Windows sign-in need more of them, such as `samba`.
+> edit_sfile.cgi | A schema file as text.
+! Do not change the files that come with the server. Make a file of your own for your own definitions.
+> edit_acl.cgi | Who may read and change what. The first rule that fits decides.
+* Objects | What the rule is about.
+* Access granted | Who gets which rights.
+* Move | Rules for passwords must stand above the general one.
+! Without any rule, everybody can read everything, even the scrambled passwords.
+> acl_form.cgi | One rule about reading and writing.
+* Objects being granted | **All objects**, or one part of the tree.
+* Limit to listed attributes : | For example only `userPassword`.
+* Grant access to | **Self** is the person themselves, and **Anonymous clients** are those who did not sign in.
+* Access level | `write` can change, `read` can look, and `auth` can only check a password.
+% Protect passwords
+- Choose **All objects** and limit the rule to `userPassword`.
+- Give **Self** the level for writing, **Anonymous clients** the one for authentication, and everyone else none.
+- Create it, and move it to the top.
+> edit_browser.cgi | Walks through the tree, shows each entry, and lets you change it.
+* Browsing: | The place in the tree. Enter another DN, or click your way down.
+* Child objects | What is below it.
+* Object attributes | What is known about it.
+* Clone this object. | A quick way to a similar entry.
+! **Remove Selected Children** also removes everything below them.
+~ For people and groups, [LDAP Users and Groups](/ldap-useradmin/) is easier.
+> add_form.cgi | Makes a new entry in the directory.
+* New object DN | Its own part of the name, such as `ou` and `people`.
+* Parent object DN | Where in the tree it stands.
+* Object classes | What kind it is, one on each line. For a folder: `organizationalUnit`.
+* Attribute | What the classes ask for. If one is missing, the server says so.
+> edit_create.cgi | Makes the beginning of a tree, if you like with an example in it. Use it once on a new server.
+* Name for new DN | **Based on domain name** turns `example.com` into `dc=example,dc=com`.
+* Unix user | Makes an example of a person, so that you see what one looks like.
+~ Set the same name as the root DN under [OpenLDAP Server Configuration](/ldap-server/edit_slapd.cgi).
+> gencert_form.cgi | Makes a certificate for encrypted connections.
+* Location for certificate and key files | Take the one that is already set, or a folder.
+~ The fields for the name should hold the full name of this server, because clients compare it.
+~ It is signed by nobody else. On the other servers, enter it as the CA certificate, or switch off the check.
+
+@ ldap-client
+> edit_server.cgi | Which directory this server asks for its users and groups.
+* LDAP server hostnames | One or more names. The second is asked when the first is silent.
+* LDAP protocol version | `3`.
+* Connection time limit | Set it to about 10 seconds. Without it, signing in hangs when the directory is away.
+* Login for non- root users | A name with which it signs in to look things up. **Anonymous** when the directory allows it.
+* Use encrypted connection? | **Yes**, because passwords cross the network.
+* CA certificate file | Who signed the directory's certificate.
+! Keep a second window open while you change this, and keep `root` a local account. A mistake can lock everybody out.
+> edit_base.cgi | Where in the tree people and groups are looked for.
+* Global search base | The top, such as `dc=example,dc=com`.
+* Search depth | **Entire subtree** also looks in the parts below.
+* Global base | Leaves one kind of entry at the setting above. Enter a base of its own to be quicker, such as `ou=people,dc=example,dc=com`.
+> edit_pam.cgi | How the directory is used when somebody signs in or changes their password.
+* LDAP attribute for username | Leave the default, `uid`.
+* Additional LDAP filter | Lets in only entries that fit.
+* LDAP group to force membership of | Only members of this group may sign in.
+* Password storage method | How a new password is scrambled. Never **Clear text**.
+> list_switches.cgi | Where this server looks for each kind of information, and in which order.
+* Data sources | `files` are the local files, and `ldap` is the directory.
+~ Nothing comes from the directory before `ldap` stands beside the users and groups here.
+> edit_switch.cgi | The order for one kind of information.
+* Data source 1 | First **Files**, then **LDAP** as the second.
+! Keep the files first, so that `root` can always sign in.
+% Take users from the directory
+- Open **Unix users**, choose the files first and LDAP second, and save.
+- Do the same for the groups and for the passwords.
+- Try it with **Validate Configuration** on the first page.
+> browser.cgi | Looks into the directory with the settings of this server. If you see something here, the connection works.
+* Browsing: | A place in the tree. Click to go down.
+~ You can only look. Changes are made in [LDAP Server](/ldap-server/) or [LDAP Users and Groups](/ldap-useradmin/).
+
+@ ldap-useradmin
+> edit_user.cgi | One person in the directory. They can sign in on every server that uses it.
+* Username | Small letters, without spaces.
+* User ID | A number that no other person has. The suggestion is good.
+* Password | **Normal password** and the new one.
+* Primary group | The group that their files belong to.
+* Samba login? | Also lets them use Windows shares.
+* IMAP server login? | Also makes a mailbox on the Cyrus server.
+* Mail aliases | Other addresses for the same person.
+* LDAP Attributes | Shows the entry as it stands in the directory.
+~ The home folder is made on this server. Other servers need the same folder, for example through [NFS](/exports/).
+> edit_group.cgi | One group in the directory.
+* Group name | Small letters.
+* Group ID | A free number.
+* Members | Who belongs to it.
+* Samba group? | Also makes it known to Windows.
+~ A group for shared work gets its power from the folder: give the folder to the group.
+> batch_form.cgi | Adds, changes and removes many people at once from a list.
++ Each line is one action: `create`, `modify` or `delete`, followed by the details with colons between them. The page shows the exact order.
+* Create Samba account for new users? | Also lets them use Windows shares.
+% Try it first
+- Write a file with one line for a test person, and upload it.
+- Read what the page reports, and look at the person in the list.
+- Then upload the rest.
+! `delete` removes the person at once, and perhaps the folder too. Check these lines twice.
+
+@ minecraft
+> edit_conf.cgi | The rules of the game for this server. They count after the server was restarted.
+* Default game mode | **Survival**, **Creative** or **Adventure**, for new players.
+* Default difficulty | **Peaceful** has no monsters.
+* Maximum concurrent players | Each needs memory. About ten fit in 2 GB.
+* Validate Minecraft accounts? | Leave **Yes**. With **No** anybody can use any name, even yours.
+* Allow players to kill each other? | **No** for a friendly server.
+* Hardcore (permanent death) mode? | A dead player is locked out for good.
+* Server message | The line that players see in their list.
+* Spawn protection radius | Around the start, only operators can build.
+* Seed for new worlds | The same number makes the same land. It has no effect on a world that exists.
+* Listen on port | `25565`. Open it in the [firewall](/firewalld/).
+* Enable remote console? | Leave **No** unless you need it, and never open it to the internet.
+* Java command-line flags | Memory, such as `-Xmx2G`.
+> edit_users.cgi | Who may play and who may give orders.
+* Allowed users | With this switched on, only the names in the list can come in. That is the best protection for a private server.
+* Operators | They can give every order in the game. Enter only people you trust.
+* Banned IPs | Addresses that cannot connect.
+% Only friends
+- Turn the list of allowed users on, enter one name on each line, and press **Save and Apply**.
+> list_worlds.cgi | The worlds on this server. One of them is active.
+* Active? | The world that players see.
+* Change World And Restart Server | Switches at once. Everyone is disconnected for a moment.
+~ The old world stays, and you can switch back.
+> edit_world.cgi | One world: make a new one, download it or delete it.
+* Directory name | One word.
+* Source for new world | An empty world, a copy of another, or a ZIP file that you upload.
+* Download ZIP File | Takes the world home as a file. Do this before a large change.
+! **Delete World Forever** means it. Download it first.
+> list_conns.cgi | Who is playing now. Click a name to help or stop that player.
+* Disconnect Selected | Sends them away. They can come back at once.
+> view_conn.cgi | One player: where they are, and what you can do for or with them.
+* Send direct message | Only they see it.
+* Grant item with ID | For example `diamond`, and how many.
+* Change spawn point | Where they wake up again.
+* Teleport to player | Moves them to somebody else.
+* Ban Player | They can no longer come in. **Pardon Player** takes it back.
+* Grant Operator | Lets them give every order. Be careful.
+~ Most of it works only while the player is connected.
+> edit_cmds.cgi | Orders for the whole world, without being in the game.
+* Change difficulty level | At once, until the next restart.
+* Change game time | **Day time** ends a night with too many monsters.
+* Change weather | Clear, rain or a thunderstorm, for some time.
+* Broadcast message | All players see it. Use it before a restart.
+~ The server must be running.
+> list_playtime.cgi | How long each person played on a day, and a limit if you want one.
+* Show play time on : | The day.
+* Maximum time per day | In minutes. After that, players are sent away until the next day.
+* Apply to users | All, or only some, such as your children.
+* Days to enforce on | For example only school days.
+> list_versions.cgi | The program versions of Minecraft on this server.
+* Running? | The one in use.
+* Change Version and Restart | Switches to another.
+* Download from URL | The newest version is offered.
+! A world that was opened with a newer version cannot be opened with an older one. Make a backup first.
+? Players see "Outdated server" or "Outdated client" | Their version is not the same as the server's.
+> edit_backup.cgi | Saves the worlds by itself.
+* Backup to directory | With `%d` in the name, for example, each day of the month gets its own folder.
+* Worlds to include | **All worlds**.
+* Save and Backup Now | Try it once, and look whether the file is there.
+~ To restore one, stop the server and use the saved file as the source of a new world, or put it back in its folder.
+! Old backups are not removed by themselves, unless the name repeats.
+> edit_manual.cgi | The settings of the server as text, for lines that have no field.
+! Nothing is checked. Copy the text first, and restart the server afterwards.
+> view_logs.cgi | The messages of the server: who came, who left, and what went wrong.
+* Show last | How many lines.
+* lines matching | Only lines with this word, such as the name of a player.
+? The server does not start | Read the last lines. Often the memory is too small or the version of Java too old.

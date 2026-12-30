@@ -136,7 +136,9 @@
 > list_clouds.cgi,edit_cloud.cgi | Sign-in details for cloud services where backups can be kept, such as Google Drive or Dropbox.
 > list_s3s.cgi,edit_s3.cgi | Sign-in details for Amazon S3 and similar storage.
 > list_buckets.cgi,edit_bucket.cgi | The storage spaces ("buckets") in your S3 accounts.
-> mass_create_form.cgi,mass_ucreate_form.cgi,mass_aedit_form.cgi | Create or change many at once from a text file.
+> mass_create_form.cgi | Create or change many at once from a text file.
+> mass_ucreate_form.cgi | Create or change many at once from a text file.
+> mass_aedit_form.cgi | Create or change many at once from a text file.
 > edit_pass.cgi | Change the password of the domain's owner.
 ! Mail programs and web apps that use the old one have to be changed too.
 > edit_domdkim.cgi | The key that signs this domain's email.

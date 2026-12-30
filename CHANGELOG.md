@@ -1,4 +1,10 @@
 ## Changelog
+#### Version 26.90-13 (December 30, 2026)
+* Add a guide of their own to the remaining pages of Webmin, so that every page now has one: Squid, Samba, Sendmail, Qmail, Bacula, DHCP, LDAP, NIS, iSCSI, IPsec, Shorewall, Minecraft, printers, the cluster modules, and the tools for Solaris and FreeBSD
+* Add guides to pages that are reached from other pages, such as a single DNS record, a mail alias, the points for spam or the result of a backup
+* Fix the help of modules that share a guide, such as the two DHCP servers, from showing each other's pages
+* Fix the help for creating many domains at once, which also showed the fields for creating many users
+
 #### Version 26.90-12 (December 30, 2026)
 * Add a guide of their own to 400 more pages of Webmin: disk quotas, Apache, Nginx, BIND, Postfix, Dovecot, SpamAssassin, MySQL/MariaDB, PostgreSQL, PHP, ProFTPD, users and groups, firewalls, Fail2Ban, SSH, scheduled jobs, network, disks, LVM, RAID, logs, backups, monitoring, and the settings of Webmin and Usermin themselves
 * Add more detail to the short guides that these modules already had
