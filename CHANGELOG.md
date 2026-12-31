@@ -1,4 +1,8 @@
 ## Changelog
+#### Version 26.90-20 (December 31, 2026)
+* Add help from other modules. A module can bring its own guide in `help/guide.txt`, and it then shows in the Help panel, beside fields, in the Help Center and in its search, just like the guides of the theme
+* A module can only describe itself, and only people who may open the module see its guide
+
 #### Version 26.90-19 (December 30, 2026)
 * Add a button that takes you back to the top of a long page. It shows at the bottom right once you have scrolled down by more than a screen
 

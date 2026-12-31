@@ -36,6 +36,7 @@ Meridian is based on **[Authentic Theme](https://github.com/webmin/authentic-the
 * **Back to the top.** A round button takes you back up on long pages.
 * **Help beside each field.** A small "?" after the name of a field says what it is for and what to put there, without leaving the form.
 * **Help for every page.** The question mark in the top bar, or the `?` key, explains the page you are on and its fields. The Help Center holds step-by-step guides and, for every module, common jobs in numbered steps, the words explained and what to do when something goes wrong, together with all of Webmin's own help and one search. The guides are in English; Webmin's own help is in your language where it has been translated.
+* **Help from your own modules.** Do you write Webmin modules? Put a `help/guide.txt` in your module, and its pages get the same help. The format is described at the top of [`help-lib.pl`](extensions/help/help-lib.pl).
 * **App layout.** Top bar, breadcrumbs, and an icon for every module in the menu.
 * **Light and dark**, each in 12 colors. Switch with the button in the top bar, or let it follow your system.
 * **Dates and times that are easy to set.** Cron schedules become a planner that you click or drag across, with the result in plain words. Dates open a calendar, and *System Time* has a calendar and a clock. Webmin's own fields still hold the values, so saving works as before.

@@ -1,11 +1,14 @@
 Meridian release
 product=meridian
-version=26.90-19
-date=December 30, 2026
+version=26.90-20
+date=December 31, 2026
 webmin=2.690
 file=meridian.wbt.gz
-size=6024129
-sha256=c8879994db3da21a7f6626dbd21a27881a9a3080b077f302b72af87607c623d0
+size=6026350
+sha256=6fa021255f50f55022b6c4f144adfc4493aaa9f62aed0bb5b8e44ea7681e9840
+# 26.90-20 | December 31, 2026
+* Add help from other modules. A module can bring its own guide in help/guide.txt, and it then shows in the Help panel, beside fields, in the Help Center and in its search, just like the guides of the theme
+* A module can only describe itself, and only people who may open the module see its guide
 # 26.90-19 | December 30, 2026
 * Add a button that takes you back to the top of a long page. It shows at the bottom right once you have scrolled down by more than a screen
 # 26.90-18 | December 30, 2026
@@ -50,15 +53,12 @@ sha256=c8879994db3da21a7f6626dbd21a27881a9a3080b077f302b72af87607c623d0
 * Add real depth to the help: for every module, common jobs in numbered steps, the words on the page explained, and what to do when something goes wrong
 * Add each of those jobs to the search of the _Help Center_
 * Fix the star for favorites, which was hard to see and could go out when another page was removed, and show the list of favorites as a card
-# 26.90-8 | December 29, 2026
-* Add a _Help_ button to every page (or press ?), which opens a panel with a guide to the page and help for its fields
-* Add a _Help Center_ with step-by-step guides, a guide to every module, and all of Webmin's own help, which can be searched together
 -----BEGIN SIGNATURE-----
-FEz5e69tycsqn8oFrAxycRB58HBHrbcgK4V8lggVG6+i7Du1gCRV30wLeZ4uSqD1iYEUDWkzq1Mb
-6HBmhGsXKsM6QMLp/zEvi5TlcfYhI7awE1xiCvLjp39fumNwk/GU6cbgOXEDwG+cD+q7eKOnB2ZV
-7/TTWPR0Wr/Y2mUZhyxFQ+5hwvO/cU85csk6HHabVrG1PL+SRClfYzzHceGOFdcTvKUgUmtNik/4
-JBItkrXEZ77Y6cGiJq9oHzCPLCihpzhVabF/eqYnKigbNG6V9gu+ephVQxgfaureXM0Dxl9/J/r1
-Ip0c679dQS7BfWhV0ARckB6WBnoa+g2ASVXBTUccT7alVy6i3n4PFPJNi4+DUkaouCm4woyeEG3A
-aASwsUf6nXDFnYXzXLmCIhj3xTgAGk1rt2EJ8rxDuHy/y9J/KhJaX6oty3jXW+pucHrOwId5plS9
-tLPB8K8ERayFvQ4kuwwn5GH7ozKkAHwprINoqr6oXFGBDN15+4jqq5ok
+j9JVhsvGkVBNjXsuAwfIMiDckIQU1+k9k2vyL+Py2EhooN00xeNz9uhTBUs4GegLq17qrJ5+RXor
+Xmyme4XTx/WUxblpG0DNEUQ7RGERKadfRphAsQ4kDbMgua+vXWBGSXZJDMVl451o+s9Sd/Gel+f/
+DyGcNJAxm3JnWg5iCOASKDkHjsQNqhsgvK0Lm5N6HhRJ6CYGFGer6VScMk0ZheDQ6YKPJqFUf/W2
+baHfkjwgd7N55wEoQ/urQJqhx+KDuN2Hwwh9txh1WlL34I//eu39U63gsSYf90qv3hQ9sqwaidhw
+EZ8R3hwHrErKzTuw9/TAiwBfUuw/ApvmOjESxs33ZuO9YlNbk5Vn4wUB0+d4KS04vfZtRZ5/cQcR
+U4iVxDKb8UtMOWsTIWsCcvGWVIc1ymmuqLnc5SUtkfUjjjHMUEU5bhT2UmAgji0A/fndZFnETanD
+cTrnMl6+rtUkAw/1iC4aj4AwbI6m7tLlSPBqnziEQqxIi6u97t7P4YzU
 -----END SIGNATURE-----

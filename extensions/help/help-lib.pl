@@ -28,20 +28,22 @@
 # pages-*.txt say more about their pages: a new first text replaces the old one.
 # fields.txt explains single fields of all modules, for the "?" beside them. There
 # "@ _" is for every module, and "a ; b | text" says the same of several names.
+# A module can bring a guide of its own, in the same format: help/guide.txt in its
+# folder. It can only speak about itself, and adds to what is said here.
 # Text may hold **bold**, `code` and [links](/module/page.cgi).
 #
 use strict;
 use warnings;
-our (%gconfig, %text, $root_directory);
+our (%gconfig, %text, $root_directory, @root_directories);
 
-# help_guides(name)
-# Reads one file of guides : { mods => { mod => guide }, tasks => [ guide ] }
+# help_guides(name|path)
+# Reads one file of guides, of the theme or anywhere : { mods => { mod => guide }, tasks => [ guide ] }
 sub help_guides
 {
 my ($name) = @_;
 my %rv = ( 'mods' => { }, 'tasks' => [ ] );
 my ($mod, $cur, $job);
-open(my $fh, "<", "$ENV{'THEME_ROOT'}/extensions/help/$name.txt") || return \%rv;
+open(my $fh, "<", $name =~ /^\// ? $name : "$ENV{'THEME_ROOT'}/extensions/help/$name.txt") || return \%rv;
 my $fresh = sub { return { 'what' => '', 'do' => [ ], 'care' => [ ], 'pages' => [ ],
 				   'terms' => [ ], 'jobs' => [ ], 'fixes' => [ ], 'fits' => [ ] } };
 my $first = 1;
@@ -114,19 +116,54 @@ if (!$mods) {
 	foreach my $f ('virtualmin', 'web', 'mail', 'system', 'more', 'servers', 'other', 'last') {
 		my $more = &help_guides("pages-$f")->{'mods'};
 		foreach my $m (grep { $mods->{$_} } keys %$more) {
-			# Modules that share a guide must not get each other's pages
-			if (!$own{$m}++) {
-				$mods->{$m} = &help_copy($mods->{$m});
-				$mods->{$m}->{'pages'} = [ map { &help_copy($_) } @{$mods->{$m}->{'pages'}} ];
-				}
-			my ($g, $x) = ($mods->{$m}, $more->{$m});
-			push(@{$g->{$_}}, @{$x->{$_}}) foreach ('do', 'care', 'terms', 'jobs', 'fixes', 'fits');
-			&help_join_page($g->{'pages'}, $_) foreach (@{$x->{'pages'}});
+			&help_join_guide($mods, $m, $more->{$m}, !$own{$m}++);
 			}
 		}
 	$tasks = &help_guides('start')->{'tasks'};
+	foreach my $m (&help_own_guides()) {
+		my $more = &help_guides(&module_root_directory($m)."/help/guide.txt");
+		my $x = $more->{'mods'}->{$m};
+		if ($x && $mods->{$m}) {
+			$mods->{$m} = &help_copy($mods->{$m});
+			$mods->{$m}->{'what'} = $x->{'what'} if ($x->{'what'});
+			&help_join_guide($mods, $m, $x, 1);
+			}
+		elsif ($x) { $mods->{$m} = $x; }
+		foreach my $t (grep { $_->{'id'} && $_->{'title'} } @{$more->{'tasks'}}) {
+			$t->{'id'} = "$m-$t->{'id'}";
+			push(@{$t->{'needs'}}, $m);
+			push(@$tasks, $t);
+			}
+		}
 	}
 return ($mods, $tasks);
+}
+
+# help_own_guides()
+# The modules this person can open that bring a guide of their own
+sub help_own_guides
+{
+my %has;
+foreach my $r (@root_directories ? @root_directories : ($root_directory)) {
+	opendir(my $dh, $r) || next;
+	$has{$_}++ foreach (grep { -r "$r/$_/help/guide.txt" } readdir($dh));
+	closedir($dh);
+	}
+return grep { &help_can($_) } sort keys %has;
+}
+
+# help_join_guide(&mods, module, &more, first)
+# Adds to a module's guide. Modules that share one must not get each other's pages.
+sub help_join_guide
+{
+my ($mods, $m, $x, $first) = @_;
+if ($first) {
+	$mods->{$m} = &help_copy($mods->{$m});
+	$mods->{$m}->{'pages'} = [ map { &help_copy($_) } @{$mods->{$m}->{'pages'}} ];
+	}
+my $g = $mods->{$m};
+push(@{$g->{$_}}, @{$x->{$_}}) foreach ('do', 'care', 'terms', 'jobs', 'fixes', 'fits');
+&help_join_page($g->{'pages'}, $_) foreach (@{$x->{'pages'}});
 }
 
 # help_copy(&guide)

@@ -2,16 +2,22 @@
 # perl check-help.pl /path/to/webmin : every page and link the guides name must exist
 use strict; use warnings; use FindBin;
 my $W = shift || die "Usage: check-help.pl /path/to/webmin\n"; my $T = "$FindBin::Bin/.."; $ENV{'THEME_ROOT'} = $T;
-require "$T/extensions/help/help-lib.pl"; my $bad = 0; my (%has, $pages);
+require "$T/extensions/help/help-lib.pl";
+# Outside of Webmin, every module that is there counts as one that can be opened
+sub module_root_directory { return "$W/$_[0]"; }
+sub foreign_available { return 1; }
+our @root_directories = ($W);
+my $bad = 0; my (%has, $pages);
 my $is = sub { my ($m, $f) = @_; return -r "$W/$m/$f" || $m eq '_' && (-r "$W/$f" || -r "$T/$f") };
-foreach my $n ('webmin', 'virtualmin', 'start', 'more-servers', 'more-system', 'more-network', 'pages-virtualmin', 'pages-web', 'pages-mail', 'pages-system', 'pages-more', 'pages-servers', 'pages-other', 'pages-last') {
-	my $g = &help_guides($n);
+foreach my $n ('webmin', 'virtualmin', 'start', 'more-servers', 'more-system', 'more-network', 'pages-virtualmin', 'pages-web', 'pages-mail', 'pages-system', 'pages-more', 'pages-servers', 'pages-other', 'pages-last', sort grep { s/^\Q$W\E\/// } map { my $x = $_; $x } glob("$W/*/help/guide.txt")) {
+	my $file = $n =~ /\// ? "$W/$n" : "$T/extensions/help/$n.txt";
+	my $g = &help_guides($n =~ /\// ? $file : $n);
 	foreach my $m (sort keys %{$g->{'mods'}}) {
 		$has{$m} = 1; my $x = $g->{'mods'}->{$m};
 		if ($m ne '_' && !-d "$W/$m") { print "not here: $m\n"; next; }
 		foreach my $p (@{$x->{'pages'}}) { foreach my $f (@{$p->{'files'}}) { $pages++; (my $b = $f) =~ s/\?.*//; if (!&$is($m, $b)) { print "NO PAGE $m/$b\n"; $bad++; } } }
 		}
-	open(my $fh, "<", "$T/extensions/help/$n.txt"); my $i = 0;
+	open(my $fh, "<", $file); my $i = 0;
 	while(<$fh>) { $i++; while(/\]\(([^)]+)\)/g) { my $u = $1; $u =~ s/\?.*//; $u =~ s/\/$/\/index.cgi/; if (!-r "$W$u" && !-r "$T$u") { print "NO LINK $n:$i $u\n"; $bad++; } } }
 	}
 # Every module needs help of substance: words explained, jobs in steps, and what can go wrong
