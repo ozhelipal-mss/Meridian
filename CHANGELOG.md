@@ -1,4 +1,9 @@
 ## Changelog
+#### Version 26.90-21 (December 31, 2026)
+* Add the missing icons in Usermin: the whole Mail menu, all modules and their groups, which had a dot or the same four squares
+* Give each page in Virtualmin's menus an icon of its own, instead of the same globe for all
+* Add icons for the settings of the theme, for the features of Virtualmin Pro, and for more plugins of Virtualmin
+
 #### Version 26.90-20 (December 31, 2026)
 * Add help from other modules. A module can bring its own guide in `help/guide.txt`, and it then shows in the Help panel, beside fields, in the Help Center and in its search, just like the guides of the theme
 * A module can only describe itself, and only people who may open the module see its guide

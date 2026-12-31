@@ -1,11 +1,15 @@
 Meridian release
 product=meridian
-version=26.90-20
+version=26.90-21
 date=December 31, 2026
 webmin=2.690
 file=meridian.wbt.gz
-size=6026350
-sha256=6fa021255f50f55022b6c4f144adfc4493aaa9f62aed0bb5b8e44ea7681e9840
+size=6055553
+sha256=4d5858ca5309901cc580bd7953c0abf16b9975bc4e3da4530b9bcde7bae8d23b
+# 26.90-21 | December 31, 2026
+* Add the missing icons in Usermin: the whole Mail menu, all modules and their groups, which had a dot or the same four squares
+* Give each page in Virtualmin's menus an icon of its own, instead of the same globe for all
+* Add icons for the settings of the theme, for the features of Virtualmin Pro, and for more plugins of Virtualmin
 # 26.90-20 | December 31, 2026
 * Add help from other modules. A module can bring its own guide in help/guide.txt, and it then shows in the Help panel, beside fields, in the Help Center and in its search, just like the guides of the theme
 * A module can only describe itself, and only people who may open the module see its guide
@@ -49,16 +53,12 @@ sha256=6fa021255f50f55022b6c4f144adfc4493aaa9f62aed0bb5b8e44ea7681e9840
 * Add links from the help to the official documentation of Webmin and Virtualmin
 # 26.90-10 | December 30, 2026
 * Fix long names in the list of favorites, which ran out of the card: each now shows a short name, its place below it and the icon of its module
-# 26.90-9 | December 30, 2026
-* Add real depth to the help: for every module, common jobs in numbered steps, the words on the page explained, and what to do when something goes wrong
-* Add each of those jobs to the search of the _Help Center_
-* Fix the star for favorites, which was hard to see and could go out when another page was removed, and show the list of favorites as a card
 -----BEGIN SIGNATURE-----
-j9JVhsvGkVBNjXsuAwfIMiDckIQU1+k9k2vyL+Py2EhooN00xeNz9uhTBUs4GegLq17qrJ5+RXor
-Xmyme4XTx/WUxblpG0DNEUQ7RGERKadfRphAsQ4kDbMgua+vXWBGSXZJDMVl451o+s9Sd/Gel+f/
-DyGcNJAxm3JnWg5iCOASKDkHjsQNqhsgvK0Lm5N6HhRJ6CYGFGer6VScMk0ZheDQ6YKPJqFUf/W2
-baHfkjwgd7N55wEoQ/urQJqhx+KDuN2Hwwh9txh1WlL34I//eu39U63gsSYf90qv3hQ9sqwaidhw
-EZ8R3hwHrErKzTuw9/TAiwBfUuw/ApvmOjESxs33ZuO9YlNbk5Vn4wUB0+d4KS04vfZtRZ5/cQcR
-U4iVxDKb8UtMOWsTIWsCcvGWVIc1ymmuqLnc5SUtkfUjjjHMUEU5bhT2UmAgji0A/fndZFnETanD
-cTrnMl6+rtUkAw/1iC4aj4AwbI6m7tLlSPBqnziEQqxIi6u97t7P4YzU
+vwKMXQjHJQ5hdfwjWFo/KR7c8hCdJyNP5ANjR029907GNuHaPe6JHPmjp8lREhq38cDdbehtoODg
+5tsyi7lrqrDWvz2BW6qpvm9WFtLMsqug1u7t3PvAEqMHL+nfTFgi06yHGBkGw/0VTgoLTVGCXtQu
+QMb4D//cjxDbAxcrl2zMC9vCqMWXVfG3v9iqAtlsO2Wz/CHbb055zIyrpnF7EkQFyy7UCL+bBLpL
+jY830w+I1zd3hWQRibn7zWv5/7MC1rr508YO8DzCWFKmwnchWccqQzS3xviNXNCxovU3kqh0n6pp
+4sK+PqFALmnTn1pwvuDnCV18SOp0uGs6bzqYB9UZkwFn9X+yDbW6GAeaclj9xc08znpsQaBF62rJ
+Um9Mhl2RJthDxmh0kF33QKTh+e9YpMKGyW2I9UZoumRlYIk04Es5DyyRYfbMys/1b5wPXXNYyPIa
+RRMbjnS3wv47wglkZO8LG8GOi4hEK6J183ApENiaHOJYAACbCEl4iDmM
 -----END SIGNATURE-----
