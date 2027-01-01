@@ -257,7 +257,7 @@ sub embed_favicon
                 my $file = "android-chrome-$kind->[1]$size.png";
                 next if (!-r "$favicon_cpath/$file");
                 my $version = (stat("$favicon_cpath/$file"))[9] || 0;
-                push(@icons, "    {\n        \"src\": \"$favicon_own/$file?$version\",\n        \"sizes\": \"$size\",\n        \"type\": \"image/png\",\n        \"purpose\": \"$kind->[0]\"\n    }");
+                push(@icons, "    {\n        \"src\": \"../$favicon_own/$file?$version\",\n        \"sizes\": \"$size\",\n        \"type\": \"image/png\",\n        \"purpose\": \"$kind->[0]\"\n    }");
             }
         }
         my $icons = join(",\n", @icons);
@@ -275,10 +275,19 @@ sub embed_favicon
     };
 
     print ' <script src="' . $theme_webprefix . '/service-worker.js" type="application/javascript" defer></script>' . "\n";
+    # Phones read this without signing in, and cannot install the app otherwise. So it stands
+    # where everybody may read. It has only the name, the colours and the icons
+    my $manifest_from = "$theme_config_dir/manifest-$product_name.json";
+    my $manifest_link = "$root_directory/$current_theme/unauthenticated/manifest-$product_name.json";
+    unlink($manifest_link) if (-l $manifest_link && !-e $manifest_link);
+    symlink($manifest_from, $manifest_link) if (-r $manifest_from && !-e $manifest_link);
+    my $manifest_open = -r $manifest_link;
+
     print ' <link ' .
         $ref_link .
-        ' crossorigin="use-credentials" rel="manifest" href="' .
+        ($manifest_open ? '' : ' crossorigin="use-credentials"') . ' rel="manifest" href="' .
         $theme_webprefix .
+        ($manifest_open ? '/unauthenticated' : '') .
         '/manifest-' .
         $product_name .
         # Webmin lets a browser keep this for a week, so a change needs another address

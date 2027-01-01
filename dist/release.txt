@@ -1,11 +1,13 @@
 Meridian release
 product=meridian
-version=26.90-24
+version=26.90-25
 date=January 1, 2027
 webmin=2.690
 file=meridian.wbt.gz
-size=6059379
-sha256=b89045cceb37fda247eae6103ad83287dc46aef5d71998cfa578bf68af2710fa
+size=6059616
+sha256=9558e8c2b50b3b60345b87d030f029efdc8e60706451a6318f8e941774a45446
+# 26.90-25 | January 1, 2027
+* Fix installing the panel as an app on a phone, which said that the app cannot be installed. The file with its name and icons could only be read after signing in
 # 26.90-24 | January 1, 2027
 * Fix icons of your own on phones that had the panel before. Browsers kept the list of icons for a week, so the old icon came back
 * Use your own favicon.ico and apple-touch-icon.png at the front of the address too, in place of the one of Webmin
@@ -48,17 +50,12 @@ sha256=b89045cceb37fda247eae6103ad83287dc46aef5d71998cfa578bf68af2710fa
 * Add Needs attention to the dashboard: one list of what is wrong on this server or soon will be, the worst first, each with what it means, a button to the page that puts it right and a link to its guide. It looks at disk space, failing drives, RAID, servers that are down, monitors, certificates, domain names, backups, security updates, a needed restart, waiting email and the space of each domain
 * People only see what concerns the modules and domains they may open. Something can be hidden for a week, and comes back sooner if it gets worse
 * Add a step-by-step guide to it
-# 26.90-13 | December 30, 2026
-* Add a guide of their own to the remaining pages of Webmin, so that every page now has one: Squid, Samba, Sendmail, Qmail, Bacula, DHCP, LDAP, NIS, iSCSI, IPsec, Shorewall, Minecraft, printers, the cluster modules, and the tools for Solaris and FreeBSD
-* Add guides to pages that are reached from other pages, such as a single DNS record, a mail alias, the points for spam or the result of a backup
-* Fix the help of modules that share a guide, such as the two DHCP servers, from showing each other's pages
-* Fix the help for creating many domains at once, which also showed the fields for creating many users
 -----BEGIN SIGNATURE-----
-Gsvp9fzyogO9cT9cOIY25Ol8PWu7Q8RHjzZdmAj8vbFwUK8pyug14jfPhML2Xby2SJQPIuY6eykR
-A/RYuFwfM+x4pu+GLBho/lbfGfuOATeCU9tqlCJEF9gj69wF78Sp/8qEcmLE8pacf9/9R32tuAgq
-Xg1VrHxFAjavgK0whR0Qrf5aXgZcUrPHZH+RPCQEW5hMaXgmWrE3QYxUOg7bKkqbsDV017OPbHCS
-wpexbsZUe5qSZzZ6zg0v4LuQf5yKqRTvuHLHfoZo3fW2D9l04NAj0iWP+J9M/GMfMvDfcD76cxhM
-SH+OTsEZTO3bQrjWbHkEgVEX/eq685/QJBaWmNfSWLYCphLpy4mZ+ln7Xqbl9QSQlkMwlZuvFWj+
-m2PGlBXZWzHQVlWfHjaA60G98P0+8ONfqSPGvcuPeGnGvBO5DGUxGXnlfgZlDKbhU+v9+O5EIZF+
-MfAkT1Hrbe59AT3zx9iqyq5h3prPYLkdJNoZkHUTLZU38vqjoiOIvi93
+NVCGiqbhyZMBIPhG4DFuXWik+NENF/sU/T0QLtfjlo/Fw7N0EF27x7n6TNeDUL3SOh9iIJZ3N4jb
+OsVCDRruy/07o02fkT3IEdRiUzCfrlbAdREX+aAN9yM1sAYPGZziuq1GddF0L1pMxcSs0VSCQMDC
+vnOpUtZS4eWY6ydjCtpKnF6/aUWLsz2E+vp2qgQvms9HeUdKXdrFUMGZx4GiIjeWxYfOndhTw9aH
+ZxfSXXHjRKxheAdus+qihPHDxC3pO4zG+l58J/Fw+R67gdqUpAUq1qOpcRspMMRlTGmcg1FPAZvh
+JTJJip3AslYvT7hz2ImdmhfgDtMbNIVOad5dniAoRmqb0NMU7RiA0uC8Gknex5LF5B9gmQhLb4pT
+st2vNpMOoO4fjfIZZKTpET0cogecfAWmuk/ylymuXE5O9Obkzgrlqgnk9XsH1FtkAU40G/6nTXSU
+VXO24iraKJC/hmyN+URr3Wyvwc3qIdJmR3BuQjkydNo47LH/c6dV4i5/
 -----END SIGNATURE-----

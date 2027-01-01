@@ -1,4 +1,7 @@
 ## Changelog
+#### Version 26.90-25 (January 1, 2027)
+* Fix installing the panel as an app on a phone, which said that the app cannot be installed. The file with its name and icons could only be read after signing in
+
 #### Version 26.90-24 (January 1, 2027)
 * Fix icons of your own on phones that had the panel before. Browsers kept the list of icons for a week, so the old icon came back
 * Use your own `favicon.ico` and `apple-touch-icon.png` at the front of the address too, in place of the one of Webmin
