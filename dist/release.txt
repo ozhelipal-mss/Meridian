@@ -1,11 +1,15 @@
 Meridian release
 product=meridian
-version=26.90-23
+version=26.90-24
 date=January 1, 2027
 webmin=2.690
 file=meridian.wbt.gz
-size=6058850
-sha256=9938e6db56d18e88730b952be06d0791e1efb7275ac21365623398b0f36e63b8
+size=6059379
+sha256=b89045cceb37fda247eae6103ad83287dc46aef5d71998cfa578bf68af2710fa
+# 26.90-24 | January 1, 2027
+* Fix icons of your own on phones that had the panel before. Browsers kept the list of icons for a week, so the old icon came back
+* Use your own favicon.ico and apple-touch-icon.png at the front of the address too, in place of the one of Webmin
+* Use the name that goes with your own logo in the title of the sign-in page and for the installed app
 # 26.90-23 | January 1, 2027
 * Fix icons of your own on phones. On the home screen and as an installed app, the panel still had the icon of the theme. Your own ones are now used there too. For the best result, add android-chrome-512x512.png, android-chrome-maskable-192x192.png and android-chrome-maskable-512x512.png to your icons
 # 26.90-22 | January 1, 2027
@@ -49,15 +53,12 @@ sha256=9938e6db56d18e88730b952be06d0791e1efb7275ac21365623398b0f36e63b8
 * Add guides to pages that are reached from other pages, such as a single DNS record, a mail alias, the points for spam or the result of a backup
 * Fix the help of modules that share a guide, such as the two DHCP servers, from showing each other's pages
 * Fix the help for creating many domains at once, which also showed the fields for creating many users
-# 26.90-12 | December 30, 2026
-* Add a guide of their own to 400 more pages of Webmin: disk quotas, Apache, Nginx, BIND, Postfix, Dovecot, SpamAssassin, MySQL/MariaDB, PostgreSQL, PHP, ProFTPD, users and groups, firewalls, Fail2Ban, SSH, scheduled jobs, network, disks, LVM, RAID, logs, backups, monitoring, and the settings of Webmin and Usermin themselves
-* Add more detail to the short guides that these modules already had
 -----BEGIN SIGNATURE-----
-LhkHJhJDAIoSeShFqTyHf0NeF3qlI01Zaiuj2qvRQP79tu6wmF07lArs3HE18eSwDmvrALebTi8W
-UoD2gkRLqgF0LCPzlQFd2Zdu1K/AZhPz3JyNS3DwSrGTzvDqBksVXEqjKE7RrmgZgkiYmSd8TZfC
-MhrpO/E0aI/37IkaqIg97AA5S+b5Lbb4+b5YKfoA0R0TYFzuFq2PvABHWkjsOAPbGARH4uCg/FAI
-J/owu7UHohp297VpeEOOOOAj2xdtqJOzOZxHn3OODfjky5QXxlifuLnQFYpKLArMvfSgL6RcKTj5
-Wkjw/2c4J2iXGNLJafkxRXTcvb7f9l8TgMyO6Fh+Hn5/6FXmT9II6Zku1s/s4aNlwC7gpdSi7wCH
-7hvLckwo9Eer4JJkocG7rjPuXfzkEfh8aO4QQrczG7/A4T1FI9m8UeUoSxWkg7/fu47B6hBd6D3n
-PEjAzm+3gIXqN5HPxzhnllLObrhs5nR/ix6O3bXSYQPpo5YgZaYRVpVj
+Gsvp9fzyogO9cT9cOIY25Ol8PWu7Q8RHjzZdmAj8vbFwUK8pyug14jfPhML2Xby2SJQPIuY6eykR
+A/RYuFwfM+x4pu+GLBho/lbfGfuOATeCU9tqlCJEF9gj69wF78Sp/8qEcmLE8pacf9/9R32tuAgq
+Xg1VrHxFAjavgK0whR0Qrf5aXgZcUrPHZH+RPCQEW5hMaXgmWrE3QYxUOg7bKkqbsDV017OPbHCS
+wpexbsZUe5qSZzZ6zg0v4LuQf5yKqRTvuHLHfoZo3fW2D9l04NAj0iWP+J9M/GMfMvDfcD76cxhM
+SH+OTsEZTO3bQrjWbHkEgVEX/eq685/QJBaWmNfSWLYCphLpy4mZ+ln7Xqbl9QSQlkMwlZuvFWj+
+m2PGlBXZWzHQVlWfHjaA60G98P0+8ONfqSPGvcuPeGnGvBO5DGUxGXnlfgZlDKbhU+v9+O5EIZF+
+MfAkT1Hrbe59AT3zx9iqyq5h3prPYLkdJNoZkHUTLZU38vqjoiOIvi93
 -----END SIGNATURE-----

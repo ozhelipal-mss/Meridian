@@ -105,6 +105,15 @@ sub load_login_lib
 require("$ENV{'THEME_ROOT'}/login-lib-funcs.pl");
 }
 
+# The name you gave the panel, with the logo on the sign-in page
+sub theme_brand_name
+{
+    my %brand;
+    read_file("$config_directory/brand.info", \%brand) if (-r "$config_directory/brand.info");
+    my $name = $brand{'enabled'} ? $brand{'title'} : undef;
+    return defined($name) && $name =~ /\S/ ? $name : undef;
+}
+
 sub embed_favicon
 {
     my ($is_login_page) = @_;
@@ -137,6 +146,15 @@ sub embed_favicon
         my $link = "$root_directory/$current_theme/images/favicons/own-$product_name";
         symlink($favicon_cpath, $link) if (!-e $link && !-l $link);
         $favicon_own = 'images/favicons/own-' . $product_name if (-l $link && -r "$link/favicon-32x32.png");
+    }
+
+    # Some look for an icon at the front of the address, without reading the page. Webmin's
+    # own one stands there, unless the theme has one
+    foreach my $f ('favicon.ico', 'apple-touch-icon.png') {
+        my $link = "$root_directory/$current_theme/$f";
+        my $file = "$theme_config_dir/favicons/$product/$f";
+        unlink($link) if (-l $link && !-e $link);
+        symlink($file, $link) if (-r $file && !-e $link);
     }
 
     # Embed your own favicons using a direct link
@@ -219,7 +237,10 @@ sub embed_favicon
 
     # Generate manifest file from template
     my $display_hostname         = get_display_hostname();
-    my $manifest_product_name_uc = $theme_config{'settings_manifest_product_name'} || ucfirst($product_name);
+    my $brand_name               = theme_brand_name();
+    my $brand_json               = $brand_name;
+    if (defined($brand_json)) { $brand_json =~ s/[\x00-\x1f"\\]//g; }
+    my $manifest_product_name_uc = $theme_config{'settings_manifest_product_name'} || $brand_json || ucfirst($product_name);
     my $manifest_product_name_uc_with_hostname = $theme_config{'settings_manifest_product_name_full'} ||
         ($manifest_product_name_uc . ($display_hostname ? " on " . $display_hostname : ""));
     my %manifest_prod_descs = ('webmin'     => 'Powerful and flexible web-based server management control panel',
@@ -260,7 +281,8 @@ sub embed_favicon
         $theme_webprefix .
         '/manifest-' .
         $product_name .
-        '.json">' . "\n";
+        # Webmin lets a browser keep this for a week, so a change needs another address
+        '.json?' . sprintf('%x', unpack('%32N*', $manifest_contents . '   ')) . '">' . "\n";
 }
 
 sub embed_header
@@ -1900,6 +1922,11 @@ sub embed_login_head
 
     # Define page title
     my $title = $text{'session_header'};
+    my $brand = theme_brand_name();
+    if (defined($brand)) {
+        $brand = html_escape($brand);
+        $title =~ s/\b(?:Webmin|Usermin|Virtualmin)\b/$brand/;
+    }
 
     print '<head>',                                           "\n";
     print ' <meta name="color-scheme" content="only light">', "\n";

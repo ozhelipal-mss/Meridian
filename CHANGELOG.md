@@ -1,4 +1,9 @@
 ## Changelog
+#### Version 26.90-24 (January 1, 2027)
+* Fix icons of your own on phones that had the panel before. Browsers kept the list of icons for a week, so the old icon came back
+* Use your own `favicon.ico` and `apple-touch-icon.png` at the front of the address too, in place of the one of Webmin
+* Use the name that goes with your own logo in the title of the sign-in page and for the installed app
+
 #### Version 26.90-23 (January 1, 2027)
 * Fix icons of your own on phones. On the home screen and as an installed app, the panel still had the icon of the theme. Your own ones are now used there too. For the best result, add `android-chrome-512x512.png`, `android-chrome-maskable-192x192.png` and `android-chrome-maskable-512x512.png` to your icons
 
