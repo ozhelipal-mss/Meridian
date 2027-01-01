@@ -1,4 +1,9 @@
-# Virtualmin's pages, for somebody who has never seen them. Format: see help-lib.pl
+File:        pages-virtualmin.txt
+Created:     2026-12-30 13:05, by Mark Storey & Claude
+Modified:    2027-01-02 06:51
+Description: Virtualmin's pages, for somebody who has never seen them
+
+Virtualmin's pages, for somebody who has never seen them. Format: see help-lib.pl
 
 @ virtual-server
 > edit_newquotacheck.cgi,quotacheck.cgi | Makes the server count again how much disk space everybody really uses. A **disk quota** is a limit on how much one person or one domain may store. The system keeps a running total for each of them, and after a crash, a restored disk or a full disk that total can be wrong. This page counts all the files and corrects the totals.

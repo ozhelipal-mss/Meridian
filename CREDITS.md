@@ -1,3 +1,10 @@
+<!--
+   File:        CREDITS.md
+   Created:     2026-12-30 07:29, by Mark Storey & Claude
+   Modified:    2027-01-02 06:51
+   Description: Who made what Meridian is built on
+-->
+
 # Credits
 
 ## Authentic Theme

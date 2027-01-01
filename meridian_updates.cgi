@@ -1,4 +1,9 @@
 #!/usr/bin/perl
+# File:        meridian_updates.cgi
+# Created:     2026-12-30 15:04, by Mark Storey & Claude
+# Modified:    2027-01-02 06:51
+# Description: Updates of the theme
+
 #
 # Meridian for Webmin (https://github.com/ozhelipal-mss/meridian)
 # Licensed under MIT

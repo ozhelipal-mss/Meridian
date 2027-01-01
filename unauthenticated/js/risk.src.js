@@ -1,3 +1,9 @@
+/*
+   File:        risk.src.js
+   Created:     2026-12-30 16:11, by Mark Storey & Claude
+   Modified:    2027-01-02 06:51
+   Description: The warnings before risky actions
+*/
 /*!
  * Meridian for Webmin: warnings before risky actions.
  *

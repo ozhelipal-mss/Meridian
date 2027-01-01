@@ -1,4 +1,9 @@
 #!/usr/bin/perl
+# File:        check-help.pl
+# Created:     2026-12-30 10:55, by Mark Storey & Claude
+# Modified:    2027-01-02 06:52
+# Description: Checks that every page and link that the guides name exists
+
 # perl check-help.pl /path/to/webmin : every page and link the guides name must exist
 use strict; use warnings; use FindBin;
 my $W = shift || die "Usage: check-help.pl /path/to/webmin\n"; my $T = "$FindBin::Bin/.."; $ENV{'THEME_ROOT'} = $T;
@@ -17,6 +22,8 @@ foreach my $n ('webmin', 'virtualmin', 'start', 'more-servers', 'more-system', '
 		if ($m ne '_' && !-d "$W/$m") { print "not here: $m\n"; next; }
 		foreach my $p (@{$x->{'pages'}}) { foreach my $f (@{$p->{'files'}}) { $pages++; (my $b = $f) =~ s/\?.*//; if (!&$is($m, $b)) { print "NO PAGE $m/$b\n"; $bad++; } } }
 		}
+	# A comment in the middle of a guide would be shown as a guide of its own
+	foreach my $j (@{$g->{'tasks'}}) { if (!$j->{'title'} || !$j->{'icon'}) { print "NOT A GUIDE $n: $j->{'id'}\n"; $bad++; } }
 	open(my $fh, "<", $file); my $i = 0;
 	while(<$fh>) { $i++; while(/\]\(([^)]+)\)/g) { my $u = $1; $u =~ s/\?.*//; $u =~ s/\/$/\/index.cgi/; if (!-r "$W$u" && !-r "$T$u") { print "NO LINK $n:$i $u\n"; $bad++; } } }
 	}
@@ -34,6 +41,7 @@ foreach my $i (glob("$W/*/module.info")) { my ($m) = $i =~ /([^\/]+)\/module\.in
 my (%own, $names); open(my $ff, "<", "$T/extensions/help/fields.txt"); <$ff>;
 while(<$ff>) {
 	if (/^\@ (.+)/) { $own{$_} = 1 foreach (split(' ', $1)); }
+	elsif (/^(?:Created|Modified|Description|Meridian): /i) { next; }
 	elsif (/\S/ && !/^\* \S.* \| \S.*[.*]$/) { print "HALF A LINE fields.txt:$. $_"; $bad++; }
 	}
 foreach my $m (sort keys %own) {
@@ -43,7 +51,7 @@ foreach my $m (sort keys %own) {
 print "$names fields\n";
 open(my $dh, "<", "$T/extensions/help/docs.txt");
 while(<$dh>) {
-	next if (/^#/); my ($m, $f) = /^([\w\-]+)(?:\/([\w\-]+\.cgi))? [wv]:\S*$/;
+	next if (/^(?:#|$)/); my ($m, $f) = /^([\w\-]+)(?:\/([\w\-]+\.cgi))? [wv]:\S*$/;
 	if (!$m || !-d "$W/$m" || $f && !-r "$W/$m/$f") { print "NO DOCS PAGE $_"; $bad++; }
 	}
 print "$pages pages, ", scalar(keys %has), " modules, $bad problems\n"; exit($bad ? 1 : 0);

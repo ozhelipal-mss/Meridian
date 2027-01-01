@@ -1,4 +1,9 @@
-# Page guides for mail, databases, PHP and FTP. Format: see help-lib.pl
+File:        pages-mail.txt
+Created:     2026-12-30 13:24, by Mark Storey & Claude
+Modified:    2027-01-02 06:51
+Description: Page guides for mail, databases, PHP and FTP
+
+Page guides for mail, databases, PHP and FTP. Format: see help-lib.pl
 
 @ postfix
 > general.cgi | The basics of the mail server: its name, the domains it takes mail for, and who may send through it. This is the most important page of Postfix.

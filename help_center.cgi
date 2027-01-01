@@ -1,4 +1,9 @@
 #!/usr/bin/perl
+# File:        help_center.cgi
+# Created:     2026-12-30 10:55, by Mark Storey & Claude
+# Modified:    2027-01-02 06:51
+# Description: The Help Center, and the answers for the Help panel
+
 #
 # Meridian for Webmin (https://github.com/ozhelipal-mss/meridian)
 # Licensed under MIT

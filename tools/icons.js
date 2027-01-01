@@ -1,3 +1,9 @@
+/*
+   File:        icons.js
+   Created:     2026-12-30 07:29, by Mark Storey & Claude
+   Modified:    2027-01-02 06:51
+   Description: Makes the icons of the modules from icons.txt and extra.txt
+*/
 const fs=require('fs');const [,,shared,out]=process.argv;const L=__dirname+'/node_modules/lucide-static/';
 const map=Object.fromEntries(fs.readFileSync(__dirname+'/icons.txt','utf8').trim().split(/\s+/).map(x=>x.split('=')));
 const names=fs.readdirSync(shared).map(f=>f.replace('.svg',''));

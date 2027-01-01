@@ -1,4 +1,9 @@
 #!/usr/bin/perl
+# File:        help-gaps.pl
+# Created:     2026-12-30 13:05, by Mark Storey & Claude
+# Modified:    2027-01-02 06:51
+# Description: Lists the pages that have no guide of their own
+
 # perl help-gaps.pl /path/to/webmin [module] : pages a person can open that have no guide of their own
 use strict; use warnings; use FindBin;
 my $W = shift || die "Usage: help-gaps.pl /path/to/webmin [module]\n"; my $only = shift;

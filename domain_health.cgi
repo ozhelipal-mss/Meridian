@@ -1,4 +1,9 @@
 #!/usr/bin/perl
+# File:        domain_health.cgi
+# Created:     2026-12-30 15:27, by Mark Storey & Claude
+# Modified:    2027-01-02 06:51
+# Description: The health check of the domains
+
 #
 # Meridian for Webmin (https://github.com/ozhelipal-mss/meridian)
 # Licensed under MIT

@@ -1,4 +1,8 @@
-# Single pages in the menus, by address, where one icon for the whole module says too little
+# File:        pages.txt
+# Created:     2027-01-01 06:59, by Mark Storey & Claude
+# Modified:    2027-01-02 06:51
+# Description: Single pages in the menus, by address, where one icon for the whole module says too little
+
 virtual-server/edit_exclude.cgi=archive-x virtual-server/rename_form.cgi=text-cursor-input virtual-server/newip_form.cgi=map-pin virtual-server/clone_form.cgi=copy virtual-server/assoc_form.cgi=link virtual-server/edit_limits.cgi=gauge virtual-server/search.cgi=network virtual-server/move_form.cgi=folder-symlink virtual-server/cert_form.cgi=lock-keyhole virtual-server/transfer_form.cgi=truck virtual-server/unsub.cgi=split virtual-server/unalias.cgi=unlink virtual-server/list_admins.cgi=user-cog virtual-server/switch_user.cgi=log-in virtual-server/edit_pass.cgi=key-round virtual-server/edit_2fa.cgi=smartphone virtual-server/pro/edit_res.cgi=cpu
 virtual-server/edit_domdkim.cgi=badge-check virtual-server/edit_spf.cgi=list-checks virtual-server/list_records.cgi=table-2 virtual-server/view_records.cgi=table-2
 virtual-server/edit_phpmode.cgi=code-xml virtual-server/link.cgi=eye virtual-server/list_balancers.cgi=waypoints virtual-server/edit_website.cgi=app-window virtual-server/list_redirects.cgi=corner-up-right virtual-server/pro/edit_html.cgi=file-pen-line virtual-server/edit_html.cgi=file-pen-line

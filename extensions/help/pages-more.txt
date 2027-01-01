@@ -1,4 +1,9 @@
-# Page guides for Nginx, nftables, disks and small modules. Format: see help-lib.pl
+File:        pages-more.txt
+Created:     2026-12-30 13:24, by Mark Storey & Claude
+Modified:    2027-01-02 06:51
+Description: Page guides for Nginx, nftables, disks and small modules
+
+Page guides for Nginx, nftables, disks and small modules. Format: see help-lib.pl
 
 @ nginx
 > edit_server.cgi | One website as Nginx sees it: a **server block**. The tiles hold its settings by subject.

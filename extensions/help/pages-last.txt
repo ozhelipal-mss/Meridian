@@ -1,4 +1,9 @@
-# Page guides for pages reached from other pages: single entries, questions and results. Format: see help-lib.pl
+File:        pages-last.txt
+Created:     2026-12-30 13:46, by Mark Storey & Claude
+Modified:    2027-01-02 06:51
+Description: Page guides for pages reached from other pages: single entries, questions and results
+
+Page guides for pages reached from other pages: single entries, questions and results. Format: see help-lib.pl
 
 @ bind8
 > edit_record.cgi | One DNS record: a line that tells the world something about this domain.

@@ -1,4 +1,9 @@
-# In depth: websites, databases, email, names and remote access. Format: see help-lib.pl
+File:        more-servers.txt
+Created:     2026-12-30 11:20, by Mark Storey & Claude
+Modified:    2027-01-02 06:51
+Description: In depth: websites, databases, email, names and remote access
+
+In depth: websites, databases, email, names and remote access. Format: see help-lib.pl
 
 @ apache
 * Default Server | What every site inherits unless it says otherwise. Change something here only if it should hold for all of them.

@@ -1,3 +1,8 @@
+File:        fields.txt
+Created:     2026-12-30 15:50, by Mark Storey & Claude
+Modified:    2027-01-02 06:51
+Description: What single fields mean, for the "?" beside them
+
 Meridian: what single fields mean, for the "?" beside them. Format: "@ module ...", then "* name ; other name | text". "@ _" is for every module. What a page's own guide says about a field goes first.
 
 @ _

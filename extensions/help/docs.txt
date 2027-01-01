@@ -1,3 +1,8 @@
+# File:        docs.txt
+# Created:     2026-12-30 13:05, by Mark Storey & Claude
+# Modified:    2027-01-02 06:51
+# Description: The official documentation of modules and pages, by the makers of Webmin and Virtualmin
+
 # The official documentation of modules and pages, by the makers of Webmin and Virtualmin.
 # w: is https://webmin.com/docs/modules/ and v: is https://www.virtualmin.com/docs/
 backup-config w:backup-configuration-files

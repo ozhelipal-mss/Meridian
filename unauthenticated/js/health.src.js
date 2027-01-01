@@ -1,3 +1,9 @@
+/*
+   File:        health.src.js
+   Created:     2026-12-30 15:27, by Mark Storey & Claude
+   Modified:    2027-01-02 06:51
+   Description: The health check of a domain
+*/
 /*!
  * Meridian for Webmin: the health check of the domains.
  *

@@ -1,3 +1,9 @@
+/*
+   File:        login.src.js
+   Created:     2027-01-01 13:41, by Mark Storey & Claude
+   Modified:    2027-01-02 06:51
+   Description: Signing in behind a proxy or a tunnel
+*/
 /*!
  * Meridian: signing in
  * After a login, Webmin sends the browser on to the port it listens on itself, such as 10000. Behind a

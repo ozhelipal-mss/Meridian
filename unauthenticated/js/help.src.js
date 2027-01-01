@@ -1,3 +1,9 @@
+/*
+   File:        help.src.js
+   Created:     2026-12-30 10:55, by Mark Storey & Claude
+   Modified:    2027-01-02 06:51
+   Description: The Help panel and the Help Center
+*/
 /*!
  * Meridian for Webmin: the Help panel and the Help Center.
  *

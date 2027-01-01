@@ -1,3 +1,9 @@
+/*
+   File:        nav.js
+   Created:     2026-12-30 07:29, by Mark Storey & Claude
+   Modified:    2027-01-02 06:51
+   Description: Makes the icons of the menus from nav.txt and pages.txt
+*/
 const hue=require('./hue');const fs=require('fs');const [,,mods,out]=process.argv;const L=__dirname+'/node_modules/lucide-static/icons/';
 const g=n=>{const p=L+n+'.svg';if(!fs.existsSync(p)){console.log('NO GLYPH',n);process.exitCode=1;return''}
 return 'url("data:image/svg+xml,'+fs.readFileSync(p,'utf8').replace(/<!--.*?-->/gs,'').replace(/\s+class="[^"]*"/,'').replace(/\s*\n\s*/g,' ').replace(/> </g,'><').replace(/ (width|height)="24"/g,'').replace('stroke-width="2"','stroke-width="1.75"').replace('currentColor','#000').trim().replace(/"/g,"'").replace(/#/g,'%23').replace(/</g,'%3C').replace(/>/g,'%3E')+'")'};

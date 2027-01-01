@@ -1,3 +1,9 @@
+/*
+   File:        world.js
+   Created:     2026-12-30 09:14, by Mark Storey & Claude
+   Modified:    2027-01-02 06:51
+   Description: Makes the dotted world map: one dot every few degrees of land, grouped by country
+*/
 // Needs: npm install --no-save topojson-client@3 d3-geo@3 i18n-iso-countries@7 world-atlas@2
 // The dotted world: one dot every few degrees of land, grouped by country (Natural Earth through world-atlas, public domain)
 const t=require('topojson-client'),d=require('d3-geo'),iso=require('i18n-iso-countries');const w=require('world-atlas/countries-50m.json');

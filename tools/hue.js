@@ -1,4 +1,9 @@
-// A colour by meaning, so the same kind of thing has the same colour everywhere
+/*
+   File:        hue.js
+   Created:     2026-12-30 07:29, by Mark Storey & Claude
+   Modified:    2027-01-02 06:51
+   Description: A colour by meaning, so the same kind of thing has the same colour everywhere
+*/
 const R=[
 ['rose','lock|key|shield|ban|wall|user-x|triangle-alert|octagon|circle-x|mask|scale|fingerprint|lamp|server-crash|bug|trash|heart|globe-lock|funnel|warning'],
 ['violet','users?$|user-|contact|id-card|book-user|badge-check|languages|handshake'],

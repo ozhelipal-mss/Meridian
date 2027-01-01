@@ -1,4 +1,9 @@
-# In depth: sharing, networks, directories, clusters, older systems and Virtualmin. Format: see help-lib.pl
+File:        more-network.txt
+Created:     2026-12-30 11:20, by Mark Storey & Claude
+Modified:    2027-01-02 06:51
+Description: In depth: sharing, networks, directories, clusters, older systems and Virtualmin
+
+In depth: sharing, networks, directories, clusters, older systems and Virtualmin. Format: see help-lib.pl
 
 @ samba
 * Share | A folder that other computers can open, as `\\server\name`.

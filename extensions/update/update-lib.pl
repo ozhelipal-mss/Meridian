@@ -1,3 +1,8 @@
+# File:        update-lib.pl
+# Created:     2026-12-30 15:04, by Mark Storey & Claude
+# Modified:    2027-01-02 06:51
+# Description: Updates of the theme from inside the panel. dist/release.txt in the repository says what the newest version is, and it is signed
+
 #
 # Meridian for Webmin (https://github.com/ozhelipal-mss/meridian)
 # Licensed under MIT

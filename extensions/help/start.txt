@@ -1,4 +1,9 @@
-# Step-by-step guides. Format: see help-lib.pl. "# id | title | icon | modules needed"
+File:        start.txt
+Created:     2026-12-30 10:55, by Mark Storey & Claude
+Modified:    2027-01-02 06:51
+Description: Step-by-step guides
+
+Step-by-step guides. Format: see help-lib.pl. "# id | title | icon | modules needed"
 
 # around | Find your way around | compass
 = The panel has a menu on the left, a bar at the top and the page itself in the middle.

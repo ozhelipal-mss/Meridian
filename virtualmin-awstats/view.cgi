@@ -1,4 +1,9 @@
 #!/usr/bin/perl
+# File:        view.cgi
+# Created:     2026-12-30 09:14, by Mark Storey & Claude
+# Modified:    2027-01-02 06:51
+# Description: The AWStats report of a domain, drawn by the theme
+
 #
 # Meridian for Webmin (https://github.com/ozhelipal-mss/meridian)
 # Licensed under MIT

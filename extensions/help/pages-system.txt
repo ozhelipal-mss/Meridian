@@ -1,4 +1,9 @@
-# Page guides for the system, the network, security and Webmin itself. Format: see help-lib.pl
+File:        pages-system.txt
+Created:     2026-12-30 13:24, by Mark Storey & Claude
+Modified:    2027-01-02 06:51
+Description: Page guides for the system, the network, security and Webmin itself
+
+Page guides for the system, the network, security and Webmin itself. Format: see help-lib.pl
 
 @ useradmin
 > edit_user.cgi | One account on this server. It can be a person who signs in, or an account that a program runs under.

@@ -1,3 +1,8 @@
+# File:        help-lib.pl
+# Created:     2026-12-30 10:55, by Mark Storey & Claude
+# Modified:    2027-01-02 06:51
+# Description: Help for every page, and the Help Center
+
 #
 # Meridian for Webmin (https://github.com/ozhelipal-mss/meridian)
 # Licensed under MIT

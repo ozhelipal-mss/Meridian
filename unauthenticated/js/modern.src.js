@@ -1,3 +1,9 @@
+/*
+   File:        modern.src.js
+   Created:     2026-12-30 07:29, by Mark Storey & Claude
+   Modified:    2027-01-02 06:51
+   Description: The app shell: top bar, command palette and dashboard hero
+*/
 /*!
  * Meridian for Webmin: app shell.
  *

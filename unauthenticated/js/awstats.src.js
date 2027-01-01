@@ -1,3 +1,9 @@
+/*
+   File:        awstats.src.js
+   Created:     2026-12-30 09:14, by Mark Storey & Claude
+   Modified:    2027-01-02 06:51
+   Description: The AWStats report
+*/
 /*!
  * Meridian for Webmin: the AWStats report.
  *

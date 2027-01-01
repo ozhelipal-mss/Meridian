@@ -1,3 +1,8 @@
+# File:        dns.pl
+# Created:     2026-12-30 15:27, by Mark Storey & Claude
+# Modified:    2027-01-02 06:51
+# Description: Asks public name servers what the rest of the internet sees
+
 #
 # Meridian for Webmin (https://github.com/ozhelipal-mss/meridian)
 # Licensed under MIT

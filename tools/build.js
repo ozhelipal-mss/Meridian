@@ -1,3 +1,9 @@
+/*
+   File:        build.js
+   Created:     2026-12-30 07:29, by Mark Storey & Claude
+   Modified:    2027-01-02 06:51
+   Description: Makes the small versions of the style sheets and scripts, and the icons
+*/
 const fs=require('fs'),z=require('zlib'),{transform}=require('lightningcss');const {execFileSync}=require('child_process');const W=process.argv[2];if(!W){console.error('Usage: npm run build -- /path/to/webmin');process.exit(1)}
 const N=require('path').join(__dirname,'..','unauthenticated/css')+'/';const run=(...a)=>execFileSync(process.execPath,a,{stdio:'inherit'});
 run(__dirname+'/icons.js',W+'/images/shared',__dirname+'/icons.css');run(__dirname+'/nav.js',W,__dirname+'/icons.css');

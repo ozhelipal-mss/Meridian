@@ -1,4 +1,9 @@
-# In depth: the system, its hardware, its disks and its safety. Format: see help-lib.pl
+File:        more-system.txt
+Created:     2026-12-30 11:20, by Mark Storey & Claude
+Modified:    2027-01-02 06:51
+Description: In depth: the system, its hardware, its disks and its safety
+
+In depth: the system, its hardware, its disks and its safety. Format: see help-lib.pl
 
 @ hardware-info
 * System Report | The server's name, operating system, kernel, make, serial numbers and firmware. This is what a supplier or support desk asks for.

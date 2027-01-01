@@ -1,4 +1,9 @@
 #!/usr/bin/perl
+# File:        release.pl
+# Created:     2026-12-30 15:04, by Mark Storey & Claude
+# Modified:    2027-01-02 06:51
+# Description: Describes and signs dist/meridian.wbt.gz in dist/release.txt
+
 # perl release.pl /path/to/private-key.pem : describes and signs dist/meridian.wbt.gz in dist/release.txt
 # Run it after "npm run pack". The private key never belongs in this repository.
 use strict; use warnings; use FindBin; use Digest::SHA; use MIME::Base64; use File::Temp;

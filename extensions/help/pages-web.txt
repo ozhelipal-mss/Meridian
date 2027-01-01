@@ -1,4 +1,9 @@
-# Page guides for disk quotas, Apache and BIND. Format: see help-lib.pl
+File:        pages-web.txt
+Created:     2026-12-30 13:24, by Mark Storey & Claude
+Modified:    2027-01-02 06:51
+Description: Page guides for disk quotas, Apache and BIND
+
+Page guides for disk quotas, Apache and BIND. Format: see help-lib.pl
 
 @ quota
 > list_users.cgi | Shows how much each person stores on one disk, and lets you set limits, called **quotas**. A limit stops one account from filling the disk for everybody.

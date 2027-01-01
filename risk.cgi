@@ -1,4 +1,9 @@
 #!/usr/bin/perl
+# File:        risk.cgi
+# Created:     2026-12-30 16:11, by Mark Storey & Claude
+# Modified:    2027-01-02 06:51
+# Description: Tells what a risky action would do
+
 #
 # Meridian for Webmin (https://github.com/ozhelipal-mss/meridian)
 # Licensed under MIT

@@ -1,4 +1,9 @@
-# Page guides for proxy, file sharing, mail, backup, address and directory servers. Format: see help-lib.pl
+File:        pages-servers.txt
+Created:     2026-12-30 13:46, by Mark Storey & Claude
+Modified:    2027-01-02 06:51
+Description: Page guides for proxy, file sharing, mail, backup, address and directory servers
+
+Page guides for proxy, file sharing, mail, backup, address and directory servers. Format: see help-lib.pl
 
 @ squid
 > edit_ports.cgi | Where Squid listens. This address and port are what people enter as the proxy in their browser.

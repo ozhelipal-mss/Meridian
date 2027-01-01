@@ -1,3 +1,9 @@
+/*
+   File:        hash.js
+   Created:     2026-12-30 10:19, by Mark Storey & Claude
+   Modified:    2027-01-02 06:51
+   Description: Browsers file rules by the tag, class, id or attribute their last part names, and test only the elements that have it
+*/
 // Browsers file rules by the tag, class, id or attribute their last part names, and test only the
 // elements that have it. A last part that is only :is(a, b) is tested against every element on the
 // page, so it is written out as two selectors here. The meaning stays the same.

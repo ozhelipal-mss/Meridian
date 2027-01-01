@@ -1,3 +1,9 @@
+/*
+   File:        update.src.js
+   Created:     2026-12-30 15:04, by Mark Storey & Claude
+   Modified:    2027-01-02 06:51
+   Description: Updates of the theme from inside the panel
+*/
 /*!
  * Meridian for Webmin: the page for updates of the theme.
  *

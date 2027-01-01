@@ -1,4 +1,9 @@
-# Meridian's guides to Webmin's modules and pages. Format: see help-lib.pl
+File:        webmin.txt
+Created:     2026-12-30 10:55, by Mark Storey & Claude
+Modified:    2027-01-02 06:51
+Description: Meridian's guides to Webmin's modules and pages
+
+Meridian's guides to Webmin's modules and pages. Format: see help-lib.pl
 
 @ _
 > sysinfo.cgi | The dashboard shows how the server is doing: its load, memory and disk space, what is running, and any updates or warnings.

@@ -1,4 +1,9 @@
-// the sign-in globe: orthographic meridians and parallels, prime meridian in marigold
+/*
+   File:        globe.js
+   Created:     2026-12-30 07:29, by Mark Storey & Claude
+   Modified:    2027-01-02 06:51
+   Description: The sign-in globe: orthographic meridians and parallels, prime meridian in marigold
+*/
 const R=480,C=500,f=n=>+n.toFixed(1);let e='';
 for(let l=-75;l<=75;l+=15){const y=C-R*Math.sin(l*Math.PI/180),x=R*Math.cos(l*Math.PI/180);e+=`<path d='M${f(C-x)} ${f(y)}H${f(C+x)}'${l?'':" stroke-opacity='.6'"}/>`}
 let t='';for(let a=-60;a<=60;a+=3){const s=Math.sin(a*Math.PI/180),c=Math.cos(a*Math.PI/180),r2=a%15?R+8:R+16;t+=`M${f(C+(R+2)*s)} ${f(C-(R+2)*c)}L${f(C+r2*s)} ${f(C-r2*c)}`}

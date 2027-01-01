@@ -1,3 +1,8 @@
+# File:        awstats-lib.pl
+# Created:     2026-12-30 09:14, by Mark Storey & Claude
+# Modified:    2027-01-02 06:51
+# Description: Reads the files that AWStats keeps its results in
+
 #
 # Meridian for Webmin (https://github.com/ozhelipal-mss/meridian)
 # Licensed under MIT

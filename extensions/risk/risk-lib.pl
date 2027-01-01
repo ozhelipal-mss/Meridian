@@ -1,3 +1,8 @@
+# File:        risk-lib.pl
+# Created:     2026-12-30 16:11, by Mark Storey & Claude
+# Modified:    2027-01-02 06:51
+# Description: What a risky action does, for the warning before it
+
 #
 # Meridian for Webmin (https://github.com/ozhelipal-mss/meridian)
 # Licensed under MIT

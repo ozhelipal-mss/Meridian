@@ -1,3 +1,8 @@
+# File:        health-lib.pl
+# Created:     2026-12-30 15:27, by Mark Storey & Claude
+# Modified:    2027-01-02 06:51
+# Description: The health check of one domain: is it set up properly, as seen from outside?
+
 #
 # Meridian for Webmin (https://github.com/ozhelipal-mss/meridian)
 # Licensed under MIT

@@ -1,4 +1,9 @@
 #!/usr/bin/perl
+# File:        check-risks.pl
+# Created:     2026-12-30 16:11, by Mark Storey & Claude
+# Modified:    2027-01-02 06:51
+# Description: Checks extensions/risk/risks.txt against the Webmin source: every page and every field in it must be there
+
 # Checks extensions/risk/risks.txt against the Webmin source: every page and every
 # field in it must be there. Usage: perl tools/check-risks.pl /path/to/webmin
 use strict; use warnings;
@@ -8,7 +13,7 @@ my (%mod, @m, $n, $bad, %seen, $line, $has); $bad = $n = 0;
 my $say = sub { print "risks.txt:$.: $_[0]\n"; $bad++ };
 open(my $f, "<", "$root/extensions/risk/risks.txt") || die; <$f>;
 while(<$f>) {
-	chomp; next if (!/\S/);
+	chomp; next if (!/\S/ || /^(?:Created|Modified|Description|Meridian): /i);
 	/^([\@><\-+~!\/:?]) (\S.*)$/ || do { &$say("not understood: $_"); next };
 	my ($k, $v) = ($1, $2);
 	if ($k eq '@') { @m = split(/ /, $v); -d "$w/$_" || &$say("no module $_") foreach (@m); next }

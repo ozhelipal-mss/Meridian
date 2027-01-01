@@ -1,4 +1,9 @@
-# Meridian's guides to Virtualmin. Format: see help-lib.pl
+File:        virtualmin.txt
+Created:     2026-12-30 10:55, by Mark Storey & Claude
+Modified:    2027-01-02 06:51
+Description: Meridian's guides to Virtualmin
+
+Meridian's guides to Virtualmin. Format: see help-lib.pl
 
 @ virtual-server
 = Virtualmin looks after your domains. Each one is a **virtual server**: a website with its own email, databases, DNS records and people.

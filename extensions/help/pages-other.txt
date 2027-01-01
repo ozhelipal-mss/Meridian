@@ -1,4 +1,9 @@
-# Page guides for clusters, network disks, VPNs, firewalls, Solaris and BSD tools. Format: see help-lib.pl
+File:        pages-other.txt
+Created:     2026-12-30 13:46, by Mark Storey & Claude
+Modified:    2027-01-02 06:51
+Description: Page guides for clusters, network disks, VPNs, firewalls, Solaris and BSD tools
+
+Page guides for clusters, network disks, VPNs, firewalls, Solaris and BSD tools. Format: see help-lib.pl
 
 @ nis
 > edit_client.cgi | Lets this server take its users and other lists from a NIS server.
