@@ -1,11 +1,14 @@
 Meridian release
 product=meridian
-version=26.90-21
-date=December 31, 2026
+version=26.90-22
+date=January 1, 2027
 webmin=2.690
 file=meridian.wbt.gz
-size=6055553
-sha256=4d5858ca5309901cc580bd7953c0abf16b9975bc4e3da4530b9bcde7bae8d23b
+size=6058251
+sha256=9aec6859439cbe7ae6dd34abb56fa9b30eb936ef432257cc20bad9cf8e95b96c
+# 26.90-22 | January 1, 2027
+* Fix signing in behind a proxy or a tunnel, such as Cloudflare. The password was accepted, but the page kept waiting for an address with Webmin's own port until you reloaded it
+* Fix stray text at the top of the login page, when "forgotten password" is on and a text of the login page has a tag in it
 # 26.90-21 | December 31, 2026
 * Add the missing icons in Usermin: the whole Mail menu, all modules and their groups, which had a dot or the same four squares
 * Give each page in Virtualmin's menus an icon of its own, instead of the same globe for all
@@ -51,14 +54,12 @@ sha256=4d5858ca5309901cc580bd7953c0abf16b9975bc4e3da4530b9bcde7bae8d23b
 * Add a full guide to every page of Virtualmin: what it is for, what to put in each field, the steps, how it fits with other pages and what to do when something goes wrong
 * Fix help about a whole module being shown as if it were about the open page. A page without a guide of its own now says so
 * Add links from the help to the official documentation of Webmin and Virtualmin
-# 26.90-10 | December 30, 2026
-* Fix long names in the list of favorites, which ran out of the card: each now shows a short name, its place below it and the icon of its module
 -----BEGIN SIGNATURE-----
-vwKMXQjHJQ5hdfwjWFo/KR7c8hCdJyNP5ANjR029907GNuHaPe6JHPmjp8lREhq38cDdbehtoODg
-5tsyi7lrqrDWvz2BW6qpvm9WFtLMsqug1u7t3PvAEqMHL+nfTFgi06yHGBkGw/0VTgoLTVGCXtQu
-QMb4D//cjxDbAxcrl2zMC9vCqMWXVfG3v9iqAtlsO2Wz/CHbb055zIyrpnF7EkQFyy7UCL+bBLpL
-jY830w+I1zd3hWQRibn7zWv5/7MC1rr508YO8DzCWFKmwnchWccqQzS3xviNXNCxovU3kqh0n6pp
-4sK+PqFALmnTn1pwvuDnCV18SOp0uGs6bzqYB9UZkwFn9X+yDbW6GAeaclj9xc08znpsQaBF62rJ
-Um9Mhl2RJthDxmh0kF33QKTh+e9YpMKGyW2I9UZoumRlYIk04Es5DyyRYfbMys/1b5wPXXNYyPIa
-RRMbjnS3wv47wglkZO8LG8GOi4hEK6J183ApENiaHOJYAACbCEl4iDmM
+sjCZLLSgS+RXgg37Dm0uAmYiuhN7dchMt2wDp5qgrDvoLZUnQtbHb9UasPYY2OAa6IXqqBBR2fDN
+u+njQ3t9Zyo6ZHGXYcwarS3k+Wa5n2CHdjIgB7gFaT/iK36lQhN9lgMGnWYKAwZT5bx3bg5grjgG
+Yr6ZkWsuUAbIYT9ZZs3hU5iedMPkwKFtXSTVwXzNgguWPqCKJp2K5M2twyiXQ2H4DXvUFCYoVXLC
+TVkuRSqxE7Hzd7sVyFSxJdyzPD1jBJWogObWLXTg3EW5sJLfgw5/QqeMGmlAi5mza53xDMlWeDgu
+PWM/+FbEAZZ4o8nFcWDI23GC8svtGtaZ/6PjUvQL7Y0Q42D/WjN2tnfiS9zKmowGjVgCqZJqptbb
+fblJreH+G48k6BrnMQADECu5pzp0B7HOH3e/mGVZlgNAqEnhKcq/7v2jgPNuyam8lTR3ewjh6Sap
+OuTYH1UkP5zLsUbUjXKWIrpPjWDx1QWZX+wX5/MOMErlOUZF3iWChKXN
 -----END SIGNATURE-----

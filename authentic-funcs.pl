@@ -239,6 +239,14 @@ sub get_time_offset
     return $offset;
 }
 
+# Inside a script, a text with a tag in it would end that script
+sub theme_json_script
+{
+    my ($json) = @_;
+    $json =~ s/</\\u003c/g;
+    return $json;
+}
+
 sub get_theme_language
 {
     my %s;
@@ -264,7 +272,7 @@ sub get_theme_language
             }
         }
     }
-    return convert_to_json(\%s);
+    return theme_json_script(convert_to_json(\%s));
 
 }
 
@@ -275,7 +283,7 @@ sub get_theme_language_login
         next if ($key !~ /^session_/);
         $s{$key} = $theme_text{$key};
     }
-    return convert_to_json(\%s);
+    return theme_json_script(convert_to_json(\%s));
 }
 
 sub get_user_allowed_gpg_keys

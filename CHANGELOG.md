@@ -1,4 +1,8 @@
 ## Changelog
+#### Version 26.90-22 (January 1, 2027)
+* Fix signing in behind a proxy or a tunnel, such as Cloudflare. The password was accepted, but the page kept waiting for an address with Webmin's own port until you reloaded it
+* Fix stray text at the top of the login page, when "forgotten password" is on and a text of the login page has a tag in it
+
 #### Version 26.90-21 (December 31, 2026)
 * Add the missing icons in Usermin: the whole Mail menu, all modules and their groups, which had a dot or the same four squares
 * Give each page in Virtualmin's menus an icon of its own, instead of the same globe for all

@@ -1909,7 +1909,12 @@ sub embed_login_head
               "/unauthenticated/js/session-login.$ext.js?" .
               theme_version('timestamped') .
               '"></script>' . "\n";
-        
+        print ' <script type="application/javascript" src="' .
+              $theme_webprefix .
+              '/unauthenticated/js/login.' . ($ext eq 'src' ? 'src' : 'min') . '.js?' .
+              theme_version('timestamped') .
+              '"></script>' . "\n";
+
         embed_css_night_rider(1);
         if ($theme_night_mode_login_auto) {
             print $theme_night_mode_login_auto;
