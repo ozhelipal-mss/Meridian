@@ -130,8 +130,33 @@ sub embed_favicon
     my $favicon_cpath = "$theme_config_dir/favicons/$product_name";
     my $favicon_spath = -r $favicon_cpath ? $favicon_cpath : $favicon_dpath;
 
+    # Your own icons stand outside of the theme, so the theme gets a link to them. Phones
+    # fetch an icon by its address, both for the home screen and for the installed app
+    my $favicon_own = '';
+    if (-r $favicon_cpath) {
+        my $link = "$root_directory/$current_theme/images/favicons/own-$product_name";
+        symlink($favicon_cpath, $link) if (!-e $link && !-l $link);
+        $favicon_own = 'images/favicons/own-' . $product_name if (-l $link && -r "$link/favicon-32x32.png");
+    }
+
+    # Embed your own favicons using a direct link
+    if ($favicon_own) {
+        foreach my $i (['apple-touch-icon', '180x180', 'apple-touch-icon.png'],
+                       ['icon', '32x32',   'favicon-32x32.png'],
+                       ['icon', '192x192', 'android-chrome-192x192.png'],
+                       ['icon', '16x16',   'favicon-16x16.png'])
+        {
+            next if (!-r "$favicon_cpath/$i->[2]");
+            print ' <link ' .
+              $ref_link .
+              ' rel="' . $i->[0] . '"' . ($i->[0] eq 'icon' ? ' type="image/png"' : '') . ' sizes="' . $i->[1] . '" href="' .
+              $theme_webprefix . '/' . $favicon_own . '/' . $i->[2] . '?' . ((stat("$favicon_cpath/$i->[2]"))[9] || 0) .
+              '">' . "\n";
+        }
+    }
+
     # Embed standard favicons using a direct link
-    if (!-r $favicon_cpath) {
+    elsif (!-r $favicon_cpath) {
         print ' <link ' .
           $ref_link .
           ' rel="apple-touch-icon" sizes="180x180" href="' .
@@ -204,6 +229,19 @@ sub embed_favicon
     my $manifest_desc     = $manifest_prod_descs{$product_name};
     my $manifest_file     = "$root_directory/$current_theme/manifest.template";
     my $manifest_contents = read_file_contents($manifest_file);
+    if ($favicon_own) {
+        my @icons;
+        foreach my $size ('192x192', '512x512') {
+            foreach my $kind (['any', ''], ['maskable', 'maskable-']) {
+                my $file = "android-chrome-$kind->[1]$size.png";
+                next if (!-r "$favicon_cpath/$file");
+                my $version = (stat("$favicon_cpath/$file"))[9] || 0;
+                push(@icons, "    {\n        \"src\": \"$favicon_own/$file?$version\",\n        \"sizes\": \"$size\",\n        \"type\": \"image/png\",\n        \"purpose\": \"$kind->[0]\"\n    }");
+            }
+        }
+        my $icons = join(",\n", @icons);
+        $manifest_contents =~ s/("icons": \[\n).*?(\n\])/$1$icons$2/s if (@icons);
+    }
     $manifest_contents =~ s/\%name\%/$manifest_product_name_uc_with_hostname/;
     $manifest_contents =~ s/\%name_short\%/$manifest_product_name_uc/;
     $manifest_contents =~ s/\%desc\%/$manifest_desc/;

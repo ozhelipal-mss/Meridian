@@ -1,4 +1,7 @@
 ## Changelog
+#### Version 26.90-23 (January 1, 2027)
+* Fix icons of your own on phones. On the home screen and as an installed app, the panel still had the icon of the theme. Your own ones are now used there too. For the best result, add `android-chrome-512x512.png`, `android-chrome-maskable-192x192.png` and `android-chrome-maskable-512x512.png` to your icons
+
 #### Version 26.90-22 (January 1, 2027)
 * Fix signing in behind a proxy or a tunnel, such as Cloudflare. The password was accepted, but the page kept waiting for an address with Webmin's own port until you reloaded it
 * Fix stray text at the top of the login page, when "forgotten password" is on and a text of the login page has a tag in it
